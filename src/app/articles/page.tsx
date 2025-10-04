@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { getAllArticles } from '@/lib/articles';
 
 export const metadata = {
-  title: 'Attachment Styles Articles & Resources | Expert Insights',
-  description: 'Read expert articles about attachment theory, relationship patterns, and personal growth. Learn how to develop more secure attachments.',
+  title: 'Attachment Styles Explained – Guides & Quizzes',
+  description: 'Explore articles on attachment styles in relationships. Learn about secure, avoidant, anxious, and disorganized types, plus take our free attachment style quiz.',
   openGraph: {
-    title: 'Attachment Styles Articles & Resources',
-    description: 'Expert insights on attachment theory and relationship patterns.',
+    title: 'Attachment Styles Explained',
+    description: 'Explore articles on attachment styles in relationships. Learn about secure, avoidant, anxious, and disorganized types, plus take our free attachment style quiz.',
     type: 'website',
   },
 };

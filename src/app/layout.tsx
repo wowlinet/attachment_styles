@@ -14,10 +14,10 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://yourdomain.com'),
   title: {
-    default: "Free Attachment Styles Quiz Online | Discover Your Attachment Style",
-    template: "%s | Attachment Styles Quiz"
+    default: "Attachment Style Quiz – Free Online Test, No Email Needed",
+    template: "%s | Attachment Style Quiz"
   },
-  description: "Take our free online attachment styles quiz to discover your attachment style. Learn about secure, anxious, avoidant, and fearful attachment patterns in relationships.",
+  description: "Discover your attachment style with our free quiz. Quick, detailed, and no email required. Learn about anxious, avoidant, secure, and disorganized attachment styles.",
   keywords: ["attachment styles", "attachment theory", "relationship quiz", "attachment style test", "secure attachment", "anxious attachment", "avoidant attachment"],
   authors: [{ name: "Attachment Styles Quiz" }],
   openGraph: {

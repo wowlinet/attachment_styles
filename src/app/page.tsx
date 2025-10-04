@@ -292,7 +292,7 @@ export default function Home() {
               </summary>
               <p className="mt-4 text-gray-700">
                 Yes, your results are automatically saved in your browser&apos;s local storage.
-                You can return anytime to review them. No account or personal information required.
+                You can return anytime to review them. No email or personal information required.
               </p>
             </details>
 

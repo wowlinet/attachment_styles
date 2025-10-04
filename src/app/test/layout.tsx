@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { QuizStructuredData } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
-  title: 'Take the Attachment Styles Quiz | Free Online Test',
-  description: 'Take our free attachment styles quiz to discover whether you have a secure, anxious, avoidant, or fearful attachment style. Get instant results and personalized insights.',
+  title: 'What Is My Attachment Style? Free Quiz Online – No Email Needed',
+  description: 'Take the attachment style quiz online for free. Find out if you’re anxious, avoidant, secure, or disorganized. Instant results, no email sign-up required.',
   openGraph: {
     title: 'Take the Attachment Styles Quiz',
     description: 'Discover your attachment style with our free online quiz. Get instant results and insights.',
