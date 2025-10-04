@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="140" height="140"
+     viewBox="0 0 120 120">
+
+  <!-- 柔光滤镜 -->
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 背景大圆 -->
+  <circle cx="60" cy="60" r="50" fill="#e0f7fa"/>
+
+  <!-- 完整心形 -->
+  <path d="M60 35
+           C60 20 40 20 40 35
+           c0 15 20 30 20 30
+           s20-15 20-30
+           C80 20 60 20 60 35z"
+        fill="#ff6b6b" filter="url(#glow)"/>
+
+  <!-- 拥抱手臂 -->
+  <path d="M30 65 Q60 90 90 65"
+        stroke="#ff6b6b" stroke-width="6"
+        stroke-linecap="round" fill="none"/>
+</svg>
