@@ -32,3 +32,38 @@ export interface Article {
   readTime: string;
   image?: string;
 }
+
+// ECR-R specific types
+export interface ECRRQuestion {
+  id: number;
+  text: string;
+  scale: 'anxiety' | 'avoidance';
+  reverse?: boolean; // For reverse-scored items
+}
+
+export interface ECRRResponse {
+  questionId: number;
+  value: number; // 1-7 scale
+}
+
+export interface ECRRResult {
+  anxietyScore: number; // Average of items 1-18 (with reverse scoring)
+  avoidanceScore: number; // Average of items 19-36
+  gender: 'male' | 'female';
+  completedAt: Date;
+  responses: ECRRResponse[];
+  attachmentStyle: AttachmentDimensions;
+}
+
+export interface AttachmentDimensions {
+  anxiety: 'low' | 'moderate' | 'high';
+  avoidance: 'low' | 'moderate' | 'high';
+  style: 'secure' | 'anxious' | 'avoidant' | 'fearful-avoidant';
+}
+
+export interface ECRRProgress {
+  currentQuestion: number;
+  responses: ECRRResponse[];
+  gender?: 'male' | 'female';
+  startedAt: Date;
+}
