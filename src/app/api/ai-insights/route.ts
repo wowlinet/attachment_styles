@@ -50,13 +50,14 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+        thinking: { type: 'disabled' },
         messages: [
           { role: 'system', content: AI_INSIGHTS_SYSTEM_PROMPT },
           { role: 'user', content: buildAIInsightsUserPrompt(promptPayload) }
         ],
         response_format: { type: 'json_object' },
         temperature: 0.7,
-        max_tokens: 500
+        max_tokens: 800
       })
     });
 
@@ -70,11 +71,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: message }, { status: response.status });
     }
 
+    const finishReason = data?.choices?.[0]?.finish_reason;
     const content = data?.choices?.[0]?.message?.content;
 
     if (typeof content !== 'string' || !content.trim()) {
       return NextResponse.json(
         { error: 'DeepSeek returned an empty response.' },
+        { status: 502 }
+      );
+    }
+
+    if (finishReason === 'length') {
+      return NextResponse.json(
+        { error: 'DeepSeek response was truncated before the JSON payload finished.' },
         { status: 502 }
       );
     }

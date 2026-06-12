@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { questions } from '@/data/questions';
 import { calculateResult, saveResult, getStoredResult, getStyleDescription } from '@/lib/quiz';
 import { AIInsightsPreview, QuizResult } from '@/types';
@@ -11,11 +11,13 @@ export default function TestPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
+  const [aiInsights, setAiInsights] = useState<AIInsightsPreview | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [aiInsightsStatus, setAiInsightsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [aiInsightsError, setAiInsightsError] = useState<string | null>(null);
+  const aiInsightsStatusRef = useRef(aiInsightsStatus);
   const [animatedScores, setAnimatedScores] = useState<Record<string, number>>({
     secure: 0,
     anxious: 0,
@@ -28,6 +30,7 @@ export default function TestPage() {
     const stored = getStoredResult();
     if (stored) {
       setResult(stored);
+      setAiInsights(stored.aiInsights ?? null);
       if (stored.aiInsights) {
         setAiInsightsError(null);
       }
@@ -35,7 +38,17 @@ export default function TestPage() {
   }, []);
 
   useEffect(() => {
-    if (!showResult || !result || result.aiInsights || aiInsightsStatus !== 'idle') {
+    aiInsightsStatusRef.current = aiInsightsStatus;
+  }, [aiInsightsStatus]);
+
+  useEffect(() => {
+    if (aiInsights) {
+      setAiInsightsStatus('idle');
+    }
+  }, [aiInsights]);
+
+  useEffect(() => {
+    if (!showResult || !result || aiInsights || aiInsightsStatusRef.current !== 'idle') {
       return;
     }
 
@@ -81,6 +94,7 @@ export default function TestPage() {
           return;
         }
 
+        setAiInsights(aiInsights);
         setResult((previous) => {
           if (!previous) {
             return previous;
@@ -116,7 +130,7 @@ export default function TestPage() {
     return () => {
       cancelled = true;
     };
-  }, [showResult, result, aiInsightsStatus]);
+  }, [showResult, result, aiInsights]);
 
   // Confetti animation when showing results
   useEffect(() => {
@@ -199,6 +213,7 @@ export default function TestPage() {
         answers: newAnswers,
         aiInsights: null
       };
+      setAiInsights(null);
       setAiInsightsStatus('idle');
       setAiInsightsError(null);
       saveResult(quizResult);
@@ -217,6 +232,7 @@ export default function TestPage() {
     setCurrentQuestion(0);
     setAnswers({});
     setResult(null);
+    setAiInsights(null);
     setShowResult(false);
     setAiInsightsStatus('idle');
     setAiInsightsError(null);
@@ -313,68 +329,69 @@ export default function TestPage() {
             </div>
 
             {/* AI Insights Preview */}
-            <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 animate-slide-in-up">
-              <div className="flex items-center mb-6">
-                <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center mr-3">
-                  <svg className="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3l1.912 5.813a2 2 0 001.268 1.268L21 12l-5.82 1.919a2 2 0 00-1.268 1.268L12 21l-1.912-5.813a2 2 0 00-1.268-1.268L3 12l5.82-1.919a2 2 0 001.268-1.268L12 3z" />
-                  </svg>
+            <div className="mb-10 animate-slide-in-up">
+              <div className="mb-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-500">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l.756 2.327a1 1 0 00.95.69h2.447c.969 0 1.371 1.24.588 1.81l-1.98 1.439a1 1 0 00-.364 1.118l.756 2.327c.3.921-.755 1.688-1.54 1.118l-1.98-1.439a1 1 0 00-1.175 0l-1.98 1.439c-.784.57-1.838-.197-1.539-1.118l.755-2.327a1 1 0 00-.363-1.118L3.408 7.754c-.783-.57-.38-1.81.588-1.81h2.447a1 1 0 00.951-.69l.755-2.327z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-3xl font-bold text-gray-950">AI Insights Preview</h3>
                 </div>
-                <div>
-                  <h3 className="text-2xl font-bold text-gray-900">AI Insights Preview</h3>
-                  <p className="text-sm text-gray-500">
-                    Generated from your attachment style, score pattern, and selected answers.
-                  </p>
-                </div>
+                <p className="text-lg text-gray-500">
+                  A preview of your personalized AI relationship report.
+                </p>
               </div>
 
-              {aiInsightsStatus === 'loading' && !result.aiInsights && (
-                <div className="space-y-4 animate-pulse">
-                  <div className="h-4 bg-gray-200 rounded w-1/3" />
-                  <div className="flex flex-wrap gap-3">
-                    <div className="h-9 bg-gray-100 rounded-full w-32" />
-                    <div className="h-9 bg-gray-100 rounded-full w-28" />
-                    <div className="h-9 bg-gray-100 rounded-full w-36" />
-                  </div>
-                  <div className="h-4 bg-gray-200 rounded w-full" />
-                  <div className="h-4 bg-gray-200 rounded w-5/6" />
-                  <div className="h-4 bg-gray-200 rounded w-2/3" />
+              {aiInsightsStatus === 'loading' && !aiInsights && (
+                <div className="grid gap-6 lg:grid-cols-3 animate-pulse">
+                  {[0, 1, 2].map((item) => (
+                    <div key={item} className="rounded-3xl border border-gray-200 bg-white p-7 shadow-sm">
+                      <div className="h-5 w-32 rounded bg-gray-200 mb-6" />
+                      <div className="space-y-4">
+                        <div className="h-4 rounded bg-gray-100 w-4/5" />
+                        <div className="h-4 rounded bg-gray-100 w-3/5" />
+                        <div className="h-4 rounded bg-gray-100 w-2/3" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {result.aiInsights && (
-                <div className="space-y-8">
-                  <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Emotional Triggers</h4>
-                    <div className="flex flex-wrap gap-3">
-                      {result.aiInsights.emotional_triggers.map((trigger, index) => (
-                        <span
+              {aiInsights && (
+                <div className="grid gap-6 lg:grid-cols-3">
+                  <div className="rounded-3xl border border-gray-200 bg-white p-7 shadow-sm">
+                    <h4 className="text-2xl font-semibold text-gray-950 mb-6">Emotional Triggers</h4>
+                    <div className="space-y-3">
+                      {aiInsights.emotional_triggers.map((trigger, index) => (
+                        <p
                           key={`${trigger}-${index}`}
-                          className="inline-flex items-center rounded-full bg-violet-50 px-4 py-2 text-sm font-medium text-violet-700 border border-violet-200"
+                          className="text-xl leading-8 text-slate-700"
                         >
                           {trigger}
-                        </span>
+                        </p>
                       ))}
                     </div>
                   </div>
 
-                  <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Relationship Pattern</h4>
-                    <p className="text-gray-700 leading-relaxed">
-                      {result.aiInsights.relationship_pattern}
+                  <div className="rounded-3xl border border-gray-200 bg-white p-7 shadow-sm">
+                    <h4 className="text-2xl font-semibold text-gray-950 mb-6">Relationship Pattern</h4>
+                    <p className="text-xl leading-9 text-slate-700">
+                      {aiInsights.relationship_pattern}
                     </p>
                   </div>
 
-                  <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Growth Focus</h4>
-                    <p className="text-gray-700 leading-relaxed">
-                      {result.aiInsights.growth_focus}
+                  <div className="rounded-3xl border border-gray-200 bg-white p-7 shadow-sm">
+                    <h4 className="text-2xl font-semibold text-gray-950 mb-6">Growth Focus</h4>
+                    <p className="text-xl leading-9 text-slate-700">
+                      {aiInsights.growth_focus}
                     </p>
                   </div>
                 </div>
               )}
 
-              {aiInsightsStatus === 'error' && !result.aiInsights && (
+              {aiInsightsStatus === 'error' && !aiInsights && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-800">
                   {aiInsightsError || 'AI Insights Preview is temporarily unavailable.'}
                 </div>
