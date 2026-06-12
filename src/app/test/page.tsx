@@ -19,6 +19,8 @@ export default function TestPage() {
   const [aiInsightsError, setAIInsightsError] = useState<string | null>(null);
   const aiInsightsRequestInFlight = useRef(false);
   const [showResult, setShowResult] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportEmail, setReportEmail] = useState('');
   const [showShareModal, setShowShareModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [animatedScores, setAnimatedScores] = useState<Record<string, number>>({
@@ -232,6 +234,21 @@ export default function TestPage() {
 
   const handleShare = () => {
     setShowShareModal(true);
+  };
+
+  const handleOpenReportModal = () => {
+    setShowReportModal(true);
+  };
+
+  const handleCloseReportModal = () => {
+    setShowReportModal(false);
+    setReportEmail('');
+  };
+
+  const handleReportSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setShowReportModal(false);
+    setReportEmail('');
   };
 
   const handleCopyLink = () => {
@@ -602,15 +619,16 @@ export default function TestPage() {
                     </div>
 
                     <div className="mt-9 flex justify-center">
-                      <Link
-                        href="/articles"
+                      <button
+                        type="button"
+                        onClick={handleOpenReportModal}
                         className="inline-flex cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-8 py-4 text-base font-medium text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5]"
                       >
-                        Explore More Insights
+                        Get My Personalized Relationship Report
                         <svg className="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                         </svg>
-                      </Link>
+                      </button>
                     </div>
                   </>
                 )}
@@ -699,6 +717,82 @@ export default function TestPage() {
             </div>
           </div>
         </div>
+
+        {/* Share Modal */}
+        {showReportModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b2541]/32 p-4 backdrop-blur-[3px]"
+            onClick={handleCloseReportModal}
+          >
+            <div
+              className="relative w-full max-w-xl rounded-[28px] bg-white p-8 shadow-[0_28px_80px_-36px_rgba(31,26,61,0.45)] sm:p-10"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={handleCloseReportModal}
+                className="absolute right-5 top-5 text-[#a1a1b3] transition-colors hover:text-[#4d4b63]"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+
+              <div className="pr-8">
+                <h3 className="text-[2rem] font-bold tracking-[-0.04em] text-[#16181d] sm:text-[2.2rem]">
+                  Your Report Is Ready
+                </h3>
+
+                <div className="mt-6 space-y-3">
+                  {[
+                    'Relationship Patterns',
+                    'Emotional Triggers',
+                    'Compatibility Analysis',
+                    'Growth Roadmap',
+                    'Personalized Advice'
+                  ].map((item) => (
+                    <div key={item} className="flex items-center gap-3 text-[1.02rem] text-[#5f6675]">
+                      <span className="text-[#25a56a]">✓</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <form className="mt-8" onSubmit={handleReportSubmit}>
+                  <label
+                    htmlFor="relationship-report-email"
+                    className="mb-3 block text-sm font-medium text-[#5f6675]"
+                  >
+                    Enter your email to receive the full report.
+                  </label>
+                  <input
+                    id="relationship-report-email"
+                    type="email"
+                    value={reportEmail}
+                    onChange={(event) => setReportEmail(event.target.value)}
+                    required
+                    placeholder="you@example.com"
+                    className="w-full rounded-2xl border border-[#d9dde7] bg-[#fbfcfe] px-4 py-3.5 text-base text-[#16181d] outline-none transition-colors placeholder:text-[#a0a7b5] focus:border-[#3569ea]"
+                  />
+
+                  <button
+                    type="submit"
+                    className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5]"
+                  >
+                    Send My Report
+                  </button>
+                </form>
+
+                <div className="mt-5 flex items-center gap-2 text-sm text-[#8b92a0]">
+                  <svg className="h-4 w-4 shrink-0 text-[#8b92a0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.5 10.5V7.875a4.125 4.125 0 10-8.25 0V10.5m-.75 0h9.75A2.25 2.25 0 0119.5 12.75v5.625a2.25 2.25 0 01-2.25 2.25h-9.75a2.25 2.25 0 01-2.25-2.25V12.75A2.25 2.25 0 017.5 10.5z" />
+                  </svg>
+                  <p>No spam. No newsletter. One report only.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Share Modal */}
         {showShareModal && (
