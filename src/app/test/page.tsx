@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { questions } from '@/data/questions';
 import { calculateResult, saveResult, getStoredResult, getStyleDescription } from '@/lib/quiz';
-import { QuizResult } from '@/types';
+import { AIInsightsPreview, QuizResult } from '@/types';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
 
@@ -14,6 +14,8 @@ export default function TestPage() {
   const [showResult, setShowResult] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
+  const [aiInsightsStatus, setAiInsightsStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [aiInsightsError, setAiInsightsError] = useState<string | null>(null);
   const [animatedScores, setAnimatedScores] = useState<Record<string, number>>({
     secure: 0,
     anxious: 0,
@@ -26,8 +28,95 @@ export default function TestPage() {
     const stored = getStoredResult();
     if (stored) {
       setResult(stored);
+      if (stored.aiInsights) {
+        setAiInsightsError(null);
+      }
     }
   }, []);
+
+  useEffect(() => {
+    if (!showResult || !result || result.aiInsights || aiInsightsStatus !== 'idle') {
+      return;
+    }
+
+    if (!result.answers || Object.keys(result.answers).length === 0) {
+      setAiInsightsStatus('error');
+      setAiInsightsError('AI Insights Preview is only available for newly completed quizzes. Retake the quiz to generate it.');
+      return;
+    }
+
+    let cancelled = false;
+
+    const generateAIInsights = async () => {
+      setAiInsightsStatus('loading');
+      setAiInsightsError(null);
+
+      try {
+        const response = await fetch('/api/ai-insights', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            result,
+            answers: result.answers
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            typeof data?.error === 'string' ? data.error : 'Failed to generate AI insights.'
+          );
+        }
+
+        const aiInsights = data?.aiInsights as AIInsightsPreview | undefined;
+
+        if (!aiInsights) {
+          throw new Error('AI returned an empty insights payload.');
+        }
+
+        if (cancelled) {
+          return;
+        }
+
+        setResult((previous) => {
+          if (!previous) {
+            return previous;
+          }
+
+          const nextResult = {
+            ...previous,
+            aiInsights
+          };
+
+          saveResult(nextResult);
+          return nextResult;
+        });
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+
+        setAiInsightsStatus('error');
+        setAiInsightsError(
+          error instanceof Error ? error.message : 'Failed to generate AI insights.'
+        );
+        return;
+      }
+
+      if (!cancelled) {
+        setAiInsightsStatus('idle');
+      }
+    };
+
+    generateAIInsights();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showResult, result, aiInsightsStatus]);
 
   // Confetti animation when showing results
   useEffect(() => {
@@ -105,7 +194,13 @@ export default function TestPage() {
       setCurrentQuestion(currentQuestion + 1);
     } else {
       // Calculate and save result
-      const quizResult = calculateResult(newAnswers);
+      const quizResult: QuizResult = {
+        ...calculateResult(newAnswers),
+        answers: newAnswers,
+        aiInsights: null
+      };
+      setAiInsightsStatus('idle');
+      setAiInsightsError(null);
       saveResult(quizResult);
       setResult(quizResult);
       setShowResult(true);
@@ -123,6 +218,8 @@ export default function TestPage() {
     setAnswers({});
     setResult(null);
     setShowResult(false);
+    setAiInsightsStatus('idle');
+    setAiInsightsError(null);
     if (typeof window !== 'undefined') {
       localStorage.removeItem('attachmentStyleResult');
     }
@@ -213,6 +310,75 @@ export default function TestPage() {
                   })}
                 </p>
               </div>
+            </div>
+
+            {/* AI Insights Preview */}
+            <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 animate-slide-in-up">
+              <div className="flex items-center mb-6">
+                <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center mr-3">
+                  <svg className="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3l1.912 5.813a2 2 0 001.268 1.268L21 12l-5.82 1.919a2 2 0 00-1.268 1.268L12 21l-1.912-5.813a2 2 0 00-1.268-1.268L3 12l5.82-1.919a2 2 0 001.268-1.268L12 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-gray-900">AI Insights Preview</h3>
+                  <p className="text-sm text-gray-500">
+                    Generated from your attachment style, score pattern, and selected answers.
+                  </p>
+                </div>
+              </div>
+
+              {aiInsightsStatus === 'loading' && !result.aiInsights && (
+                <div className="space-y-4 animate-pulse">
+                  <div className="h-4 bg-gray-200 rounded w-1/3" />
+                  <div className="flex flex-wrap gap-3">
+                    <div className="h-9 bg-gray-100 rounded-full w-32" />
+                    <div className="h-9 bg-gray-100 rounded-full w-28" />
+                    <div className="h-9 bg-gray-100 rounded-full w-36" />
+                  </div>
+                  <div className="h-4 bg-gray-200 rounded w-full" />
+                  <div className="h-4 bg-gray-200 rounded w-5/6" />
+                  <div className="h-4 bg-gray-200 rounded w-2/3" />
+                </div>
+              )}
+
+              {result.aiInsights && (
+                <div className="space-y-8">
+                  <div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Emotional Triggers</h4>
+                    <div className="flex flex-wrap gap-3">
+                      {result.aiInsights.emotional_triggers.map((trigger, index) => (
+                        <span
+                          key={`${trigger}-${index}`}
+                          className="inline-flex items-center rounded-full bg-violet-50 px-4 py-2 text-sm font-medium text-violet-700 border border-violet-200"
+                        >
+                          {trigger}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Relationship Pattern</h4>
+                    <p className="text-gray-700 leading-relaxed">
+                      {result.aiInsights.relationship_pattern}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Growth Focus</h4>
+                    <p className="text-gray-700 leading-relaxed">
+                      {result.aiInsights.growth_focus}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {aiInsightsStatus === 'error' && !result.aiInsights && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-800">
+                  {aiInsightsError || 'AI Insights Preview is temporarily unavailable.'}
+                </div>
+              )}
             </div>
 
             {/* Score Breakdown - Improved Design */}
