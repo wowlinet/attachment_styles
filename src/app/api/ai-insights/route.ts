@@ -12,6 +12,18 @@ interface AIInsightsRouteBody {
   answers?: Record<number, number>;
 }
 
+interface DeepSeekChatCompletionResponse {
+  choices?: Array<{
+    finish_reason?: string;
+    message?: {
+      content?: string;
+    };
+  }>;
+  error?: {
+    message?: string;
+  };
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.DEEPSEEK_API_KEY;
 
@@ -60,8 +72,13 @@ export async function POST(request: Request) {
         max_tokens: 800
       })
     });
+    let data: DeepSeekChatCompletionResponse;
 
-    const data = await response.json();
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw error;
+    }
 
     if (!response.ok) {
       const message =
