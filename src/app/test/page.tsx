@@ -236,6 +236,46 @@ export default function TestPage() {
                     {styleInfo.description}
                   </p>
                 </div>
+
+                <div className="mt-10 grid gap-6 md:grid-cols-2 text-left">
+                  <div className="rounded-2xl bg-white/65 backdrop-blur-sm shadow-md p-6 sm:p-7">
+                    <div className="flex items-center mb-5">
+                      <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center mr-3">
+                        <svg className="w-5 h-5 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
+                        </svg>
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900">Your Strengths</h3>
+                    </div>
+                    <ul className="space-y-3">
+                      {styleInfo.characteristics.map((char, index) => (
+                        <li key={index} className="flex items-start text-gray-700">
+                          <span className="mr-3 mt-0.5 text-blue-500 font-semibold">✓</span>
+                          <span className="leading-relaxed">{char}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/55 backdrop-blur-sm shadow-md p-6 sm:p-7">
+                    <div className="flex items-center mb-5">
+                      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mr-3">
+                        <svg className="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900">Challenges</h3>
+                    </div>
+                    <ul className="space-y-3">
+                      {styleInfo.recommendations.map((rec, index) => (
+                        <li key={index} className="flex items-start text-gray-700">
+                          <span className="mr-3 mt-0.5 text-violet-400 font-semibold">•</span>
+                          <span className="leading-relaxed">{rec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -290,57 +330,6 @@ export default function TestPage() {
                       </div>
                     );
                   })}
-              </div>
-            </div>
-
-            {/* Two Column Layout for Characteristics and Recommendations */}
-            <div className="grid md:grid-cols-2 gap-8 mb-8">
-              {/* Characteristics */}
-              <div className="bg-white rounded-2xl shadow-lg p-8">
-                <div className="flex items-center mb-6">
-                  <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
-                    <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-900">Key Traits</h3>
-                </div>
-                <ul className="space-y-4">
-                  {styleInfo.characteristics.map((char, index) => (
-                    <li key={index} className="flex items-start group">
-                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center mr-3 mt-0.5 group-hover:bg-indigo-200 transition-colors">
-                        <svg className="w-4 h-4 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </div>
-                      <span className="text-gray-700 leading-relaxed">{char}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Recommendations */}
-              <div className="bg-white rounded-2xl shadow-lg p-8">
-                <div className="flex items-center mb-6">
-                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
-                    <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-900">Growth Tips</h3>
-                </div>
-                <ul className="space-y-4">
-                  {styleInfo.recommendations.map((rec, index) => (
-                    <li key={index} className="flex items-start group">
-                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center mr-3 mt-0.5 group-hover:bg-green-200 transition-colors">
-                        <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
-                        </svg>
-                      </div>
-                      <span className="text-gray-700 leading-relaxed">{rec}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
             </div>
 
