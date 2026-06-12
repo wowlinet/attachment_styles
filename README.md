@@ -52,9 +52,10 @@ npm install
 cp .env.example .env.local
 ```
 
-4. Update `.env.local` with your domain:
+4. Update `.env.local` with your domain and optional analytics IDs:
 ```
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
+NEXT_PUBLIC_CLARITY_ID=x5oeuua81r
 ```
 
 ### Development
