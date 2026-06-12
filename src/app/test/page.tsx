@@ -215,6 +215,61 @@ export default function TestPage() {
       }
     };
 
+    const getScoreCardMeta = (style: string) => {
+      switch (style) {
+        case 'secure':
+          return {
+            title: 'Secure',
+            subtitle: 'Confident & Comfortable',
+            accent: 'text-emerald-600',
+            iconWrap: 'bg-emerald-50',
+            iconStroke: 'text-emerald-500',
+            border: 'border-emerald-100',
+            bar: 'from-emerald-400 to-emerald-500',
+          };
+        case 'anxious':
+          return {
+            title: 'Anxious',
+            subtitle: 'Preoccupied & Seeking Reassurance',
+            accent: 'text-amber-500',
+            iconWrap: 'bg-amber-50',
+            iconStroke: 'text-amber-500',
+            border: 'border-amber-100',
+            bar: 'from-amber-400 to-amber-500',
+          };
+        case 'avoidant':
+          return {
+            title: 'Avoidant',
+            subtitle: 'Independent & Self-Reliant',
+            accent: 'text-blue-500',
+            iconWrap: 'bg-blue-50',
+            iconStroke: 'text-blue-500',
+            border: 'border-blue-100',
+            bar: 'from-blue-400 to-blue-500',
+          };
+        case 'fearful':
+          return {
+            title: 'Fearful',
+            subtitle: 'Fearful & Avoidant',
+            accent: 'text-violet-500',
+            iconWrap: 'bg-violet-50',
+            iconStroke: 'text-violet-500',
+            border: 'border-violet-100',
+            bar: 'from-violet-400 to-violet-500',
+          };
+        default:
+          return {
+            title: style,
+            subtitle: 'Attachment style',
+            accent: 'text-gray-600',
+            iconWrap: 'bg-gray-50',
+            iconStroke: 'text-gray-500',
+            border: 'border-gray-100',
+            bar: 'from-gray-400 to-gray-500',
+          };
+      }
+    };
+
     const styleColors = getStyleColor(result.style);
     const shareProfile = getShareProfileCopy(result.style);
 
@@ -289,41 +344,70 @@ export default function TestPage() {
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900">Your Score Breakdown</h3>
               </div>
-              <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {Object.entries(animatedScores)
-                  .sort(([keyA], [keyB]) => result.scores[keyB as keyof typeof result.scores] - result.scores[keyA as keyof typeof result.scores])
                   .map(([style, animScore], index) => {
                     const percentage = (animScore / maxScore) * 100;
                     const isTopScore = style === result.style;
+                    const scoreMeta = getScoreCardMeta(style);
                     return (
                       <div
                         key={style}
-                        className={`p-4 rounded-lg transition-all duration-300 ${isTopScore ? 'bg-blue-50 border-2 border-blue-200' : 'bg-gray-50'}`}
+                        className={`rounded-2xl border p-4 sm:p-5 transition-all duration-300 ${
+                          isTopScore
+                            ? `${scoreMeta.border} bg-white shadow-md ring-1 ring-offset-0 ${scoreMeta.border.replace('border-', 'ring-')}`
+                            : `${scoreMeta.border} bg-white/90`
+                        }`}
                         style={{ animationDelay: `${index * 100}ms` }}
                       >
-                        <div className="flex justify-between items-center mb-3">
-                          <div className="flex items-center">
-                            {isTopScore && (
-                              <svg className="w-5 h-5 text-blue-600 mr-2 animate-spin-once" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        <div className="flex items-start gap-3">
+                          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${scoreMeta.iconWrap}`}>
+                            {style === 'secure' && (
+                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
                               </svg>
                             )}
-                            <span className={`font-semibold capitalize ${isTopScore ? 'text-blue-900' : 'text-gray-700'}`}>
-                              {style.replace('-', ' ')}
-                            </span>
+                            {style === 'anxious' && (
+                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            )}
+                            {style === 'avoidant' && (
+                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11c1.657 0 3-1.567 3-3.5S17.657 4 16 4s-3 1.567-3 3.5S14.343 11 16 11zm-8 0c1.657 0 3-1.567 3-3.5S9.657 4 8 4 5 5.567 5 7.5 6.343 11 8 11zm0 2c-2.761 0-5 1.79-5 4v1h10v-1c0-2.21-2.239-4-5-4zm8 0c-.817 0-1.589.157-2.284.44A5.97 5.97 0 0116 17v1h5v-1c0-2.21-2.239-4-5-4z" />
+                              </svg>
+                            )}
+                            {style === 'fearful' && (
+                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+                              </svg>
+                            )}
                           </div>
-                          <span className="text-sm font-medium text-gray-600 tabular-nums">
-                            <span className="inline-block min-w-[3ch] text-right">{animScore}</span> points ({Math.round(percentage)}%)
-                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-xl font-bold text-gray-900">{scoreMeta.title}</h4>
+                              {isTopScore && (
+                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                  Top
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-sm leading-5 text-gray-600">
+                              {scoreMeta.subtitle}
+                            </p>
+                          </div>
                         </div>
-                        <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+
+                        <div className={`mt-6 text-[2.1rem] font-bold leading-none tabular-nums ${scoreMeta.accent}`}>
+                          {Math.round(percentage)}%
+                        </div>
+                        <p className="mt-2 text-base font-medium text-gray-600">
+                          {animScore} points
+                        </p>
+
+                        <div className="mt-5 h-3 w-full overflow-hidden rounded-full bg-gray-100">
                           <div
-                            className={`h-4 rounded-full transition-all duration-1000 ease-out ${
-                              style === 'secure' ? 'bg-gradient-to-r from-green-400 to-green-600' :
-                              style === 'anxious' ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' :
-                              style === 'avoidant' ? 'bg-gradient-to-r from-blue-400 to-blue-600' :
-                              'bg-gradient-to-r from-purple-400 to-purple-600'
-                            }`}
+                            className={`h-3 rounded-full bg-gradient-to-r transition-all duration-1000 ease-out ${scoreMeta.bar}`}
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
@@ -387,7 +471,7 @@ export default function TestPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={handleRetake}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 rounded-lg transition-all shadow-md hover:shadow-lg inline-flex items-center justify-center"
+                className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 rounded-lg transition-all shadow-md hover:shadow-lg inline-flex items-center justify-center"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
