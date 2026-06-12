@@ -170,27 +170,58 @@ export default function TestPage() {
       }
     };
 
+    const getShareProfileCopy = (style: string) => {
+      switch (style) {
+        case 'secure':
+          return {
+            label: 'Secure Soul',
+            nickname: '"The Safe Harbor"',
+            card: 'bg-[#eaf2ea]',
+            icon: 'bg-white text-[#76a56e]',
+            tone: 'text-[#62885d]',
+          };
+        case 'anxious':
+          return {
+            label: 'Anxious Soul',
+            nickname: '"The Worrier"',
+            card: 'bg-[#efd8cc]',
+            icon: 'bg-white text-[#f0b526]',
+            tone: 'text-[#555681]',
+          };
+        case 'avoidant':
+          return {
+            label: 'Avoidant Soul',
+            nickname: '"The Space Keeper"',
+            card: 'bg-[#dce9ef]',
+            icon: 'bg-white text-[#5d90ac]',
+            tone: 'text-[#5f7391]',
+          };
+        case 'fearful':
+          return {
+            label: 'Fearful Soul',
+            nickname: '"The Push-Pull Heart"',
+            card: 'bg-[#edd9df]',
+            icon: 'bg-white text-[#c27b8a]',
+            tone: 'text-[#8a6173]',
+          };
+        default:
+          return {
+            label: 'Attachment Style',
+            nickname: '"Your pattern"',
+            card: 'bg-[#ece8e6]',
+            icon: 'bg-white text-[#7c7773]',
+            tone: 'text-[#6a6580]',
+          };
+      }
+    };
+
     const styleColors = getStyleColor(result.style);
+    const shareProfile = getShareProfileCopy(result.style);
 
     return (
       <>
         <div className="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-12">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Celebration Banner */}
-            <div className="text-center mb-8 animate-fade-in-up">
-              <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 mb-4 animate-bounce-in">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-3 animate-slide-in">
-                Quiz Complete! 🎉
-              </h1>
-              <p className="text-lg text-gray-600 animate-fade-in">
-                Here&apos;s your personalized attachment style analysis
-              </p>
-            </div>
-
             {/* Main Result Card */}
             <div className={`${styleColors.bg} border-2 ${styleColors.border} rounded-2xl shadow-xl p-8 sm:p-10 mb-8 animate-scale-in`}>
               <div className="text-center mb-8">
@@ -205,13 +236,6 @@ export default function TestPage() {
                     {styleInfo.description}
                   </p>
                 </div>
-                <p className="mt-4 text-sm text-gray-500">
-                  Completed on {new Date(result.date).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })}
-                </p>
               </div>
             </div>
 
@@ -321,27 +345,52 @@ export default function TestPage() {
             </div>
 
             {/* Share Section */}
-            <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl shadow-xl p-8 mb-8 text-white">
+            <div className="rounded-[34px] border border-[#ece6ee] bg-[#f6f4f7] shadow-[0_18px_60px_-32px_rgba(45,34,84,0.16)] px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12 mb-8">
               <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm mb-4">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold mb-3">Invite Your Partner or Friends</h3>
-                <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
-                  Understanding each other&apos;s attachment styles can strengthen your relationships.
-                  Invite your partner, family, or friends to take the quiz too!
+                <h3 className="mt-5 text-[2.35rem] leading-[1.05] sm:text-[3.35rem] font-bold tracking-[-0.04em] text-[#1d1939]">
+                  Two styles, one conversation <span aria-hidden="true">💕</span>
+                </h3>
+                <p className="mt-5 max-w-[42rem] mx-auto text-[1.05rem] leading-8 text-[#69658a]">
+                  Understanding each other&apos;s wiring is the fastest way to fewer fights and more closeness.
                 </p>
-                <button
-                  onClick={handleShare}
-                  className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 py-3 rounded-lg transition-colors shadow-lg inline-flex items-center"
-                >
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
-                  Share Quiz
-                </button>
+              </div>
+
+              <div className="mt-12 grid gap-5 lg:gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+                <div className={`${shareProfile.card} rounded-[26px] px-8 py-10 sm:px-10 sm:py-11 min-h-[180px] sm:min-h-[192px] flex flex-col items-center justify-center text-center`}>
+                  <div className={`h-[3.35rem] w-[3.35rem] rounded-full ${shareProfile.icon} flex items-center justify-center shadow-[0_8px_18px_rgba(255,255,255,0.65)]`}>
+                    <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
+                    </svg>
+                  </div>
+                  <p className="mt-4 text-[2rem] leading-none font-bold text-[#1d1939]">You</p>
+                  <p className="mt-3 text-[1.05rem] text-[#625d83]">
+                    <span className={`font-semibold ${shareProfile.tone}`}>{shareProfile.label}</span>{' '}
+                    <span>{shareProfile.nickname}</span>
+                  </p>
+                </div>
+
+                <div className="hidden lg:flex h-[3.2rem] w-[3.2rem] rounded-full bg-[#1d1939] text-white items-center justify-center text-sm font-semibold shadow-[0_12px_28px_-12px_rgba(29,25,57,0.85)] mx-auto">
+                  VS
+                </div>
+
+                <div className="rounded-[26px] border-2 border-dashed border-[#e8ddd5] bg-[#fbfaf9] px-8 py-10 sm:px-10 sm:py-11 min-h-[180px] sm:min-h-[192px] flex flex-col items-center justify-center text-center">
+                  <div className="h-[3.35rem] w-[3.35rem] rounded-full bg-[#f3efec] text-[#1d1939] flex items-center justify-center shadow-[0_8px_18px_rgba(31,26,61,0.06)] text-3xl leading-none">
+                    ?
+                  </div>
+                  <p className="mt-4 text-[2rem] leading-none font-bold text-[#938fad]">Your partner</p>
+                  <p className="mt-3 text-[1.05rem] text-[#756f92]">
+                    Take the quiz to reveal
+                  </p>
+                  <button
+                    onClick={handleShare}
+                    className="cursor-pointer mt-6 inline-flex items-center rounded-full bg-gradient-to-r from-[#cf7f69] via-[#de9078] to-[#e6a18c] px-7 py-3.5 text-[1.02rem] font-semibold text-white shadow-[0_14px_28px_-14px_rgba(207,127,105,0.85)] transition-all hover:from-[#c8745f] hover:via-[#d98670] hover:to-[#e19983] hover:-translate-y-0.5"
+                  >
+                    Send invite
+                    <svg className="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -380,7 +429,7 @@ export default function TestPage() {
 
         {/* Share Modal */}
         {showShareModal && (
-          <div className="fixed inset-0 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-[#2b2541]/32 backdrop-blur-[3px] flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative">
               <button
                 onClick={() => setShowShareModal(false)}
@@ -510,7 +559,7 @@ export default function TestPage() {
                 <button
                   key={index}
                   onClick={() => handleAnswer(index)}
-                  className={`w-full text-left p-5 rounded-xl border-2 transition-all transform hover:scale-[1.02] ${
+                  className={`w-full cursor-pointer text-left p-5 rounded-xl border-2 transition-all transform hover:scale-[1.02] ${
                     isSelected
                       ? 'border-blue-500 bg-blue-50 shadow-md'
                       : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50 shadow-sm'
