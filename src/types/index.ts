@@ -28,6 +28,16 @@ export interface QuizResult {
   totalQuestions: number;
 }
 
+export interface QuizSnapshot {
+  quizeType: 'attachment_style';
+  version: 'v1';
+  completedAt: string;
+  primaryType: AttachmentStyle;
+  scores: QuizResult['scores'];
+  answers: Record<number, number>;
+  traits: string[];
+}
+
 export interface Article {
   slug: string;
   title: string;

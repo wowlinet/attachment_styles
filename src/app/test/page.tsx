@@ -3,12 +3,36 @@
 import { useState, useEffect, useRef } from 'react';
 import { questions } from '@/data/questions';
 import { calculateResult, saveResult, getStoredResult, getStyleDescription } from '@/lib/quiz';
-import { AIInsightsPreview, QuizResult } from '@/types';
+import { AIInsightsPreview, QuizResult, QuizSnapshot } from '@/types';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
 
 const STORED_ANSWERS_KEY = 'attachmentStyleAnswers';
 const STORED_AI_INSIGHTS_KEY = 'attachmentStyleAIInsights';
+
+async function submitReport(email: string, snapshot: QuizSnapshot) {
+  const response = await fetch('/api/submit-report', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      email,
+      snapshot
+    })
+  });
+
+  const result = (await response.json()) as {
+    success?: boolean;
+    error?: string;
+  };
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || 'Submit failed');
+  }
+
+  return result;
+}
 
 export default function TestPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -21,6 +45,9 @@ export default function TestPage() {
   const [showResult, setShowResult] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportEmail, setReportEmail] = useState('');
+  const [reportEmailError, setReportEmailError] = useState<string | null>(null);
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [animatedScores, setAnimatedScores] = useState<Record<string, number>>({
@@ -59,6 +86,18 @@ export default function TestPage() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (!toast) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setToast(null);
+    }, 3200);
+
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
 
   // Confetti animation when showing results
   useEffect(() => {
@@ -237,18 +276,68 @@ export default function TestPage() {
   };
 
   const handleOpenReportModal = () => {
+    setReportEmailError(null);
     setShowReportModal(true);
   };
 
   const handleCloseReportModal = () => {
     setShowReportModal(false);
     setReportEmail('');
+    setReportEmailError(null);
   };
 
-  const handleReportSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmitEmail = async () => {
+    if (!result) {
+      setToast({
+        type: 'error',
+        message: 'Your quiz result is missing. Please retake the quiz and try again.'
+      });
+      return;
+    }
+
+    const email = reportEmail.trim();
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!isValidEmail) {
+      setReportEmailError('Please enter a valid email address.');
+      return;
+    }
+
+    setReportEmailError(null);
+    setIsSubmittingReport(true);
+
+    try {
+      const snapshot: QuizSnapshot = {
+        quizeType: 'attachment_style',
+        version: 'v1',
+        completedAt: new Date().toISOString(),
+        primaryType: result.style,
+        scores: result.scores,
+        answers,
+        traits: ['Deeply Caring', 'Emotionally Aware', 'Relationship Oriented']
+      };
+
+      await submitReport(email, snapshot);
+
+      setToast({
+        type: 'success',
+        message: 'Thanks! Your personalized report will be sent to your email soon.'
+      });
+      handleCloseReportModal();
+    } catch (error) {
+      setToast({
+        type: 'error',
+        message:
+          error instanceof Error ? error.message : 'Failed to send your report. Please try again.'
+      });
+    } finally {
+      setIsSubmittingReport(false);
+    }
+  };
+
+  const handleReportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setShowReportModal(false);
-    setReportEmail('');
+    await handleSubmitEmail();
   };
 
   const handleCopyLink = () => {
@@ -390,6 +479,20 @@ export default function TestPage() {
 
     return (
       <>
+        {toast && (
+          <div className="fixed inset-x-0 top-5 z-[60] flex justify-center px-4">
+            <div
+              className={`w-full max-w-md rounded-2xl border px-4 py-3 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.3)] backdrop-blur ${
+                toast.type === 'success'
+                  ? 'border-[#cfe9d9] bg-white/95 text-[#1f7a4d]'
+                  : 'border-[#f0d2d2] bg-white/95 text-[#b44949]'
+              }`}
+            >
+              <p className="text-sm font-medium">{toast.message}</p>
+            </div>
+          </div>
+        )}
+
         <div className="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-12">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Main Result Card */}
@@ -470,7 +573,7 @@ export default function TestPage() {
                         key={style}
                         className={`rounded-2xl border p-4 sm:p-5 transition-all duration-300 ${
                           isTopScore
-                            ? `${scoreMeta.border} bg-white shadow-md ring-1 ring-offset-0 ${scoreMeta.border.replace('border-', 'ring-')}`
+                            ? `${scoreMeta.border} bg-white shadow-md`
                             : `${scoreMeta.border} bg-white/90`
                         }`}
                         style={{ animationDelay: `${index * 100}ms` }}
@@ -769,17 +872,30 @@ export default function TestPage() {
                     id="relationship-report-email"
                     type="email"
                     value={reportEmail}
-                    onChange={(event) => setReportEmail(event.target.value)}
+                    onChange={(event) => {
+                      setReportEmail(event.target.value);
+                      if (reportEmailError) {
+                        setReportEmailError(null);
+                      }
+                    }}
                     required
                     placeholder="you@example.com"
-                    className="w-full rounded-2xl border border-[#d9dde7] bg-[#fbfcfe] px-4 py-3.5 text-base text-[#16181d] outline-none transition-colors placeholder:text-[#a0a7b5] focus:border-[#3569ea]"
+                    className={`w-full rounded-2xl border bg-[#fbfcfe] px-4 py-3.5 text-base text-[#16181d] outline-none transition-colors placeholder:text-[#a0a7b5] ${
+                      reportEmailError
+                        ? 'border-[#e29b9b] focus:border-[#d35d5d]'
+                        : 'border-[#d9dde7] focus:border-[#3569ea]'
+                    }`}
                   />
+                  {reportEmailError && (
+                    <p className="mt-2 text-sm text-[#d35d5d]">{reportEmailError}</p>
+                  )}
 
                   <button
                     type="submit"
-                    className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5]"
+                    disabled={isSubmittingReport}
+                    className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5] disabled:cursor-not-allowed disabled:bg-[#9cb6f4] disabled:shadow-none"
                   >
-                    Send My Report
+                    {isSubmittingReport ? 'Sending...' : 'Send My Report'}
                   </button>
                 </form>
 
