@@ -609,7 +609,7 @@ export default function TestPage() {
               </div>
             </div>
 
-            {/* AI Insights Preview */}
+            {/* Relationship Report Preview */}
             <div className="mb-8 rounded-[32px] border border-[#e8e8ee] bg-[#f7f7fa] px-6 py-8 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.18)] sm:px-8 sm:py-10">
               <div>
                 <div className="flex items-center gap-3 text-[#111111]">
@@ -619,11 +619,11 @@ export default function TestPage() {
                     </svg>
                   </div>
                   <h3 className="text-[2rem] font-bold tracking-[-0.04em] sm:text-[2.35rem]">
-                    AI Insights Preview
+                    Relationship Report Preview
                   </h3>
                 </div>
                 <p className="mt-4 max-w-2xl text-base leading-7 text-[#7b8190]">
-                  A preview of your personalized AI relationship report.
+                  A preview of your personalized relationship report.
                 </p>
               </div>
 
@@ -869,7 +869,7 @@ export default function TestPage() {
                     disabled={isSubmittingReport}
                     className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5] disabled:cursor-not-allowed disabled:bg-[#9cb6f4] disabled:shadow-none"
                   >
-                    {isSubmittingReport ? 'Sending...' : 'Send My Report'}
+                    {isSubmittingReport ? 'Sending...' : 'Get My Full Report'}
                   </button>
                 </form>
 
