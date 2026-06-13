@@ -10,6 +10,12 @@ export interface Question {
 
 export type AttachmentStyle = 'secure' | 'anxious' | 'avoidant' | 'fearful';
 
+export interface AIInsightsPreview {
+  emotional_triggers: string[];
+  relationship_pattern: string;
+  growth_focus: string;
+}
+
 export interface QuizResult {
   style: AttachmentStyle;
   scores: {
@@ -20,6 +26,16 @@ export interface QuizResult {
   };
   date: string;
   totalQuestions: number;
+}
+
+export interface QuizSnapshot {
+  quizeType: 'attachment_style';
+  version: 'v1';
+  completedAt: string;
+  primaryType: AttachmentStyle;
+  scores: QuizResult['scores'];
+  answers: Record<number, number>;
+  traits: string[];
 }
 
 export interface Article {

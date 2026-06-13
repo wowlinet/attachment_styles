@@ -1,17 +1,53 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { questions } from '@/data/questions';
 import { calculateResult, saveResult, getStoredResult, getStyleDescription } from '@/lib/quiz';
-import { QuizResult } from '@/types';
+import { AIInsightsPreview, QuizResult, QuizSnapshot } from '@/types';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
+
+const STORED_ANSWERS_KEY = 'attachmentStyleAnswers';
+const STORED_AI_INSIGHTS_KEY = 'attachmentStyleAIInsights';
+
+async function submitReport(email: string, snapshot: QuizSnapshot) {
+  const response = await fetch('/api/submit-report', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      email,
+      snapshot
+    })
+  });
+
+  const result = (await response.json()) as {
+    success?: boolean;
+    error?: string;
+  };
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || 'Submit failed');
+  }
+
+  return result;
+}
 
 export default function TestPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
+  const [aiInsights, setAIInsights] = useState<AIInsightsPreview | null>(null);
+  const [aiInsightsLoading, setAIInsightsLoading] = useState(false);
+  const [aiInsightsError, setAIInsightsError] = useState<string | null>(null);
+  const aiInsightsRequestInFlight = useRef(false);
   const [showResult, setShowResult] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportEmail, setReportEmail] = useState('');
+  const [reportEmailError, setReportEmailError] = useState<string | null>(null);
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [animatedScores, setAnimatedScores] = useState<Record<string, number>>({
@@ -27,7 +63,41 @@ export default function TestPage() {
     if (stored) {
       setResult(stored);
     }
+
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const storedAnswers = window.localStorage.getItem(STORED_ANSWERS_KEY);
+    if (storedAnswers) {
+      try {
+        setAnswers(JSON.parse(storedAnswers) as Record<number, number>);
+      } catch {
+        window.localStorage.removeItem(STORED_ANSWERS_KEY);
+      }
+    }
+
+    const storedInsights = window.localStorage.getItem(STORED_AI_INSIGHTS_KEY);
+    if (storedInsights) {
+      try {
+        setAIInsights(JSON.parse(storedInsights) as AIInsightsPreview);
+      } catch {
+        window.localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
+      }
+    }
   }, []);
+
+  useEffect(() => {
+    if (!toast) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setToast(null);
+    }, 3200);
+
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
 
   // Confetti animation when showing results
   useEffect(() => {
@@ -93,6 +163,59 @@ export default function TestPage() {
     }
   }, [showResult, result]);
 
+  const requestAIInsights = async (
+    nextResult: QuizResult,
+    nextAnswers: Record<number, number>
+  ) => {
+    if (aiInsightsRequestInFlight.current || aiInsights) {
+      return;
+    }
+
+    if (Object.keys(nextAnswers).length === 0) {
+      setAIInsightsError('AI Insights preview is unavailable because the saved answer history was not found.');
+      return;
+    }
+
+    try {
+      aiInsightsRequestInFlight.current = true;
+      setAIInsightsLoading(true);
+      setAIInsightsError(null);
+
+      const response = await fetch('/api/ai-insights', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ result: nextResult, answers: nextAnswers })
+      });
+
+      const data = (await response.json()) as {
+        aiInsights?: AIInsightsPreview;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to load AI insights preview.');
+      }
+
+      if (!data.aiInsights) {
+        throw new Error('AI insights preview payload is missing.');
+      }
+
+      setAIInsights(data.aiInsights);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(STORED_AI_INSIGHTS_KEY, JSON.stringify(data.aiInsights));
+      }
+    } catch (error) {
+      setAIInsightsError(
+        error instanceof Error ? error.message : 'Failed to load AI insights preview.'
+      );
+    } finally {
+      aiInsightsRequestInFlight.current = false;
+      setAIInsightsLoading(false);
+    }
+  };
+
   const handleAnswer = (optionIndex: number) => {
     const newAnswers = {
       ...answers,
@@ -106,9 +229,16 @@ export default function TestPage() {
     } else {
       // Calculate and save result
       const quizResult = calculateResult(newAnswers);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(STORED_ANSWERS_KEY, JSON.stringify(newAnswers));
+        window.localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
+      }
+      setAIInsights(null);
+      setAIInsightsError(null);
       saveResult(quizResult);
       setResult(quizResult);
       setShowResult(true);
+      void requestAIInsights(quizResult, newAnswers);
     }
   };
 
@@ -122,18 +252,92 @@ export default function TestPage() {
     setCurrentQuestion(0);
     setAnswers({});
     setResult(null);
+    setAIInsights(null);
+    setAIInsightsError(null);
+    setAIInsightsLoading(false);
+    aiInsightsRequestInFlight.current = false;
     setShowResult(false);
     if (typeof window !== 'undefined') {
       localStorage.removeItem('attachmentStyleResult');
+      localStorage.removeItem(STORED_ANSWERS_KEY);
+      localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
     }
   };
 
   const handleViewResults = () => {
     setShowResult(true);
+    if (result && !aiInsights) {
+      void requestAIInsights(result, answers);
+    }
   };
 
   const handleShare = () => {
     setShowShareModal(true);
+  };
+
+  const handleOpenReportModal = () => {
+    setReportEmailError(null);
+    setShowReportModal(true);
+  };
+
+  const handleCloseReportModal = () => {
+    setShowReportModal(false);
+    setReportEmail('');
+    setReportEmailError(null);
+  };
+
+  const handleSubmitEmail = async () => {
+    if (!result) {
+      setToast({
+        type: 'error',
+        message: 'Your quiz result is missing. Please retake the quiz and try again.'
+      });
+      return;
+    }
+
+    const email = reportEmail.trim();
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!isValidEmail) {
+      setReportEmailError('Please enter a valid email address.');
+      return;
+    }
+
+    setReportEmailError(null);
+    setIsSubmittingReport(true);
+
+    try {
+      const snapshot: QuizSnapshot = {
+        quizeType: 'attachment_style',
+        version: 'v1',
+        completedAt: new Date().toISOString(),
+        primaryType: result.style,
+        scores: result.scores,
+        answers,
+        traits: ['Deeply Caring', 'Emotionally Aware', 'Relationship Oriented']
+      };
+
+      await submitReport(email, snapshot);
+
+      setToast({
+        type: 'success',
+        message: 'Thanks! Your personalized report will be sent to your email soon.'
+      });
+      handleCloseReportModal();
+    } catch (error) {
+      setToast({
+        type: 'error',
+        message:
+          error instanceof Error ? error.message : 'Failed to send your report. Please try again.'
+      });
+    } finally {
+      setIsSubmittingReport(false);
+    }
+  };
+
+  const handleReportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await handleSubmitEmail();
   };
 
   const handleCopyLink = () => {
@@ -275,6 +479,20 @@ export default function TestPage() {
 
     return (
       <>
+        {toast && (
+          <div className="fixed inset-x-0 top-5 z-[60] flex justify-center px-4">
+            <div
+              className={`w-full max-w-md rounded-2xl border px-4 py-3 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.3)] backdrop-blur ${
+                toast.type === 'success'
+                  ? 'border-[#cfe9d9] bg-white/95 text-[#1f7a4d]'
+                  : 'border-[#f0d2d2] bg-white/95 text-[#b44949]'
+              }`}
+            >
+              <p className="text-sm font-medium">{toast.message}</p>
+            </div>
+          </div>
+        )}
+
         <div className="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-12">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Main Result Card */}
@@ -355,7 +573,7 @@ export default function TestPage() {
                         key={style}
                         className={`rounded-2xl border p-4 sm:p-5 transition-all duration-300 ${
                           isTopScore
-                            ? `${scoreMeta.border} bg-white shadow-md ring-1 ring-offset-0 ${scoreMeta.border.replace('border-', 'ring-')}`
+                            ? `${scoreMeta.border} bg-white shadow-md`
                             : `${scoreMeta.border} bg-white/90`
                         }`}
                         style={{ animationDelay: `${index * 100}ms` }}
@@ -414,6 +632,109 @@ export default function TestPage() {
                       </div>
                     );
                   })}
+              </div>
+            </div>
+
+            {/* AI Insights Preview */}
+            <div className="mb-8 rounded-[32px] border border-[#e8e8ee] bg-[#f7f7fa] px-6 py-8 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.18)] sm:px-8 sm:py-10">
+              <div>
+                <div className="flex items-center gap-3 text-[#111111]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fff4de] text-[#f0b74f]">
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M10 2.5l1.2 3.8 3.8 1.2-3.8 1.2L10 12.5 8.8 8.7 5 7.5l3.8-1.2L10 2.5zm5.2 8.3.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1zM5.1 11.9l.8 2.6 2.6.8-2.6.8-.8 2.6-.8-2.6-2.6-.8 2.6-.8.8-2.6z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-[2rem] font-bold tracking-[-0.04em] sm:text-[2.35rem]">
+                    AI Insights Preview
+                  </h3>
+                </div>
+                <p className="mt-4 max-w-2xl text-base leading-7 text-[#7b8190]">
+                  A preview of your personalized AI relationship report.
+                </p>
+              </div>
+
+              <div className="mt-8">
+                {aiInsightsLoading && (
+                  <div className="rounded-[24px] border border-[#e2e4ea] bg-white p-8">
+                    <div className="flex flex-col items-center justify-center text-center">
+                      <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#d8dbe4] border-t-[#3268e8]" />
+                      <h4 className="mt-4 text-lg font-semibold text-[#16181d]">
+                        Generating your preview
+                      </h4>
+                      <p className="mt-2 max-w-lg text-sm leading-7 text-[#7b8190] sm:text-base">
+                        We&apos;re turning your answers into a short read on your relationship dynamics.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!aiInsightsLoading && aiInsightsError && (
+                  <div className="rounded-[24px] border border-[#edd4d4] bg-white p-6 sm:p-7">
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1f1] text-[#d25d5d]">
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m0 3.75h.008v.008H12v-.008zm8.25-3.75a8.25 8.25 0 11-16.5 0 8.25 8.25 0 0116.5 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-semibold text-[#1b1d22]">
+                          Unable to load your preview
+                        </h4>
+                        <p className="mt-2 text-sm leading-7 text-[#7b8190] sm:text-base">
+                          {aiInsightsError}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {!aiInsightsLoading && !aiInsightsError && aiInsights && (
+                  <>
+                    <div className="grid gap-5 xl:grid-cols-3">
+                      <div className="rounded-[24px] border border-[#dfe3ea] bg-white p-6 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.2)]">
+                        <h4 className="text-[1.15rem] font-semibold text-[#16181d]">
+                          Emotional Triggers
+                        </h4>
+                        <div className="mt-5 space-y-3 text-[1.02rem] leading-7 text-[#6f7787]">
+                          {aiInsights.emotional_triggers.map((trigger) => (
+                            <p key={trigger}>{trigger}</p>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-[24px] border border-[#dfe3ea] bg-white p-6 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.2)]">
+                        <h4 className="text-[1.15rem] font-semibold text-[#16181d]">
+                          Relationship Pattern
+                        </h4>
+                        <p className="mt-5 text-[1.02rem] leading-8 text-[#6f7787]">
+                          {aiInsights.relationship_pattern}
+                        </p>
+                      </div>
+
+                      <div className="rounded-[24px] border border-[#dfe3ea] bg-white p-6 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.2)]">
+                        <h4 className="text-[1.15rem] font-semibold text-[#16181d]">
+                          Growth Focus
+                        </h4>
+                        <p className="mt-5 text-[1.02rem] leading-8 text-[#6f7787]">
+                          {aiInsights.growth_focus}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-9 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={handleOpenReportModal}
+                        className="inline-flex cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-8 py-4 text-base font-medium text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5]"
+                      >
+                        Get My Personalized Relationship Report
+                        <svg className="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -499,6 +820,95 @@ export default function TestPage() {
             </div>
           </div>
         </div>
+
+        {/* Share Modal */}
+        {showReportModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b2541]/32 p-4 backdrop-blur-[3px]"
+            onClick={handleCloseReportModal}
+          >
+            <div
+              className="relative w-full max-w-xl rounded-[28px] bg-white p-8 shadow-[0_28px_80px_-36px_rgba(31,26,61,0.45)] sm:p-10"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={handleCloseReportModal}
+                className="absolute right-5 top-5 text-[#a1a1b3] transition-colors hover:text-[#4d4b63]"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+
+              <div className="pr-8">
+                <h3 className="text-[2rem] font-bold tracking-[-0.04em] text-[#16181d] sm:text-[2.2rem]">
+                  Your Report Is Ready
+                </h3>
+
+                <div className="mt-6 space-y-3">
+                  {[
+                    'Relationship Patterns',
+                    'Emotional Triggers',
+                    'Compatibility Analysis',
+                    'Growth Roadmap',
+                    'Personalized Advice'
+                  ].map((item) => (
+                    <div key={item} className="flex items-center gap-3 text-[1.02rem] text-[#5f6675]">
+                      <span className="text-[#25a56a]">✓</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <form className="mt-8" onSubmit={handleReportSubmit}>
+                  <label
+                    htmlFor="relationship-report-email"
+                    className="mb-3 block text-sm font-medium text-[#5f6675]"
+                  >
+                    Enter your email to receive the full report.
+                  </label>
+                  <input
+                    id="relationship-report-email"
+                    type="email"
+                    value={reportEmail}
+                    onChange={(event) => {
+                      setReportEmail(event.target.value);
+                      if (reportEmailError) {
+                        setReportEmailError(null);
+                      }
+                    }}
+                    required
+                    placeholder="you@example.com"
+                    className={`w-full rounded-2xl border bg-[#fbfcfe] px-4 py-3.5 text-base text-[#16181d] outline-none transition-colors placeholder:text-[#a0a7b5] ${
+                      reportEmailError
+                        ? 'border-[#e29b9b] focus:border-[#d35d5d]'
+                        : 'border-[#d9dde7] focus:border-[#3569ea]'
+                    }`}
+                  />
+                  {reportEmailError && (
+                    <p className="mt-2 text-sm text-[#d35d5d]">{reportEmailError}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmittingReport}
+                    className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5] disabled:cursor-not-allowed disabled:bg-[#9cb6f4] disabled:shadow-none"
+                  >
+                    {isSubmittingReport ? 'Sending...' : 'Send My Report'}
+                  </button>
+                </form>
+
+                <div className="mt-5 flex items-center gap-2 text-sm text-[#8b92a0]">
+                  <svg className="h-4 w-4 shrink-0 text-[#8b92a0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.5 10.5V7.875a4.125 4.125 0 10-8.25 0V10.5m-.75 0h9.75A2.25 2.25 0 0119.5 12.75v5.625a2.25 2.25 0 01-2.25 2.25h-9.75a2.25 2.25 0 01-2.25-2.25V12.75A2.25 2.25 0 017.5 10.5z" />
+                  </svg>
+                  <p>No spam. No newsletter. One report only.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Share Modal */}
         {showShareModal && (
