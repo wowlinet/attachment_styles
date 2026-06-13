@@ -571,50 +571,24 @@ export default function TestPage() {
                     return (
                       <div
                         key={style}
-                        className={`rounded-2xl border p-4 sm:p-5 transition-all duration-300 ${
+                        className={`rounded-2xl border p-4 sm:p-5 text-center transition-all duration-300 ${
                           isTopScore
                             ? `${scoreMeta.border} bg-white shadow-md`
                             : `${scoreMeta.border} bg-white/90`
                         }`}
                         style={{ animationDelay: `${index * 100}ms` }}
                       >
-                        <div className="flex items-start gap-3">
-                          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${scoreMeta.iconWrap}`}>
-                            {style === 'secure' && (
-                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
-                              </svg>
-                            )}
-                            {style === 'anxious' && (
-                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            )}
-                            {style === 'avoidant' && (
-                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11c1.657 0 3-1.567 3-3.5S17.657 4 16 4s-3 1.567-3 3.5S14.343 11 16 11zm-8 0c1.657 0 3-1.567 3-3.5S9.657 4 8 4 5 5.567 5 7.5 6.343 11 8 11zm0 2c-2.761 0-5 1.79-5 4v1h10v-1c0-2.21-2.239-4-5-4zm8 0c-.817 0-1.589.157-2.284.44A5.97 5.97 0 0116 17v1h5v-1c0-2.21-2.239-4-5-4z" />
-                              </svg>
-                            )}
-                            {style === 'fearful' && (
-                              <svg className={`h-6 w-6 ${scoreMeta.iconStroke}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
-                              </svg>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-xl font-bold text-gray-900">{scoreMeta.title}</h4>
-                              {isTopScore && (
-                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                                  Top
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 text-sm leading-5 text-gray-600">
-                              {scoreMeta.subtitle}
-                            </p>
-                          </div>
+                        <div className="flex items-center justify-center gap-2">
+                          <h4 className="text-xl font-bold text-gray-900">{scoreMeta.title}</h4>
+                          {isTopScore && (
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                              Top
+                            </span>
+                          )}
                         </div>
+                        <p className="mt-1 text-sm leading-5 text-gray-600">
+                          {scoreMeta.subtitle}
+                        </p>
 
                         <div className={`mt-6 text-[2.1rem] font-bold leading-none tabular-nums ${scoreMeta.accent}`}>
                           {Math.round(percentage)}%
@@ -635,7 +609,7 @@ export default function TestPage() {
               </div>
             </div>
 
-            {/* AI Insights Preview */}
+            {/* Relationship Report Preview */}
             <div className="mb-8 rounded-[32px] border border-[#e8e8ee] bg-[#f7f7fa] px-6 py-8 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.18)] sm:px-8 sm:py-10">
               <div>
                 <div className="flex items-center gap-3 text-[#111111]">
@@ -645,11 +619,11 @@ export default function TestPage() {
                     </svg>
                   </div>
                   <h3 className="text-[2rem] font-bold tracking-[-0.04em] sm:text-[2.35rem]">
-                    AI Insights Preview
+                    Relationship Report Preview
                   </h3>
                 </div>
                 <p className="mt-4 max-w-2xl text-base leading-7 text-[#7b8190]">
-                  A preview of your personalized AI relationship report.
+                  A preview of your personalized relationship report.
                 </p>
               </div>
 
@@ -895,7 +869,7 @@ export default function TestPage() {
                     disabled={isSubmittingReport}
                     className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5] disabled:cursor-not-allowed disabled:bg-[#9cb6f4] disabled:shadow-none"
                   >
-                    {isSubmittingReport ? 'Sending...' : 'Send My Report'}
+                    {isSubmittingReport ? 'Sending...' : 'Get My Full Report'}
                   </button>
                 </form>
 
