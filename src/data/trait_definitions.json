@@ -1,0 +1,18 @@
+{
+  "core_attachment_fear": 2.0,
+  "separation_security": 1.8,
+  "commitment_comfort": 1.6,
+  "intimacy_comfort": 1.5,
+  "relationship_repair": 1.5,
+  
+
+  "comfort_with_closeness": 1.2,
+  "interdependence": 1.2,
+  "conflict_regulation": 1.2,
+  "emotional_expression": 1.2,
+
+ 
+  "relationship_reflection": 0.8,
+  "partner_security": 0.8,
+  "support_seeking": 1.0
+}
