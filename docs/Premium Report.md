@@ -171,25 +171,15 @@ Return JSON using the following schema.
 "overview": ""
 },
 
-"key_patterns": [
-""
-],
+"key_patterns": [""],
 
-"strengths": [
-""
-],
+"strengths": [""],
 
-"emotional_triggers": [
-""
-],
+"emotional_triggers": [""],
 
-"blind_spots": [
-""
-],
+"blind_spots": [""],
 
-"protest_behaviors": [
-""
-],
+"protest_behaviors": [""],
 
 "communication_style": {
 "description": "",
@@ -204,17 +194,11 @@ Return JSON using the following schema.
 "summary": ""
 },
 
-"relationship_red_flags": [
-""
-],
+"relationship_red_flags": [""],
 
-"growth_roadmap": [
-""
-],
+"growth_roadmap": [""],
 
-"secure_attachment_plan": [
-""
-],
+"secure_attachment_plan": [""],
 
 "final_reflection": ""
 }
