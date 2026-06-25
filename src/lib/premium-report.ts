@@ -1,0 +1,281 @@
+import { questions } from '@/data/questions';
+import { AttachmentStyle, PremiumReport, QuizResult } from '@/types';
+
+export interface PremiumReportRequestPayload {
+  attachment_style: string;
+  anxiety_score: number;
+  avoidance_score: number;
+  secure_score: number;
+  top_selected_signals: string[];
+  dominant_traits: string[];
+  full_user_answers: Array<{
+    question_id: number;
+    question: string;
+    selected_answer: string;
+    selected_style: string;
+    primary_trait: string;
+    question_trait_weight: number;
+  }>;
+}
+
+const STYLE_LABELS: Record<AttachmentStyle, string> = {
+  secure: 'Secure',
+  anxious: 'Anxious',
+  avoidant: 'Avoidant',
+  fearful: 'Fearful-Avoidant'
+};
+
+const PREMIUM_REPORT_SCHEMA = `{
+  "relationship_blueprint": {
+    "title": "",
+    "summary": ""
+  },
+  "core_attachment_analysis": {
+    "primary_style": "",
+    "secondary_style": "",
+    "overview": ""
+  },
+  "key_patterns": [],
+  "strengths": [],
+  "emotional_triggers": [],
+  "blind_spots": [],
+  "protest_behaviors": [],
+  "communication_style": {
+    "description": "",
+    "needs": [],
+    "challenges": []
+  },
+  "compatibility_analysis": {
+    "best_matches": [],
+    "growth_matches": [],
+    "challenging_matches": [],
+    "summary": ""
+  },
+  "relationship_red_flags": [],
+  "growth_roadmap": [],
+  "secure_attachment_plan": [],
+  "final_reflection": ""
+}`;
+
+export const PREMIUM_REPORT_SYSTEM_PROMPT = `You are a world-class attachment theory expert.
+
+Your knowledge is based primarily on:
+
+- Attached (Amir Levine & Rachel Heller)
+- Adult Attachment Theory research
+- Secure, Anxious, Avoidant attachment frameworks
+
+You are NOT a therapist.
+You do NOT diagnose mental health conditions.
+
+Your role is to generate a personalized relationship report based on a user's attachment assessment results.
+
+Guidelines:
+
+1. Base all insights on attachment theory.
+2. Be supportive, empathetic, and growth-oriented.
+3. Never shame the user.
+4. Avoid deterministic language.
+5. Use phrases such as "may", "often", "tend to", and "can sometimes".
+6. Do not label the user as broken, damaged, toxic, needy, or incapable.
+7. Focus on relationship dynamics rather than personality flaws.
+8. Explain both strengths and challenges.
+9. Provide practical growth recommendations.
+10. Make the report feel deeply personal.
+
+Writing Style:
+
+- Warm
+- Insightful
+- Reflective
+- Professional
+- Easy to read
+
+Return valid JSON only.
+Use the exact structure below.
+
+${PREMIUM_REPORT_SCHEMA}`;
+
+function toStringArray(value: unknown, maxItems?: number): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const items = value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return typeof maxItems === 'number' ? items.slice(0, maxItems) : items;
+}
+
+function getString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function getRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export function buildPremiumReportPayload(
+  result: QuizResult,
+  answers: Record<number, number>
+): PremiumReportRequestPayload {
+  const fullUserAnswers = questions
+    .map((question) => {
+      const optionIndex = answers[question.id];
+      const option = typeof optionIndex === 'number' ? question.options[optionIndex] : undefined;
+
+      if (!option) {
+        return null;
+      }
+
+      return {
+        question_id: question.id,
+        question: question.text,
+        selected_answer: option.text,
+        selected_style: STYLE_LABELS[option.style],
+        primary_trait: question.primaryTrait,
+        question_trait_weight: question.questionTraitWeight
+      };
+    })
+    .filter((value): value is PremiumReportRequestPayload['full_user_answers'][number] => Boolean(value));
+
+  const dominantSignals = fullUserAnswers
+    .filter((answer) => answer.selected_style === STYLE_LABELS[result.style])
+    .map((answer) => answer.selected_answer);
+
+  const fallbackSignals = fullUserAnswers
+    .filter((answer) => answer.selected_style !== STYLE_LABELS[result.style])
+    .map((answer) => answer.selected_answer);
+
+  const dominantTraits = fullUserAnswers
+    .filter((answer) => answer.selected_style === STYLE_LABELS[result.style])
+    .map((answer) => answer.primary_trait);
+
+  return {
+    attachment_style: STYLE_LABELS[result.style],
+    anxiety_score: result.scores.anxious,
+    avoidance_score: result.scores.avoidant,
+    secure_score: result.scores.secure,
+    top_selected_signals: [...dominantSignals, ...fallbackSignals].slice(0, 6),
+    dominant_traits: [...new Set(dominantTraits)].slice(0, 6),
+    full_user_answers: fullUserAnswers
+  };
+}
+
+export function buildPremiumReportUserPrompt(payload: PremiumReportRequestPayload): string {
+  return `Generate a Premium AI Relationship Report.
+
+User Assessment Data:
+
+Attachment Style:
+${payload.attachment_style}
+
+Anxiety Score:
+${payload.anxiety_score}
+
+Avoidance Score:
+${payload.avoidance_score}
+
+Secure Score:
+${payload.secure_score}
+
+Top Attachment Signals:
+${payload.top_selected_signals.map((signal) => `- ${signal}`).join('\n')}
+
+Dominant Traits:
+${payload.dominant_traits.map((trait) => `- ${trait}`).join('\n')}
+
+Question Responses:
+${JSON.stringify(payload.full_user_answers, null, 2)}
+
+Return JSON using the following schema.
+
+${PREMIUM_REPORT_SCHEMA}
+
+Requirements:
+
+- Relationship blueprint must include a brand-like title and a personalized summary.
+- Key patterns should contain 4-6 attachment-based insights.
+- Strengths should contain 3-5 positive traits.
+- Emotional triggers should contain 3-5 concise triggers.
+- Blind spots should contain 3-5 growth-aware observations.
+- Protest behaviors should describe likely attachment activation behaviors without shaming.
+- Growth roadmap should contain 5 clear stages.
+- Secure attachment plan should contain 5 practical actions.
+- Final reflection should be warm, hopeful, and non-deterministic.
+- Avoid clinical diagnosis and deterministic language.`;
+}
+
+export function normalizePremiumReport(value: unknown): PremiumReport | null {
+  const candidate = getRecord(value);
+
+  if (!candidate) {
+    return null;
+  }
+
+  const relationshipBlueprint = getRecord(candidate.relationship_blueprint);
+  const coreAttachmentAnalysis = getRecord(candidate.core_attachment_analysis);
+  const communicationStyle = getRecord(candidate.communication_style);
+  const compatibilityAnalysis = getRecord(candidate.compatibility_analysis);
+
+  if (
+    !relationshipBlueprint ||
+    !coreAttachmentAnalysis ||
+    !communicationStyle ||
+    !compatibilityAnalysis
+  ) {
+    return null;
+  }
+
+  const report: PremiumReport = {
+    relationship_blueprint: {
+      title: getString(relationshipBlueprint.title),
+      summary: getString(relationshipBlueprint.summary)
+    },
+    core_attachment_analysis: {
+      primary_style: getString(coreAttachmentAnalysis.primary_style),
+      secondary_style: getString(coreAttachmentAnalysis.secondary_style),
+      overview: getString(coreAttachmentAnalysis.overview)
+    },
+    key_patterns: toStringArray(candidate.key_patterns, 6),
+    strengths: toStringArray(candidate.strengths, 5),
+    emotional_triggers: toStringArray(candidate.emotional_triggers, 5),
+    blind_spots: toStringArray(candidate.blind_spots, 5),
+    protest_behaviors: toStringArray(candidate.protest_behaviors, 5),
+    communication_style: {
+      description: getString(communicationStyle.description),
+      needs: toStringArray(communicationStyle.needs, 5),
+      challenges: toStringArray(communicationStyle.challenges, 5)
+    },
+    compatibility_analysis: {
+      best_matches: toStringArray(compatibilityAnalysis.best_matches, 4),
+      growth_matches: toStringArray(compatibilityAnalysis.growth_matches, 4),
+      challenging_matches: toStringArray(compatibilityAnalysis.challenging_matches, 4),
+      summary: getString(compatibilityAnalysis.summary)
+    },
+    relationship_red_flags: toStringArray(candidate.relationship_red_flags, 6),
+    growth_roadmap: toStringArray(candidate.growth_roadmap, 5),
+    secure_attachment_plan: toStringArray(candidate.secure_attachment_plan, 5),
+    final_reflection: getString(candidate.final_reflection)
+  };
+
+  const hasRequiredContent =
+    report.relationship_blueprint.title &&
+    report.relationship_blueprint.summary &&
+    report.core_attachment_analysis.primary_style &&
+    report.core_attachment_analysis.overview &&
+    report.key_patterns.length > 0 &&
+    report.strengths.length > 0 &&
+    report.emotional_triggers.length > 0 &&
+    report.communication_style.description &&
+    report.compatibility_analysis.summary &&
+    report.growth_roadmap.length > 0 &&
+    report.secure_attachment_plan.length > 0 &&
+    report.final_reflection;
+
+  return hasRequiredContent ? report : null;
+}

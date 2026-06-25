@@ -18,6 +18,38 @@ export interface AIInsightsPreview {
   growth_focus: string;
 }
 
+export interface PremiumReport {
+  relationship_blueprint: {
+    title: string;
+    summary: string;
+  };
+  core_attachment_analysis: {
+    primary_style: string;
+    secondary_style: string;
+    overview: string;
+  };
+  key_patterns: string[];
+  strengths: string[];
+  emotional_triggers: string[];
+  blind_spots: string[];
+  protest_behaviors: string[];
+  communication_style: {
+    description: string;
+    needs: string[];
+    challenges: string[];
+  };
+  compatibility_analysis: {
+    best_matches: string[];
+    growth_matches: string[];
+    challenging_matches: string[];
+    summary: string;
+  };
+  relationship_red_flags: string[];
+  growth_roadmap: string[];
+  secure_attachment_plan: string[];
+  final_reflection: string;
+}
+
 export interface QuizResult {
   style: AttachmentStyle;
   scores: {
