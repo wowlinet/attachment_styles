@@ -1,6 +1,8 @@
 export interface Question {
   id: number;
   text: string;
+  primaryTrait: string;
+  questionTraitWeight: number;
   options: {
     text: string;
     style: AttachmentStyle;
