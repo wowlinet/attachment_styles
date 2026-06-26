@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Heart,
@@ -16,56 +16,181 @@ import {
   Clock,
   HandHeart,
   Sprout,
+  AlertTriangle,
 } from 'lucide-react';
+import { PremiumReport, QuizResult } from '@/types';
 
-const USER_EMAIL = 'john@example.com';
-const REPORT_DATE = 'June 2026';
+const STORED_PREMIUM_REPORT_KEY = 'attachmentStylePremiumReport';
+const STORED_PREMIUM_REPORT_EMAIL_KEY = 'attachmentStylePremiumReportEmail';
+const STORED_RESULT_KEY = 'attachmentStyleResult';
 
-const compatItems = [
-  {
-    emoji: '❤️',
-    style: 'Secure',
-    percent: 92,
-    gradient: 'from-peach-400 to-mint-400',
-    detail:
-      'Secure partners provide the consistency and emotional availability you need. Their calm presence helps regulate your attachment system and builds trust over time.',
-  },
-  {
-    emoji: '💛',
-    style: 'Anxious',
-    percent: 74,
-    gradient: 'from-peach-300 to-peach-400',
-    detail:
-      'Two anxious partners can create intense emotional connection, but may also amplify each other\'s insecurities. Healthy boundaries and self-soothing are key.',
-  },
-  {
-    emoji: '🧡',
-    style: 'Fearful',
-    percent: 61,
-    gradient: 'from-warm-300 to-peach-400',
-    detail:
-      'The push-pull dynamic with a fearful partner can be challenging. Understanding each other\'s triggers and communicating openly about needs is essential.',
-  },
-  {
-    emoji: '💔',
-    style: 'Avoidant',
-    percent: 45,
-    gradient: 'from-warm-300 to-warm-400',
-    detail:
-      'The anxious-avoidant trap is common — your need for closeness meets their need for space. Growth is possible with mutual understanding and patience.',
-  },
-];
+interface CompatItem {
+  emoji: string;
+  style: string;
+  category: 'best' | 'growth' | 'challenging';
+  detail: string;
+  gradient: string;
+}
+
+const CATEGORY_LABELS: Record<CompatItem['category'], string> = {
+  best: 'Best Match',
+  growth: 'Growth Match',
+  challenging: 'Challenging Match',
+};
+
+const CATEGORY_PERCENT: Record<CompatItem['category'], number> = {
+  best: 90,
+  growth: 70,
+  challenging: 45,
+};
+
+const CATEGORY_GRADIENTS: Record<CompatItem['category'], string> = {
+  best: 'from-peach-400 to-mint-400',
+  growth: 'from-peach-300 to-peach-400',
+  challenging: 'from-warm-300 to-warm-400',
+};
+
+const CATEGORY_EMOJIS: Record<CompatItem['category'], string> = {
+  best: '❤️',
+  growth: '🧡',
+  challenging: '💔',
+};
+
+const STYLE_LABELS: Record<string, string> = {
+  secure: 'Secure',
+  anxious: 'Anxious',
+  avoidant: 'Avoidant',
+  fearful: 'Fearful-Avoidant',
+};
+
+const STYLE_NICKNAMES: Record<string, string> = {
+  secure: 'Trusted Connector',
+  anxious: 'Relationship Seeker',
+  avoidant: 'Independent Soul',
+  fearful: 'Conflicted Heart',
+};
+
+const STYLE_EMOJIS: Record<string, string> = {
+  secure: '💚',
+  anxious: '❤️',
+  avoidant: '💙',
+  fearful: '💜',
+};
+
+function formatReportDate(date: Date) {
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+
+function buildCompatItems(report: PremiumReport): CompatItem[] {
+  const items: CompatItem[] = [];
+  const seen = new Set<string>();
+
+  const push = (label: string, category: CompatItem['category']) => {
+    const key = `${category}::${label.toLowerCase()}`;
+    if (!label || seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    items.push({
+      emoji: CATEGORY_EMOJIS[category],
+      style: label,
+      category,
+      detail:
+        category === 'best'
+          ? 'Partners in this category tend to bring out your strengths and offer the steadiness you thrive on.'
+          : category === 'growth'
+            ? 'These connections can stretch you in healthy ways when both partners are committed to mutual growth.'
+            : 'These pairings often surface attachment-system activation, but with clear communication, growth is possible.',
+      gradient: CATEGORY_GRADIENTS[category],
+    });
+  };
+
+  report.compatibility_analysis.best_matches.slice(0, 2).forEach((m) => push(m, 'best'));
+  report.compatibility_analysis.growth_matches.slice(0, 2).forEach((m) => push(m, 'growth'));
+  report.compatibility_analysis.challenging_matches.slice(0, 2).forEach((m) => push(m, 'challenging'));
+
+  return items;
+}
+
+function getStyleKey(label: string): string {
+  const lower = label.toLowerCase();
+  if (lower.includes('secure')) return 'secure';
+  if (lower.includes('fearful')) return 'fearful';
+  if (lower.includes('anxious') || lower.includes('preoccupied')) return 'anxious';
+  if (lower.includes('avoidant') || lower.includes('dismissive')) return 'avoidant';
+  return 'anxious';
+}
 
 export default function ReportLandingPage() {
   const [openCompat, setOpenCompat] = useState<number | null>(null);
-  const [toast, setToast] = useState<{ show: boolean; message: string }>({
-    show: false,
-    message: '',
-  });
+  const [report, setReport] = useState<PremiumReport | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const compatListRef = useRef<HTMLDivElement>(null);
-  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    try {
+      const storedReport = window.localStorage.getItem(STORED_PREMIUM_REPORT_KEY);
+      if (storedReport) {
+        setReport(JSON.parse(storedReport) as PremiumReport);
+      }
+    } catch {
+      window.localStorage.removeItem(STORED_PREMIUM_REPORT_KEY);
+    }
+
+    const storedEmail = window.localStorage.getItem(STORED_PREMIUM_REPORT_EMAIL_KEY);
+    if (storedEmail) {
+      setEmail(storedEmail);
+    }
+
+    try {
+      const storedResult = window.localStorage.getItem(STORED_RESULT_KEY);
+      if (storedResult) {
+        setQuizResult(JSON.parse(storedResult) as QuizResult);
+      }
+    } catch {
+      window.localStorage.removeItem(STORED_RESULT_KEY);
+    }
+
+    setHydrated(true);
+  }, []);
+
+  const reportDate = useMemo(() => formatReportDate(new Date()), []);
+
+  const compatItems = useMemo(() => (report ? buildCompatItems(report) : []), [report]);
+
+  const styleDistribution = useMemo(() => {
+    if (!quizResult) {
+      return null;
+    }
+    const total =
+      quizResult.scores.secure +
+      quizResult.scores.anxious +
+      quizResult.scores.avoidant +
+      quizResult.scores.fearful;
+
+    if (total <= 0) {
+      return null;
+    }
+
+    return {
+      secure: Math.round((quizResult.scores.secure / total) * 100),
+      anxious: Math.round((quizResult.scores.anxious / total) * 100),
+      avoidant: Math.round((quizResult.scores.avoidant / total) * 100),
+      fearful: Math.round((quizResult.scores.fearful / total) * 100),
+    };
+  }, [quizResult]);
+
+  useEffect(() => {
+    if (!report) {
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry, i) => {
@@ -85,9 +210,13 @@ export default function ReportLandingPage() {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [report]);
 
   useEffect(() => {
+    if (!report) {
+      return;
+    }
+
     const barObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -108,21 +237,53 @@ export default function ReportLandingPage() {
     }
 
     return () => barObserver.disconnect();
-  }, []);
-
-  const showToast = (message: string) => {
-    setToast({ show: true, message });
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current);
-    }
-    toastTimeoutRef.current = setTimeout(() => {
-      setToast({ show: false, message: '' });
-    }, 2500);
-  };
+  }, [report, compatItems]);
 
   const toggleCompat = (index: number) => {
     setOpenCompat((prev) => (prev === index ? null : index));
   };
+
+  if (!hydrated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-warm-200 border-t-warm-600" />
+      </div>
+    );
+  }
+
+  if (!report) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream px-5 py-20">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-warm-200/60 p-10 text-center shadow-sm">
+          <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-peach-100 flex items-center justify-center">
+            <AlertTriangle className="w-6 h-6 text-peach-400" strokeWidth={1.5} />
+          </div>
+          <h1 className="text-2xl font-semibold text-warm-900 mb-3">Your report isn&apos;t ready yet</h1>
+          <p className="text-sm text-warm-500 leading-relaxed mb-8">
+            We couldn&apos;t find a personalized report saved on this device. Take the quiz and unlock your
+            AI Relationship Blueprint to view it here.
+          </p>
+          <Link
+            href="/test"
+            className="inline-flex items-center justify-center w-full py-3.5 px-6 bg-warm-900 text-white rounded-2xl font-medium text-sm hover:bg-warm-800 transition-colors"
+          >
+            Take the Quiz
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const primaryStyleLabel =
+    report.core_attachment_analysis.primary_style ||
+    STYLE_LABELS[quizResult?.style ?? 'anxious'] ||
+    'Anxious-Preoccupied';
+  const secondaryStyleLabel =
+    report.core_attachment_analysis.secondary_style || 'Dismissive-Avoidant';
+
+  const styleKey = getStyleKey(primaryStyleLabel);
+  const heroEmoji = STYLE_EMOJIS[styleKey] ?? '❤️';
+  const heroNickname = STYLE_NICKNAMES[styleKey] ?? 'Relationship Seeker';
 
   return (
     <div className="bg-cream">
@@ -137,39 +298,32 @@ export default function ReportLandingPage() {
               Personalized Relationship Report
             </span>
             <h1 className="text-4xl md:text-6xl font-medium tracking-tight text-warm-900 mb-4">
-              Your Relationship
-              <br />
-              Blueprint
+              {report.relationship_blueprint.title || 'Your Relationship Blueprint'}
             </h1>
             <p className="text-base md:text-lg text-warm-500 font-light leading-relaxed mb-12">
-              A personalized attachment analysis
-              <br className="hidden md:block" /> based on your assessment responses.
+              A personalized attachment analysis based on your assessment responses.
             </p>
           </div>
 
           <div className="report-reveal bg-white rounded-3xl p-8 md:p-12 shadow-[0_4px_40px_-10px_rgba(0,0,0,0.06)] border border-warm-200/60 report-card-hover">
             <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-peach-100 flex items-center justify-center report-float-anim">
-              <span className="text-4xl">❤️</span>
+              <span className="text-4xl">{heroEmoji}</span>
             </div>
             <h2 className="text-2xl md:text-3xl font-semibold text-warm-900 mb-2">
-              Anxious-Preoccupied
+              {primaryStyleLabel}
             </h2>
             <p className="text-peach-400 font-medium text-sm tracking-wide uppercase mb-6">
-              Relationship Seeker
+              {heroNickname}
             </p>
             <p className="text-warm-500 font-light leading-relaxed max-w-md mx-auto mb-8">
-              You crave emotional closeness,
-              <br />
-              value deep connection,
-              <br />
-              and invest heavily in your relationships.
+              {report.relationship_blueprint.summary}
             </p>
             <div className="border-t border-warm-200/60 pt-6">
               <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-3">
                 Generated For
               </p>
-              <p className="text-sm text-warm-600 font-medium">{USER_EMAIL}</p>
-              <p className="text-xs text-warm-400 mt-1">{REPORT_DATE}</p>
+              <p className="text-sm text-warm-600 font-medium">{email ?? 'Your inbox'}</p>
+              <p className="text-xs text-warm-400 mt-1">{reportDate}</p>
             </div>
           </div>
 
@@ -183,71 +337,68 @@ export default function ReportLandingPage() {
       </section>
 
       {/* Attachment Profile */}
-      <section className="px-5 py-24 md:py-32 bg-cream">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16 report-reveal">
-            <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">
-              Attachment Profile
-            </span>
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
-              Your Attachment Composition
-            </h2>
-          </div>
-
-          <div className="flex flex-col md:flex-row items-center gap-12 md:gap-20 report-reveal">
-            <div className="flex-shrink-0 relative">
-              <div className="report-donut-chart" />
-              <div className="absolute inset-0 flex items-center justify-center z-10">
-                <div className="text-center">
-                  <p className="text-2xl font-semibold text-warm-900">50%</p>
-                  <p className="text-xs text-warm-400">Anxious</p>
-                </div>
-              </div>
+      {styleDistribution && (
+        <section className="px-5 py-24 md:py-32 bg-cream">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-16 report-reveal">
+              <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">
+                Attachment Profile
+              </span>
+              <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
+                Your Attachment Composition
+              </h2>
             </div>
 
-            <div className="flex-1 w-full">
-              <div className="flex flex-wrap gap-6 mb-8">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-peach-400" />
-                  <span className="text-sm text-warm-700">
-                    Anxious <span className="font-semibold">50%</span>
-                  </span>
+            <div className="flex flex-col md:flex-row items-center gap-12 md:gap-20 report-reveal">
+              <div className="flex-1 w-full">
+                <div className="flex flex-wrap gap-6 mb-8">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-peach-400" />
+                    <span className="text-sm text-warm-700">
+                      Anxious <span className="font-semibold">{styleDistribution.anxious}%</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-mint-400" />
+                    <span className="text-sm text-warm-700">
+                      Avoidant <span className="font-semibold">{styleDistribution.avoidant}%</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-warm-300" />
+                    <span className="text-sm text-warm-700">
+                      Secure <span className="font-semibold">{styleDistribution.secure}%</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-rose-300" />
+                    <span className="text-sm text-warm-700">
+                      Fearful <span className="font-semibold">{styleDistribution.fearful}%</span>
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-mint-400" />
-                  <span className="text-sm text-warm-700">
-                    Avoidant <span className="font-semibold">42%</span>
-                  </span>
+                <div className="space-y-4">
+                  <div className="bg-white rounded-2xl p-5 border border-warm-200/60">
+                    <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-1">
+                      Primary Style
+                    </p>
+                    <p className="text-lg font-semibold text-warm-900">{primaryStyleLabel}</p>
+                  </div>
+                  <div className="bg-white rounded-2xl p-5 border border-warm-200/60">
+                    <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-1">
+                      Secondary Influence
+                    </p>
+                    <p className="text-lg font-semibold text-warm-900">{secondaryStyleLabel}</p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-warm-300" />
-                  <span className="text-sm text-warm-700">
-                    Secure <span className="font-semibold">8%</span>
-                  </span>
-                </div>
+                <p className="mt-6 text-warm-500 font-light leading-relaxed text-sm md:text-base">
+                  {report.core_attachment_analysis.overview}
+                </p>
               </div>
-              <div className="space-y-4">
-                <div className="bg-white rounded-2xl p-5 border border-warm-200/60">
-                  <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-1">
-                    Primary Style
-                  </p>
-                  <p className="text-lg font-semibold text-warm-900">Anxious-Preoccupied</p>
-                </div>
-                <div className="bg-white rounded-2xl p-5 border border-warm-200/60">
-                  <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-1">
-                    Secondary Influence
-                  </p>
-                  <p className="text-lg font-semibold text-warm-900">Dismissive-Avoidant</p>
-                </div>
-              </div>
-              <p className="mt-6 text-warm-500 font-light leading-relaxed text-sm md:text-base">
-                You show a strong desire for connection combined with occasional fears of
-                rejection and abandonment.
-              </p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Relationship Blueprint */}
       <section className="report-warm-section px-5 py-24 md:py-32">
@@ -270,15 +421,17 @@ export default function ReportLandingPage() {
                 <h3 className="text-lg font-semibold text-warm-900">Emotional Needs</h3>
               </div>
               <div className="space-y-3">
-                {['Consistency', 'Reassurance', 'Closeness', 'Open Communication'].map(
-                  (item) => (
+                {report.communication_style.needs.length === 0 ? (
+                  <p className="text-sm text-warm-500">No specific needs were highlighted.</p>
+                ) : (
+                  report.communication_style.needs.map((item) => (
                     <span
                       key={item}
                       className="block text-sm text-warm-600 bg-peach-50 rounded-xl px-4 py-2.5 border border-peach-100"
                     >
                       {item}
                     </span>
-                  )
+                  ))
                 )}
               </div>
             </div>
@@ -288,19 +441,17 @@ export default function ReportLandingPage() {
                 <div className="w-12 h-12 rounded-2xl bg-mint-100 flex items-center justify-center flex-shrink-0">
                   <Compass className="w-5 h-5 text-mint-500" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-lg font-semibold text-warm-900">Relationship Goals</h3>
+                <h3 className="text-lg font-semibold text-warm-900">Growth Roadmap Highlights</h3>
               </div>
               <div className="space-y-3">
-                {['Long-Term Commitment', 'Emotional Safety', 'Mutual Growth'].map(
-                  (item) => (
-                    <span
-                      key={item}
-                      className="block text-sm text-warm-600 bg-mint-100/60 rounded-xl px-4 py-2.5 border border-mint-200/60"
-                    >
-                      {item}
-                    </span>
-                  )
-                )}
+                {report.growth_roadmap.slice(0, 3).map((item) => (
+                  <span
+                    key={item}
+                    className="block text-sm text-warm-600 bg-mint-100/60 rounded-xl px-4 py-2.5 border border-mint-200/60"
+                  >
+                    {item}
+                  </span>
+                ))}
               </div>
             </div>
 
@@ -309,10 +460,10 @@ export default function ReportLandingPage() {
                 <div className="w-12 h-12 rounded-2xl bg-rose-100 flex items-center justify-center flex-shrink-0">
                   <Gem className="w-5 h-5 text-rose-400" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-lg font-semibold text-warm-900">Core Values</h3>
+                <h3 className="text-lg font-semibold text-warm-900">Core Strengths</h3>
               </div>
               <div className="space-y-3">
-                {['Trust', 'Loyalty', 'Intimacy'].map((item) => (
+                {report.strengths.slice(0, 3).map((item) => (
                   <span
                     key={item}
                     className="block text-sm text-warm-600 bg-rose-50 rounded-xl px-4 py-2.5 border border-rose-100"
@@ -326,7 +477,7 @@ export default function ReportLandingPage() {
         </div>
       </section>
 
-      {/* Three Key Patterns */}
+      {/* Key Patterns */}
       <section className="px-5 py-24 md:py-32 bg-cream">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16 report-reveal">
@@ -334,7 +485,7 @@ export default function ReportLandingPage() {
               Key Patterns
             </span>
             <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
-              Three Key Patterns
+              Your Recurring Patterns
             </h2>
             <p className="mt-3 text-warm-500 font-light">
               The recurring themes that shape your relationships.
@@ -342,53 +493,35 @@ export default function ReportLandingPage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 report-reveal">
-            <div className="bg-white rounded-3xl p-8 border border-warm-200/60 report-card-hover relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-peach-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-40" />
-              <div className="relative z-10">
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-400">
-                  Pattern 1
-                </span>
-                <h3 className="text-xl font-semibold text-warm-900 mt-2 mb-4">
-                  Seeking Reassurance
-                </h3>
-                <p className="text-sm text-warm-500 font-light leading-relaxed">
-                  Changes in communication can sometimes create uncertainty. You naturally look
-                  for confirmation that the relationship is secure.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl p-8 border border-warm-200/60 report-card-hover relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-mint-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-40" />
-              <div className="relative z-10">
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500">
-                  Pattern 2
-                </span>
-                <h3 className="text-xl font-semibold text-warm-900 mt-2 mb-4">
-                  Rapid Emotional Investment
-                </h3>
-                <p className="text-sm text-warm-500 font-light leading-relaxed">
-                  You tend to form emotional bonds quickly and value closeness early in
-                  relationships.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl p-8 border border-warm-200/60 report-card-hover relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-rose-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-40" />
-              <div className="relative z-10">
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-400">
-                  Pattern 3
-                </span>
-                <h3 className="text-xl font-semibold text-warm-900 mt-2 mb-4">
-                  Sensitivity To Distance
-                </h3>
-                <p className="text-sm text-warm-500 font-light leading-relaxed">
-                  Periods of emotional distance can feel more significant to you than they may
-                  actually be.
-                </p>
-              </div>
-            </div>
+            {report.key_patterns.slice(0, 6).map((pattern, idx) => {
+              const palette = ['peach', 'mint', 'rose'][idx % 3];
+              const bg =
+                palette === 'peach'
+                  ? 'bg-peach-100'
+                  : palette === 'mint'
+                    ? 'bg-mint-100'
+                    : 'bg-rose-100';
+              const accent =
+                palette === 'peach'
+                  ? 'text-peach-400'
+                  : palette === 'mint'
+                    ? 'text-mint-500'
+                    : 'text-rose-400';
+              return (
+                <div
+                  key={pattern}
+                  className="bg-white rounded-3xl p-8 border border-warm-200/60 report-card-hover relative overflow-hidden"
+                >
+                  <div className={`absolute top-0 right-0 w-32 h-32 ${bg} rounded-full -translate-y-1/2 translate-x-1/2 opacity-40`} />
+                  <div className="relative z-10">
+                    <span className={`text-[10px] font-bold tracking-[0.2em] uppercase ${accent}`}>
+                      Pattern {idx + 1}
+                    </span>
+                    <p className="text-sm text-warm-600 font-light leading-relaxed mt-4">{pattern}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -405,36 +538,17 @@ export default function ReportLandingPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 report-reveal">
-            <div className="report-bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover col-span-2 md:col-span-2">
-              <h3 className="text-lg font-semibold text-warm-900 mb-2">Emotional Awareness</h3>
-              <p className="text-sm text-warm-500 font-light leading-relaxed">
-                You notice emotional shifts quickly — a gift that helps you respond with care and
-                empathy.
-              </p>
-            </div>
-
-            <div className="report-bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover">
-              <h3 className="text-lg font-semibold text-warm-900 mb-2">Loyalty</h3>
-              <p className="text-sm text-warm-500 font-light leading-relaxed">
-                You stay committed through challenges.
-              </p>
-            </div>
-
-            <div className="report-bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover">
-              <h3 className="text-lg font-semibold text-warm-900 mb-2">Growth Mindset</h3>
-              <p className="text-sm text-warm-500 font-light leading-relaxed">
-                You actively seek self-improvement.
-              </p>
-            </div>
-
-            <div className="report-bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover col-span-2 md:col-span-2">
-              <h3 className="text-lg font-semibold text-warm-900 mb-2">Communication</h3>
-              <p className="text-sm text-warm-500 font-light leading-relaxed">
-                You value open emotional conversations — creating space for honesty and deeper
-                understanding.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 report-reveal">
+            {report.strengths.slice(0, 6).map((strength) => (
+              <div
+                key={strength}
+                className="report-bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover"
+              >
+                <p className="text-sm md:text-base text-warm-700 font-light leading-relaxed">
+                  {strength}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -458,50 +572,35 @@ export default function ReportLandingPage() {
             <div className="absolute left-6 md:left-8 top-4 bottom-4 w-px bg-gradient-to-b from-peach-400 via-mint-400 to-peach-300 z-0" />
 
             <div className="space-y-6 relative z-10">
-              {[
-                {
-                  num: '1',
-                  color: 'bg-peach-100',
-                  textColor: 'text-peach-400',
-                  title: 'Delayed Replies',
-                  text: 'Long response times may create uncertainty.',
-                },
-                {
-                  num: '2',
-                  color: 'bg-rose-100',
-                  textColor: 'text-rose-400',
-                  title: 'Cancelled Plans',
-                  text: 'Unexpected changes can feel personal.',
-                },
-                {
-                  num: '3',
-                  color: 'bg-mint-100',
-                  textColor: 'text-mint-500',
-                  title: 'Emotional Distance',
-                  text: 'Reduced affection may trigger concern.',
-                },
-                {
-                  num: '4',
-                  color: 'bg-peach-100',
-                  textColor: 'text-peach-400',
-                  title: 'Mixed Signals',
-                  text: 'Inconsistent communication can increase anxiety.',
-                },
-              ].map((trigger) => (
-                <div key={trigger.title} className="flex items-start gap-5 md:gap-7">
-                  <div
-                    className={`flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl ${trigger.color} flex items-center justify-center border-2 border-white shadow-sm`}
-                  >
-                    <span className={`${trigger.textColor} font-semibold text-lg md:text-xl`}>
-                      {trigger.num}
-                    </span>
+              {report.emotional_triggers.slice(0, 6).map((trigger, idx) => {
+                const palette = ['peach', 'rose', 'mint'][idx % 3];
+                const bg =
+                  palette === 'peach'
+                    ? 'bg-peach-100'
+                    : palette === 'mint'
+                      ? 'bg-mint-100'
+                      : 'bg-rose-100';
+                const accent =
+                  palette === 'peach'
+                    ? 'text-peach-400'
+                    : palette === 'mint'
+                      ? 'text-mint-500'
+                      : 'text-rose-400';
+                return (
+                  <div key={trigger} className="flex items-start gap-5 md:gap-7">
+                    <div
+                      className={`flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl ${bg} flex items-center justify-center border-2 border-white shadow-sm`}
+                    >
+                      <span className={`${accent} font-semibold text-lg md:text-xl`}>
+                        {idx + 1}
+                      </span>
+                    </div>
+                    <div className="bg-white rounded-2xl p-6 flex-1 border border-warm-200/60 report-card-hover">
+                      <p className="text-sm text-warm-600 font-light leading-relaxed">{trigger}</p>
+                    </div>
                   </div>
-                  <div className="bg-white rounded-2xl p-6 flex-1 border border-warm-200/60 report-card-hover">
-                    <h3 className="font-semibold text-warm-900 mb-1">{trigger.title}</h3>
-                    <p className="text-sm text-warm-500 font-light">{trigger.text}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -530,71 +629,40 @@ export default function ReportLandingPage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 report-reveal">
-            {[
-              {
-                num: '1',
-                accent: 'peach',
-                text: 'You may interpret space as rejection.',
-                echo: 'space ≠ rejection',
-              },
-              {
-                num: '2',
-                accent: 'mint',
-                text: 'You may underestimate your own emotional resilience.',
-                echo: 'you are stronger',
-              },
-              {
-                num: '3',
-                accent: 'rose',
-                text: 'You sometimes seek reassurance before fully evaluating the situation.',
-                echo: 'pause & reflect',
-              },
-            ].map((spot) => {
+            {report.blind_spots.slice(0, 6).map((spot, idx) => {
+              const accent = ['peach', 'mint', 'rose'][idx % 3];
               const accentColor =
-                spot.accent === 'peach'
+                accent === 'peach'
                   ? 'text-peach-400 bg-peach-100 border-peach-200/50'
-                  : spot.accent === 'mint'
+                  : accent === 'mint'
                     ? 'text-mint-500 bg-mint-100 border-mint-200/50'
                     : 'text-rose-400 bg-rose-100 border-rose-200/50';
-              const echoColor =
-                spot.accent === 'peach'
-                  ? 'bg-peach-50/50'
-                  : spot.accent === 'mint'
-                    ? 'bg-mint-50/50'
-                    : 'bg-rose-50/50';
 
               return (
-                <div key={spot.num} className="report-blind-card group relative rounded-3xl overflow-hidden">
+                <div key={spot} className="report-blind-card group relative rounded-3xl overflow-hidden">
                   <div className="bg-white/70 backdrop-blur-md rounded-3xl p-8 border border-warm-200/60 h-full relative z-10">
                     <div className="flex items-center gap-2 mb-5">
                       <span
                         className={`w-6 h-6 rounded-full ${accentColor.split(' ')[1]} flex items-center justify-center`}
                       >
                         <span className={`${accentColor.split(' ')[0]} text-xs font-bold`}>
-                          {spot.num}
+                          {idx + 1}
                         </span>
                       </span>
                       <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-400">
                         Blind Spot
                       </span>
                     </div>
-                    <p className="text-warm-800 font-medium leading-relaxed mb-5">{spot.text}</p>
+                    <p className="text-warm-800 font-medium leading-relaxed mb-5">{spot}</p>
                     <div className="flex items-center gap-2 text-peach-400">
                       <ArrowRight
                         className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"
                         strokeWidth={1.5}
                       />
                       <span className="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                        Learn more
+                        Reflect
                       </span>
                     </div>
-                  </div>
-                  <div
-                    className={`report-blurred-echo absolute inset-0 ${echoColor} backdrop-blur-sm rounded-3xl flex items-center justify-center z-0 transition-opacity duration-300`}
-                  >
-                    <p className="text-warm-300 text-lg font-light select-none blur-[2px]">
-                      {spot.echo}
-                    </p>
                   </div>
                 </div>
               );
@@ -615,6 +683,38 @@ export default function ReportLandingPage() {
         </div>
       </section>
 
+      {/* Protest Behaviors */}
+      {report.protest_behaviors.length > 0 && (
+        <section className="px-5 py-24 md:py-32 bg-cream">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-16 report-reveal">
+              <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">
+                Activation Behaviors
+              </span>
+              <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
+                Protest Behaviors To Watch
+              </h2>
+              <p className="mt-3 text-warm-500 font-light">
+                Reactions that may surface when your attachment system feels threatened.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 md:gap-6 report-reveal">
+              {report.protest_behaviors.map((behavior) => (
+                <div
+                  key={behavior}
+                  className="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover"
+                >
+                  <p className="text-sm md:text-base text-warm-700 font-light leading-relaxed">
+                    {behavior}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Compatibility Analysis */}
       <section className="px-5 py-24 md:py-32 bg-cream">
         <div className="max-w-4xl mx-auto">
@@ -625,13 +725,15 @@ export default function ReportLandingPage() {
             <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
               Compatibility Analysis
             </h2>
-            <p className="mt-3 text-warm-500 font-light">How your style interacts with others.</p>
+            <p className="mt-3 text-warm-500 font-light">
+              {report.compatibility_analysis.summary}
+            </p>
           </div>
 
           <div className="space-y-4 report-reveal" ref={compatListRef}>
             {compatItems.map((item, index) => (
               <div
-                key={item.style}
+                key={`${item.category}-${item.style}`}
                 className="bg-white rounded-2xl p-6 border border-warm-200/60 report-card-hover cursor-pointer"
                 onClick={() => toggleCompat(index)}
                 role="button"
@@ -646,10 +748,17 @@ export default function ReportLandingPage() {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{item.emoji}</span>
-                    <span className="font-semibold text-warm-900">{item.style}</span>
+                    <div>
+                      <span className="font-semibold text-warm-900">{item.style}</span>
+                      <span className="ml-2 text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400">
+                        {CATEGORY_LABELS[item.category]}
+                      </span>
+                    </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-peach-400 text-lg">{item.percent}%</span>
+                    <span className="font-semibold text-peach-400 text-lg">
+                      {CATEGORY_PERCENT[item.category]}%
+                    </span>
                     <ChevronDown
                       className={`w-4 h-4 text-warm-400 transition-transform ${
                         openCompat === index ? 'rotate-180' : ''
@@ -660,12 +769,10 @@ export default function ReportLandingPage() {
                 <div className="report-compat-bar">
                   <div
                     className={`report-compat-fill bg-gradient-to-r ${item.gradient}`}
-                    style={{ '--fill-width': `${item.percent}%` } as React.CSSProperties}
+                    style={{ '--fill-width': `${CATEGORY_PERCENT[item.category]}%` } as React.CSSProperties}
                   />
                 </div>
-                <div
-                  className={`report-detail-panel ${openCompat === index ? 'open' : ''}`}
-                >
+                <div className={`report-detail-panel ${openCompat === index ? 'open' : ''}`}>
                   <p className="text-sm text-warm-500 font-light leading-relaxed mt-4 pt-4 border-t border-warm-200/60">
                     {item.detail}
                   </p>
@@ -676,72 +783,94 @@ export default function ReportLandingPage() {
         </div>
       </section>
 
-      {/* Ideal Partner */}
-      <section className="report-mint-section px-5 py-24 md:py-32">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16 report-reveal">
-            <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-mint-500 mb-3">
-              Ideal Partner
-            </span>
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
-              Your Ideal Partner
-            </h2>
-            <p className="mt-3 text-warm-500 font-light">
-              The qualities that help you thrive in love.
-            </p>
-          </div>
+      {/* Red Flags */}
+      {report.relationship_red_flags.length > 0 && (
+        <section className="report-mint-section px-5 py-24 md:py-32">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-16 report-reveal">
+              <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-rose-400 mb-3">
+                Red Flags
+              </span>
+              <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
+                Relationship Red Flags
+              </h2>
+              <p className="mt-3 text-warm-500 font-light">
+                Dynamics that may not serve your long-term well-being.
+              </p>
+            </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 report-reveal">
-            {[
-              {
-                icon: HeartHandshake,
-                color: 'bg-mint-100',
-                iconColor: 'text-mint-500',
-                title: 'Emotionally Available',
-                text: 'Open with emotions and comfortable with intimacy.',
-              },
-              {
-                icon: Clock,
-                color: 'bg-peach-100',
-                iconColor: 'text-peach-400',
-                title: 'Consistent',
-                text: 'Reliable communication patterns.',
-              },
-              {
-                icon: HandHeart,
-                color: 'bg-rose-100',
-                iconColor: 'text-rose-400',
-                title: 'Patient',
-                text: 'Able to provide reassurance.',
-              },
-              {
-                icon: Sprout,
-                color: 'bg-mint-100',
-                iconColor: 'text-mint-500',
-                title: 'Supportive',
-                text: 'Encourages healthy growth.',
-              },
-            ].map((trait) => (
-              <div
-                key={trait.title}
-                className="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover text-center"
-              >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 report-reveal">
+              {report.relationship_red_flags.map((flag) => (
                 <div
-                  className={`w-16 h-16 mx-auto mb-4 rounded-full ${trait.color} flex items-center justify-center`}
+                  key={flag}
+                  className="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover flex items-start gap-4"
                 >
-                  <trait.icon className={`w-7 h-7 ${trait.iconColor}`} strokeWidth={1.5} />
+                  <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+                    <AlertTriangle className="w-5 h-5 text-rose-400" strokeWidth={1.5} />
+                  </div>
+                  <p className="text-sm md:text-base text-warm-700 font-light leading-relaxed">
+                    {flag}
+                  </p>
                 </div>
-                <h3 className="font-semibold text-warm-900 mb-2 text-sm md:text-base">
-                  {trait.title}
-                </h3>
-                <p className="text-xs md:text-sm text-warm-500 font-light leading-relaxed">
-                  {trait.text}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* Ideal Partner */}
+      {report.compatibility_analysis.best_matches.length > 0 && (
+        <section className="report-mint-section px-5 py-24 md:py-32">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-16 report-reveal">
+              <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-mint-500 mb-3">
+                Ideal Partner
+              </span>
+              <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
+                Your Ideal Partner
+              </h2>
+              <p className="mt-3 text-warm-500 font-light">
+                The qualities that help you thrive in love.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 report-reveal">
+              {[HeartHandshake, Clock, HandHeart, Sprout].map((Icon, idx) => {
+                const match = report.compatibility_analysis.best_matches[idx];
+                if (!match) return null;
+                const palette = ['mint', 'peach', 'rose', 'mint'][idx % 4];
+                const bg =
+                  palette === 'mint'
+                    ? 'bg-mint-100'
+                    : palette === 'peach'
+                      ? 'bg-peach-100'
+                      : 'bg-rose-100';
+                const iconColor =
+                  palette === 'mint'
+                    ? 'text-mint-500'
+                    : palette === 'peach'
+                      ? 'text-peach-400'
+                      : 'text-rose-400';
+                return (
+                  <div
+                    key={match}
+                    className="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 report-card-hover text-center"
+                  >
+                    <div
+                      className={`w-16 h-16 mx-auto mb-4 rounded-full ${bg} flex items-center justify-center`}
+                    >
+                      <Icon className={`w-7 h-7 ${iconColor}`} strokeWidth={1.5} />
+                    </div>
+                    <p className="text-xs md:text-sm text-warm-700 font-medium leading-relaxed">
+                      {match}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Communication Style */}
       <section className="px-5 py-24 md:py-32 bg-cream">
@@ -753,6 +882,7 @@ export default function ReportLandingPage() {
             <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
               Communication Style
             </h2>
+            <p className="mt-3 text-warm-500 font-light">{report.communication_style.description}</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6 report-reveal">
@@ -761,12 +891,12 @@ export default function ReportLandingPage() {
                 <div className="w-10 h-10 rounded-full bg-mint-100 flex items-center justify-center">
                   <Sun className="w-5 h-5 text-mint-500" strokeWidth={1.5} />
                 </div>
-                <h3 className="font-semibold text-warm-900">When Feeling Secure</h3>
+                <h3 className="font-semibold text-warm-900">What You Need</h3>
               </div>
               <div className="space-y-3">
-                {['Open', 'Warm', 'Affectionate', 'Supportive'].map((tag) => (
-                  <div key={tag} className="flex items-center gap-3">
-                    <span className="w-2 h-2 rounded-full bg-mint-400" />
+                {report.communication_style.needs.map((tag) => (
+                  <div key={tag} className="flex items-start gap-3">
+                    <span className="w-2 h-2 mt-2 rounded-full bg-mint-400 flex-shrink-0" />
                     <span className="text-warm-700 text-sm">{tag}</span>
                   </div>
                 ))}
@@ -778,12 +908,12 @@ export default function ReportLandingPage() {
                 <div className="w-10 h-10 rounded-full bg-peach-100 flex items-center justify-center">
                   <CloudLightning className="w-5 h-5 text-peach-400" strokeWidth={1.5} />
                 </div>
-                <h3 className="font-semibold text-warm-900">When Feeling Stressed</h3>
+                <h3 className="font-semibold text-warm-900">Where You Stretch</h3>
               </div>
               <div className="space-y-3">
-                {['Seek Reassurance', 'Need Clarification', 'Fear Disconnection'].map((tag) => (
-                  <div key={tag} className="flex items-center gap-3">
-                    <span className="w-2 h-2 rounded-full bg-peach-400" />
+                {report.communication_style.challenges.map((tag) => (
+                  <div key={tag} className="flex items-start gap-3">
+                    <span className="w-2 h-2 mt-2 rounded-full bg-peach-400 flex-shrink-0" />
                     <span className="text-warm-700 text-sm">{tag}</span>
                   </div>
                 ))}
@@ -793,7 +923,7 @@ export default function ReportLandingPage() {
         </div>
       </section>
 
-      {/* 30-Day Growth Roadmap */}
+      {/* Growth Roadmap */}
       <section className="report-warm-section px-5 py-24 md:py-32">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16 report-reveal">
@@ -801,132 +931,58 @@ export default function ReportLandingPage() {
               Roadmap
             </span>
             <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
-              30-Day Growth Roadmap
+              Your Growth Roadmap
             </h2>
             <p className="mt-3 text-warm-500 font-light">
               A structured path toward secure attachment.
             </p>
           </div>
 
-          <div className="hidden md:block report-reveal">
-            <div className="report-roadmap-line relative">
-              <div className="grid grid-cols-4 gap-6 relative z-10">
-                {[
-                  {
-                    num: '1',
-                    color: 'bg-peach-400',
-                    shadow: 'shadow-peach-200',
-                    textColor: 'text-peach-400',
-                    week: 'Week 1',
-                    title: 'Identify Emotional Triggers',
-                    desc: 'Map your activation patterns and recognize early signs of attachment anxiety.',
-                  },
-                  {
-                    num: '2',
-                    color: 'bg-mint-400',
-                    shadow: 'shadow-mint-200',
-                    textColor: 'text-mint-500',
-                    week: 'Week 2',
-                    title: 'Practice Self-Soothing',
-                    desc: 'Learn techniques to regulate your nervous system before seeking external reassurance.',
-                  },
-                  {
-                    num: '3',
-                    color: 'bg-peach-300',
-                    shadow: 'shadow-peach-100',
-                    textColor: 'text-peach-300',
-                    week: 'Week 3',
-                    title: 'Challenge Assumptions',
-                    desc: 'Question your interpretations and practice giving the benefit of the doubt.',
-                  },
-                  {
-                    num: '4',
-                    color: 'bg-mint-500',
-                    shadow: 'shadow-mint-200',
-                    textColor: 'text-mint-500',
-                    week: 'Week 4',
-                    title: 'Build Secure Habits',
-                    desc: 'Establish routines that reinforce emotional safety and trust in yourself.',
-                  },
-                ].map((step) => (
-                  <div key={step.week} className="flex flex-col items-center">
+          <div className="report-reveal space-y-4">
+            {report.growth_roadmap.map((step, index, arr) => {
+              const palette = ['peach', 'mint', 'peach', 'mint', 'rose'][index % 5];
+              const dotBg =
+                palette === 'peach'
+                  ? 'bg-peach-400'
+                  : palette === 'mint'
+                    ? 'bg-mint-400'
+                    : 'bg-rose-400';
+              const accent =
+                palette === 'peach'
+                  ? 'text-peach-400'
+                  : palette === 'mint'
+                    ? 'text-mint-500'
+                    : 'text-rose-400';
+              return (
+                <div key={step} className="flex gap-4 md:gap-6">
+                  <div className="flex flex-col items-center">
                     <div
-                      className={`w-10 h-10 rounded-full ${step.color} flex items-center justify-center text-white font-semibold text-sm shadow-lg ${step.shadow} mb-4 relative z-10`}
+                      className={`w-9 h-9 md:w-10 md:h-10 rounded-full ${dotBg} flex items-center justify-center text-white font-semibold text-sm flex-shrink-0`}
                     >
-                      {step.num}
+                      {index + 1}
                     </div>
-                    <div className="bg-white rounded-2xl p-6 border border-warm-200/60 text-center report-card-hover w-full">
-                      <span
-                        className={`text-[10px] font-bold tracking-[0.2em] uppercase ${step.textColor} mb-2 block`}
-                      >
-                        {step.week}
-                      </span>
-                      <h3 className="font-semibold text-warm-900 mb-2 text-sm">{step.title}</h3>
-                      <p className="text-xs text-warm-500 font-light leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
+                    {index < arr.length - 1 && (
+                      <div className="w-px flex-1 bg-gradient-to-b from-peach-400 to-mint-400 my-2" />
+                    )}
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="md:hidden report-reveal space-y-4">
-            {[
-              {
-                num: '1',
-                color: 'bg-peach-400',
-                textColor: 'text-peach-400',
-                week: 'Week 1',
-                title: 'Identify Emotional Triggers',
-              },
-              {
-                num: '2',
-                color: 'bg-mint-400',
-                textColor: 'text-mint-500',
-                week: 'Week 2',
-                title: 'Practice Self-Soothing',
-              },
-              {
-                num: '3',
-                color: 'bg-peach-300',
-                textColor: 'text-peach-300',
-                week: 'Week 3',
-                title: 'Challenge Assumptions',
-              },
-              {
-                num: '4',
-                color: 'bg-mint-500',
-                textColor: 'text-mint-500',
-                week: 'Week 4',
-                title: 'Build Secure Habits',
-              },
-            ].map((step, index, arr) => (
-              <div key={step.week} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-8 h-8 rounded-full ${step.color} flex items-center justify-center text-white font-semibold text-xs flex-shrink-0`}
-                  >
-                    {step.num}
+                  <div className="bg-white rounded-2xl p-5 md:p-6 border border-warm-200/60 flex-1 report-card-hover">
+                    <span
+                      className={`text-[10px] font-bold tracking-[0.2em] uppercase ${accent} block mb-2`}
+                    >
+                      Step {index + 1}
+                    </span>
+                    <p className="text-sm md:text-base text-warm-700 font-light leading-relaxed">
+                      {step}
+                    </p>
                   </div>
-                  {index < arr.length - 1 && (
-                    <div className="w-px flex-1 bg-gradient-to-b from-peach-400 to-mint-400 my-2" />
-                  )}
                 </div>
-                <div className="bg-white rounded-2xl p-5 border border-warm-200/60 flex-1">
-                  <span className={`text-[10px] font-bold tracking-[0.2em] uppercase ${step.textColor}`}>
-                    {step.week}
-                  </span>
-                  <h3 className="font-semibold text-warm-900 text-sm mt-1">{step.title}</h3>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Personalized Action Plan */}
+      {/* Secure Attachment Plan */}
       <section className="px-5 py-24 md:py-32 bg-cream">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-16 report-reveal">
@@ -934,77 +990,77 @@ export default function ReportLandingPage() {
               Action Plan
             </span>
             <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">
-              Personalized Action Plan
+              Secure Attachment Plan
             </h2>
             <p className="mt-3 text-warm-500 font-light">
-              Your go-to guide when emotions run high.
+              Your go-to actions for building secure connection.
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 md:p-12 border border-warm-200/60 shadow-[0_4px_40px_-10px_rgba(0,0,0,0.04)] report-reveal">
-            <div className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-peach-100 flex items-center justify-center flex-shrink-0">
-                  <span className="text-peach-400 font-semibold text-xs">1</span>
+          <div className="bg-white rounded-3xl p-8 md:p-12 border border-warm-200/60 shadow-[0_4px_40px_-10px_rgba(0,0,0,0.04)] report-reveal space-y-8">
+            {report.secure_attachment_plan.map((action, idx) => {
+              const palette = ['peach', 'mint', 'rose'][idx % 3];
+              const dotBg =
+                palette === 'peach'
+                  ? 'bg-peach-100'
+                  : palette === 'mint'
+                    ? 'bg-mint-100'
+                    : 'bg-rose-100';
+              const dotText =
+                palette === 'peach'
+                  ? 'text-peach-400'
+                  : palette === 'mint'
+                    ? 'text-mint-500'
+                    : 'text-rose-400';
+              const cardBg =
+                palette === 'peach'
+                  ? 'bg-peach-50 border-peach-100'
+                  : palette === 'mint'
+                    ? 'bg-mint-100/50 border-mint-200/60'
+                    : 'bg-rose-50 border-rose-100';
+              return (
+                <div key={action}>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div
+                      className={`w-8 h-8 rounded-full ${dotBg} flex items-center justify-center flex-shrink-0`}
+                    >
+                      <span className={`${dotText} font-semibold text-xs`}>{idx + 1}</span>
+                    </div>
+                    <h3 className="font-semibold text-warm-900">Action {idx + 1}</h3>
+                  </div>
+                  <div className="report-action-step ml-1">
+                    <div className={`rounded-2xl p-5 border ${cardBg}`}>
+                      <p className="text-warm-700 text-sm leading-relaxed">{action}</p>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="font-semibold text-warm-900">Before Seeking Reassurance</h3>
-              </div>
-              <div className="report-action-step ml-1">
-                <div className="bg-peach-50 rounded-2xl p-5 border border-peach-100">
-                  <p className="text-warm-700 font-medium text-sm">Pause for 10 minutes.</p>
-                  <p className="text-warm-500 font-light text-sm mt-1">
-                    Breathe. Let the initial wave of emotion settle before acting.
-                  </p>
-                </div>
-              </div>
-            </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-            <div className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-mint-100 flex items-center justify-center flex-shrink-0">
-                  <span className="text-mint-500 font-semibold text-xs">2</span>
-                </div>
-                <h3 className="font-semibold text-warm-900">Ask Yourself</h3>
-              </div>
-              <div className="report-action-step ml-1">
-                <div className="bg-mint-100/50 rounded-2xl p-5 border border-mint-200/60">
-                  <p className="text-warm-700 font-medium text-sm">
-                    What evidence supports this concern?
-                  </p>
-                  <p className="text-warm-500 font-light text-sm mt-2">
-                    Could there be another explanation?
-                  </p>
-                  <p className="text-warm-400 font-light text-xs mt-3 italic">
-                    Challenge the story your attachment system is telling you.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
-                  <span className="text-rose-400 font-semibold text-xs">3</span>
-                </div>
-                <h3 className="font-semibold text-warm-900">Practice</h3>
-              </div>
-              <div className="report-action-step ml-1">
-                <div className="bg-rose-50 rounded-2xl p-5 border border-rose-100">
-                  <p className="text-warm-700 font-medium text-sm">
-                    Replace assumptions with direct communication.
-                  </p>
-                  <p className="text-warm-500 font-light text-sm mt-2">
-                    Express your feelings with &quot;I&quot; statements instead of making accusations.
-                  </p>
-                </div>
-              </div>
+      {/* Final Reflection */}
+      <section className="report-warm-section px-5 py-24 md:py-32">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center report-reveal">
+            <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">
+              Reflection
+            </span>
+            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-warm-900 mb-8">
+              A Note To Carry With You
+            </h2>
+            <div className="bg-white rounded-3xl p-8 md:p-10 border border-warm-200/60 shadow-[0_4px_40px_-10px_rgba(0,0,0,0.04)]">
+              <p className="text-base md:text-lg text-warm-600 font-light leading-relaxed">
+                {report.final_reflection}
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="report-warm-section px-5 py-24 md:py-32">
+      <section className="px-5 py-24 md:py-32 bg-cream">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-16 report-reveal">
             <span className="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">
@@ -1027,10 +1083,9 @@ export default function ReportLandingPage() {
               </p>
               <Link
                 href="/test"
-                onClick={() => showToast('Generating compatibility report...')}
                 className="block w-full py-3.5 px-6 bg-warm-900 text-white rounded-2xl font-medium text-sm hover:bg-warm-800 transition-colors"
               >
-                Generate Compatibility Report
+                Invite Your Partner
               </Link>
             </div>
 
@@ -1045,7 +1100,6 @@ export default function ReportLandingPage() {
               </p>
               <Link
                 href="/articles"
-                onClick={() => showToast('Opening learning center...')}
                 className="block w-full py-3.5 px-6 bg-warm-900 text-white rounded-2xl font-medium text-sm hover:bg-warm-800 transition-colors"
               >
                 Explore Resources
@@ -1054,17 +1108,6 @@ export default function ReportLandingPage() {
           </div>
         </div>
       </section>
-
-      {/* Toast */}
-      <div
-        className={`fixed bottom-8 left-1/2 -translate-x-1/2 bg-warm-900 text-white px-6 py-3.5 rounded-2xl text-sm font-medium shadow-lg z-50 transition-all duration-300 pointer-events-none ${
-          toast.show
-            ? 'opacity-100 translate-y-0'
-            : 'opacity-0 translate-y-4'
-        }`}
-      >
-        <span>{toast.message}</span>
-      </div>
     </div>
   );
 }
