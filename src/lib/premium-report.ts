@@ -180,7 +180,7 @@ function topKeys(record: Record<string, number>, limit: number): string[] {
   return Object.entries(record)
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
-    .map(([key]) => key);
+    .map(([key]) => key.replace(/_/g, ' '));
 }
 
 function aggregateProfile(
@@ -372,7 +372,14 @@ Top Attachment Signals From Answers:
 ${formatList(payload.top_selected_signals)}
 
 Question Responses:
-${JSON.stringify(payload.full_user_answers, null, 2)}
+${JSON.stringify(
+  payload.full_user_answers.map((a) => ({
+    ...a,
+    primary_trait: a.primary_trait.replace(/_/g, ' ')
+  })),
+  null,
+  2
+)}
 
 Return JSON using the following schema.
 

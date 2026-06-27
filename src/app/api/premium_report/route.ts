@@ -62,6 +62,9 @@ export async function POST(request: Request) {
       );
     }
 
+    const userPrompt = buildPremiumReportUserPrompt(promptPayload);
+    console.log('[premium_report] user prompt:\n' + userPrompt);
+
     const response = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: {
@@ -73,7 +76,7 @@ export async function POST(request: Request) {
         thinking: { type: 'disabled' },
         messages: [
           { role: 'system', content: PREMIUM_REPORT_SYSTEM_PROMPT },
-          { role: 'user', content: buildPremiumReportUserPrompt(promptPayload) }
+          { role: 'user', content: userPrompt }
         ],
         response_format: { type: 'json_object' },
         temperature: 0.7,
