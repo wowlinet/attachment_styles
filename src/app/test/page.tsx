@@ -426,8 +426,6 @@ export default function TestPage() {
     setIsSubmittingReport(true);
 
     try {
-      // 临时跳过 /api/submit-report 调用，因本地环境无法访问 Google Apps Script。
-      // 调试 premium_report 流程时不提交 GAS，仅保留 snapshot 构建以便后续恢复。
       const snapshot: QuizSnapshot = {
         quizeType: 'attachment_style',
         version: 'v1',
@@ -437,7 +435,8 @@ export default function TestPage() {
         answers,
         traits: ['Deeply Caring', 'Emotionally Aware', 'Relationship Oriented']
       };
-      void snapshot;
+
+      await submitReport(email, snapshot);
 
       handleCloseReportModal();
       void generatePremiumReportFlow(result, answers, email);
