@@ -1,0 +1,1190 @@
+{
+  "comfort_with_closeness": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "support_seeking": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "emotional_expression": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "separation_security": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "interdependence": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "conflict_regulation": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "relationship_reflection": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "commitment_comfort": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "partner_security": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "core_attachment_fear": {
+    "trait_weight": 2.0,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "intimacy_comfort": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  },
+  "relationship_repair": {
+    "trait_weight": 1.5,
+    "styles": {
+      "secure": {
+        "triggers": {
+          "conflict": 1
+        },
+        "needs": {
+          "trust": 4,
+          "connection": 4
+        },
+        "strengths": {
+          "adaptability": 4,
+          "problem_solving": 4
+        },
+        "blind_spots": {},
+        "communication_signals": {
+          "openness": 4,
+          "directness": 4
+        },
+        "growth_areas": {}
+      },
+      "anxious": {
+        "triggers": {
+          "abandonment": 5,
+          "rejection": 4
+        },
+        "needs": {
+          "reassurance": 5,
+          "consistency": 4
+        },
+        "strengths": {
+          "empathy": 4,
+          "relationship_investment": 4
+        },
+        "blind_spots": {
+          "overthinking": 5,
+          "fear_of_rejection": 5
+        },
+        "communication_signals": {
+          "emotional_intensity": 5,
+          "support_seeking": 4
+        },
+        "growth_areas": {
+          "self_validation": 5,
+          "emotional_regulation": 4
+        }
+      },
+      "avoidant": {
+        "triggers": {
+          "loss_of_independence": 5,
+          "commitment_pressure": 4
+        },
+        "needs": {
+          "autonomy": 5
+        },
+        "strengths": {
+          "self_reliance": 5,
+          "resilience": 4
+        },
+        "blind_spots": {
+          "avoidance": 5,
+          "emotional_suppression": 4
+        },
+        "communication_signals": {
+          "openness": 1,
+          "support_seeking": 1
+        },
+        "growth_areas": {
+          "vulnerability_practice": 5
+        }
+      },
+      "fearful": {
+        "triggers": {
+          "abandonment": 4,
+          "vulnerability": 5
+        },
+        "needs": {
+          "safety": 5,
+          "trust": 4
+        },
+        "strengths": {
+          "self_awareness": 4
+        },
+        "blind_spots": {
+          "trust_difficulty": 5,
+          "defensiveness": 4
+        },
+        "communication_signals": {
+          "openness": 2,
+          "emotional_intensity": 4
+        },
+        "growth_areas": {
+          "trust_building": 5,
+          "self_compassion": 4
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Relationship Blueprint — Attachment Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        cream: '#FAFAF7',
+        sand: '#F0ECE4',
+        warm: { 50: '#FDF8F4', 100: '#F5EDE4', 200: '#E8DDD2', 300: '#D4C4B0', 400: '#B8A48A', 500: '#8C7A64', 600: '#6B5D4A', 700: '#4A3F32', 800: '#2C2926', 900: '#1A1715' },
+        mint: { 100: '#E8F5EE', 200: '#C5E6D3', 300: '#A8D5BA', 400: '#7BC4A8', 500: '#4DAF88' },
+        peach: { 100: '#FFF0E6', 200: '#FFDCC4', 300: '#F5C49A', 400: '#E8915A', 500: '#D4804A' },
+        rose: { 100: '#FDE8E8', 200: '#F5C0C0', 300: '#E8A0A0', 400: '#D47878' },
+      },
+      fontFamily: { sans: ['Inter', 'sans-serif'] },
+    }
+  }
+}
+</script>
+<style>
+  * { font-family: 'Inter', sans-serif; }
+  html { scroll-behavior: smooth; }
+  body { background: #FAFAF7; color: #1A1715; }
+
+  .hero-gradient {
+    background: linear-gradient(160deg, #FAFAF7 0%, #F0ECE4 30%, #E8F5EE 60%, #FAFAF7 100%);
+  }
+  .warm-section {
+    background: linear-gradient(180deg, #FDF8F4 0%, #F0ECE4 100%);
+  }
+  .mint-section {
+    background: linear-gradient(180deg, #F0ECE4 0%, #E8F5EE 50%, #FAFAF7 100%);
+  }
+  .blind-section {
+    background: linear-gradient(180deg, #FAFAF7 0%, #FDF8F4 40%, #FFF0E6 100%);
+  }
+
+  .donut-chart {
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: conic-gradient(
+      #E8915A 0% 50%,
+      #7BC4A8 50% 92%,
+      #D4C4B0 92% 100%
+    );
+    position: relative;
+  }
+  .donut-chart::before {
+    content: '';
+    position: absolute;
+    inset: 50px;
+    border-radius: 50%;
+    background: #FAFAF7;
+  }
+  @media (min-width: 768px) {
+    .donut-chart { width: 300px; height: 300px; }
+    .donut-chart::before { inset: 60px; }
+  }
+
+  .compat-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #E8DDD2;
+    overflow: hidden;
+  }
+  .compat-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+    width: 0%;
+  }
+  .compat-fill.animated { width: var(--fill); }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s cubic-bezier(0.25, 1, 0.5, 1), transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .roadmap-line { position: relative; }
+  .roadmap-line::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    height: 2px;
+    background: linear-gradient(90deg, #E8915A, #7BC4A8);
+    z-index: 0;
+  }
+
+  .card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -12px rgba(26, 23, 21, 0.08);
+  }
+
+  .detail-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
+    opacity: 0;
+  }
+  .detail-panel.open {
+    max-height: 300px;
+    opacity: 1;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  .float-anim { animation: float 6s ease-in-out infinite; }
+
+  .bento-item { transition: all 0.3s ease; }
+  .bento-item:hover { background: #FDF8F4 !important; }
+
+  .action-step {
+    position: relative;
+    padding-left: 32px;
+  }
+  .action-step::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, #E8915A, #7BC4A8);
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #F0ECE4; }
+  ::-webkit-scrollbar-thumb { background: #D4C4B0; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #B8A48A; }
+
+  .blind-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .blind-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -12px rgba(26, 23, 21, 0.06);
+  }
+  .blind-card:hover .blurred-echo {
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ======================== HERO ======================== -->
+<section class="hero-gradient min-h-screen flex items-center justify-center px-5 py-20 relative overflow-hidden">
+  <div class="absolute top-20 -left-32 w-96 h-96 bg-mint-200 rounded-full opacity-20 blur-[80px]"></div>
+  <div class="absolute bottom-20 -right-32 w-80 h-80 bg-peach-200 rounded-full opacity-20 blur-[80px]"></div>
+
+  <div class="max-w-2xl w-full text-center relative z-10">
+    <div class="reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-warm-500 mb-6">Personalized Relationship Report</span>
+      <h1 class="text-4xl md:text-6xl font-medium tracking-tight text-warm-900 mb-4">Your Relationship<br>Blueprint</h1>
+      <p class="text-base md:text-lg text-warm-500 font-light leading-relaxed mb-12">A personalized attachment analysis<br class="hidden md:block"> based on your assessment responses.</p>
+    </div>
+
+    <div class="reveal bg-white rounded-3xl p-8 md:p-12 shadow-[0_4px_40px_-10px_rgba(0,0,0,0.06)] border border-warm-200/60 card-hover">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-peach-100 flex items-center justify-center float-anim">
+        <span class="text-4xl">❤️</span>
+      </div>
+      <h2 class="text-2xl md:text-3xl font-semibold text-warm-900 mb-2">Anxious-Preoccupied</h2>
+      <p class="text-peach-400 font-medium text-sm tracking-wide uppercase mb-6">Relationship Seeker</p>
+      <p class="text-warm-500 font-light leading-relaxed max-w-md mx-auto mb-8">You crave emotional closeness,<br>value deep connection,<br>and invest heavily in your relationships.</p>
+      <div class="border-t border-warm-200/60 pt-6">
+        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-3">Generated For</p>
+        <p class="text-sm text-warm-600 font-medium">john@example.com</p>
+        <p class="text-xs text-warm-400 mt-1">June 2026</p>
+      </div>
+    </div>
+
+    <div class="mt-10 reveal">
+      <div class="inline-flex items-center gap-2 text-warm-400 text-xs">
+        <i data-lucide="chevron-down" class="w-4 h-4 animate-bounce"></i>
+        <span>Scroll to explore your report</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== ATTACHMENT PROFILE ======================== -->
+<section class="px-5 py-24 md:py-32 bg-cream">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Attachment Profile</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Your Attachment Composition</h2>
+    </div>
+
+    <div class="flex flex-col md:flex-row items-center gap-12 md:gap-20 reveal">
+      <div class="flex-shrink-0 relative">
+        <div class="donut-chart"></div>
+        <div class="absolute inset-0 flex items-center justify-center z-10">
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-warm-900">50%</p>
+            <p class="text-xs text-warm-400">Anxious</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 w-full">
+        <div class="flex flex-wrap gap-6 mb-8">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-peach-400"></span>
+            <span class="text-sm text-warm-700">Anxious <span class="font-semibold">50%</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-mint-400"></span>
+            <span class="text-sm text-warm-700">Avoidant <span class="font-semibold">42%</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-warm-300"></span>
+            <span class="text-sm text-warm-700">Secure <span class="font-semibold">8%</span></span>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-warm-200/60">
+            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-1">Primary Style</p>
+            <p class="text-lg font-semibold text-warm-900">Anxious-Preoccupied</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-warm-200/60">
+            <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-warm-400 mb-1">Secondary Influence</p>
+            <p class="text-lg font-semibold text-warm-900">Dismissive-Avoidant</p>
+          </div>
+        </div>
+        <p class="mt-6 text-warm-500 font-light leading-relaxed text-sm md:text-base">You show a strong desire for connection combined with occasional fears of rejection and abandonment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== RELATIONSHIP BLUEPRINT ======================== -->
+<section class="warm-section px-5 py-24 md:py-32">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Relationship Blueprint</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">What Shapes Your Connections</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 reveal">
+      <div class="bg-white rounded-3xl p-8 border border-warm-200/60 card-hover">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-12 h-12 rounded-2xl bg-peach-100 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="heart" class="w-5 h-5 text-peach-400" stroke-width="1.5"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-warm-900">Emotional Needs</h3>
+        </div>
+        <div class="space-y-3">
+          <span class="block text-sm text-warm-600 bg-peach-50 rounded-xl px-4 py-2.5 border border-peach-100">Consistency</span>
+          <span class="block text-sm text-warm-600 bg-peach-50 rounded-xl px-4 py-2.5 border border-peach-100">Reassurance</span>
+          <span class="block text-sm text-warm-600 bg-peach-50 rounded-xl px-4 py-2.5 border border-peach-100">Closeness</span>
+          <span class="block text-sm text-warm-600 bg-peach-50 rounded-xl px-4 py-2.5 border border-peach-100">Open Communication</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 border border-warm-200/60 card-hover">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-12 h-12 rounded-2xl bg-mint-100 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="compass" class="w-5 h-5 text-mint-500" stroke-width="1.5"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-warm-900">Relationship Goals</h3>
+        </div>
+        <div class="space-y-3">
+          <span class="block text-sm text-warm-600 bg-mint-100/60 rounded-xl px-4 py-2.5 border border-mint-200/60">Long-Term Commitment</span>
+          <span class="block text-sm text-warm-600 bg-mint-100/60 rounded-xl px-4 py-2.5 border border-mint-200/60">Emotional Safety</span>
+          <span class="block text-sm text-warm-600 bg-mint-100/60 rounded-xl px-4 py-2.5 border border-mint-200/60">Mutual Growth</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 border border-warm-200/60 card-hover">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="gem" class="w-5 h-5 text-rose-400" stroke-width="1.5"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-warm-900">Core Values</h3>
+        </div>
+        <div class="space-y-3">
+          <span class="block text-sm text-warm-600 bg-rose-50 rounded-xl px-4 py-2.5 border border-rose-100">Trust</span>
+          <span class="block text-sm text-warm-600 bg-rose-50 rounded-xl px-4 py-2.5 border border-rose-100">Loyalty</span>
+          <span class="block text-sm text-warm-600 bg-rose-50 rounded-xl px-4 py-2.5 border border-rose-100">Intimacy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== THREE KEY PATTERNS (icons removed) ======================== -->
+<section class="px-5 py-24 md:py-32 bg-cream">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Key Patterns</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Three Key Patterns</h2>
+      <p class="mt-3 text-warm-500 font-light">The recurring themes that shape your relationships.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 reveal">
+      <div class="bg-white rounded-3xl p-8 border border-warm-200/60 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-peach-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-40"></div>
+        <div class="relative z-10">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-400">Pattern 1</span>
+          <h3 class="text-xl font-semibold text-warm-900 mt-2 mb-4">Seeking Reassurance</h3>
+          <p class="text-sm text-warm-500 font-light leading-relaxed">Changes in communication can sometimes create uncertainty. You naturally look for confirmation that the relationship is secure.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 border border-warm-200/60 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-mint-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-40"></div>
+        <div class="relative z-10">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500">Pattern 2</span>
+          <h3 class="text-xl font-semibold text-warm-900 mt-2 mb-4">Rapid Emotional Investment</h3>
+          <p class="text-sm text-warm-500 font-light leading-relaxed">You tend to form emotional bonds quickly and value closeness early in relationships.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 border border-warm-200/60 card-hover relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-rose-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-40"></div>
+        <div class="relative z-10">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-400">Pattern 3</span>
+          <h3 class="text-xl font-semibold text-warm-900 mt-2 mb-4">Sensitivity To Distance</h3>
+          <p class="text-sm text-warm-500 font-light leading-relaxed">Periods of emotional distance can feel more significant to you than they may actually be.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== RELATIONSHIP STRENGTHS (icons removed) ======================== -->
+<section class="mint-section px-5 py-24 md:py-32">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-mint-500 mb-3">Strengths</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Your Relationship Strengths</h2>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 reveal">
+      <div class="bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover col-span-2 md:col-span-2">
+        <h3 class="text-lg font-semibold text-warm-900 mb-2">Emotional Awareness</h3>
+        <p class="text-sm text-warm-500 font-light leading-relaxed">You notice emotional shifts quickly — a gift that helps you respond with care and empathy.</p>
+      </div>
+
+      <div class="bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover">
+        <h3 class="text-lg font-semibold text-warm-900 mb-2">Loyalty</h3>
+        <p class="text-sm text-warm-500 font-light leading-relaxed">You stay committed through challenges.</p>
+      </div>
+
+      <div class="bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover">
+        <h3 class="text-lg font-semibold text-warm-900 mb-2">Growth Mindset</h3>
+        <p class="text-sm text-warm-500 font-light leading-relaxed">You actively seek self-improvement.</p>
+      </div>
+
+      <div class="bento-item bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover col-span-2 md:col-span-2">
+        <h3 class="text-lg font-semibold text-warm-900 mb-2">Communication</h3>
+        <p class="text-sm text-warm-500 font-light leading-relaxed">You value open emotional conversations — creating space for honesty and deeper understanding.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== EMOTIONAL TRIGGERS (numbers replace emojis) ======================== -->
+<section class="warm-section px-5 py-24 md:py-32">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Triggers</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Emotional Triggers</h2>
+      <p class="mt-3 text-warm-500 font-light">What tends to activate your attachment system.</p>
+    </div>
+
+    <div class="relative reveal">
+      <div class="absolute left-6 md:left-8 top-4 bottom-4 w-px bg-gradient-to-b from-peach-400 via-mint-400 to-peach-300 z-0"></div>
+
+      <div class="space-y-6 relative z-10">
+        <div class="flex items-start gap-5 md:gap-7">
+          <div class="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-peach-100 flex items-center justify-center border-2 border-white shadow-sm">
+            <span class="text-peach-400 font-semibold text-lg md:text-xl">1</span>
+          </div>
+          <div class="bg-white rounded-2xl p-6 flex-1 border border-warm-200/60 card-hover">
+            <h3 class="font-semibold text-warm-900 mb-1">Delayed Replies</h3>
+            <p class="text-sm text-warm-500 font-light">Long response times may create uncertainty.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-5 md:gap-7">
+          <div class="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-rose-100 flex items-center justify-center border-2 border-white shadow-sm">
+            <span class="text-rose-400 font-semibold text-lg md:text-xl">2</span>
+          </div>
+          <div class="bg-white rounded-2xl p-6 flex-1 border border-warm-200/60 card-hover">
+            <h3 class="font-semibold text-warm-900 mb-1">Cancelled Plans</h3>
+            <p class="text-sm text-warm-500 font-light">Unexpected changes can feel personal.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-5 md:gap-7">
+          <div class="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-mint-100 flex items-center justify-center border-2 border-white shadow-sm">
+            <span class="text-mint-500 font-semibold text-lg md:text-xl">3</span>
+          </div>
+          <div class="bg-white rounded-2xl p-6 flex-1 border border-warm-200/60 card-hover">
+            <h3 class="font-semibold text-warm-900 mb-1">Emotional Distance</h3>
+            <p class="text-sm text-warm-500 font-light">Reduced affection may trigger concern.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-5 md:gap-7">
+          <div class="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-peach-100 flex items-center justify-center border-2 border-white shadow-sm">
+            <span class="text-peach-400 font-semibold text-lg md:text-xl">4</span>
+          </div>
+          <div class="bg-white rounded-2xl p-6 flex-1 border border-warm-200/60 card-hover">
+            <h3 class="font-semibold text-warm-900 mb-1">Mixed Signals</h3>
+            <p class="text-sm text-warm-500 font-light">Inconsistent communication can increase anxiety.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== HIDDEN BLIND SPOTS ======================== -->
+<section class="blind-section px-5 py-24 md:py-32 relative overflow-hidden">
+  <div class="absolute top-0 left-1/4 w-80 h-80 bg-peach-200 rounded-full opacity-15 blur-[100px]"></div>
+  <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-rose-100 rounded-full opacity-15 blur-[100px]"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-mint-100 rounded-full opacity-10 blur-[120px]"></div>
+
+  <div class="max-w-4xl mx-auto relative z-10">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-peach-100 mb-5">
+        <i data-lucide="eye-off" class="w-6 h-6 text-peach-400" stroke-width="1.5"></i>
+      </div>
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Blind Spots</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Hidden Blind Spots</h2>
+      <p class="mt-3 text-warm-500 font-light">Patterns you may not notice — but they affect your relationships.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 reveal">
+      <div class="blind-card group relative rounded-3xl overflow-hidden">
+        <div class="bg-white/70 backdrop-blur-md rounded-3xl p-8 border border-peach-200/50 h-full relative z-10">
+          <div class="flex items-center gap-2 mb-5">
+            <span class="w-6 h-6 rounded-full bg-peach-100 flex items-center justify-center">
+              <span class="text-peach-400 text-xs font-bold">1</span>
+            </span>
+            <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-400">Blind Spot</span>
+          </div>
+          <p class="text-warm-800 font-medium leading-relaxed mb-5">You may interpret space as rejection.</p>
+          <div class="flex items-center gap-2 text-peach-400">
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" stroke-width="1.5"></i>
+            <span class="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Learn more</span>
+          </div>
+        </div>
+        <div class="blurred-echo absolute inset-0 bg-peach-50/50 backdrop-blur-sm rounded-3xl flex items-center justify-center z-0 transition-opacity duration-300">
+          <p class="text-warm-300 text-lg font-light select-none blur-[2px]">space ≠ rejection</p>
+        </div>
+      </div>
+
+      <div class="blind-card group relative rounded-3xl overflow-hidden">
+        <div class="bg-white/70 backdrop-blur-md rounded-3xl p-8 border border-mint-200/50 h-full relative z-10">
+          <div class="flex items-center gap-2 mb-5">
+            <span class="w-6 h-6 rounded-full bg-mint-100 flex items-center justify-center">
+              <span class="text-mint-500 text-xs font-bold">2</span>
+            </span>
+            <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500">Blind Spot</span>
+          </div>
+          <p class="text-warm-800 font-medium leading-relaxed mb-5">You may underestimate your own emotional resilience.</p>
+          <div class="flex items-center gap-2 text-mint-500">
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" stroke-width="1.5"></i>
+            <span class="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Learn more</span>
+          </div>
+        </div>
+        <div class="blurred-echo absolute inset-0 bg-mint-50/50 backdrop-blur-sm rounded-3xl flex items-center justify-center z-0 transition-opacity duration-300">
+          <p class="text-warm-300 text-lg font-light select-none blur-[2px]">you are stronger</p>
+        </div>
+      </div>
+
+      <div class="blind-card group relative rounded-3xl overflow-hidden">
+        <div class="bg-white/70 backdrop-blur-md rounded-3xl p-8 border border-rose-200/50 h-full relative z-10">
+          <div class="flex items-center gap-2 mb-5">
+            <span class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center">
+              <span class="text-rose-400 text-xs font-bold">3</span>
+            </span>
+            <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-400">Blind Spot</span>
+          </div>
+          <p class="text-warm-800 font-medium leading-relaxed mb-5">You sometimes seek reassurance before fully evaluating the situation.</p>
+          <div class="flex items-center gap-2 text-rose-400">
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" stroke-width="1.5"></i>
+            <span class="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Learn more</span>
+          </div>
+        </div>
+        <div class="blurred-echo absolute inset-0 bg-rose-50/50 backdrop-blur-sm rounded-3xl flex items-center justify-center z-0 transition-opacity duration-300">
+          <p class="text-warm-300 text-lg font-light select-none blur-[2px]">pause & reflect</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 reveal">
+      <div class="bg-white/60 backdrop-blur-md rounded-2xl px-6 py-5 border border-warm-200/40 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-full bg-peach-100 flex-shrink-0 flex items-center justify-center">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-peach-400" stroke-width="1.5"></i>
+        </div>
+        <p class="text-sm text-warm-600 font-light leading-relaxed">Recognizing blind spots is the first step toward growth. These patterns don't define you — they're entry points for deeper self-awareness.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== COMPATIBILITY ANALYSIS ======================== -->
+<section class="px-5 py-24 md:py-32 bg-cream">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Compatibility</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Compatibility Analysis</h2>
+      <p class="mt-3 text-warm-500 font-light">How your style interacts with others.</p>
+    </div>
+
+    <div class="space-y-4 reveal" id="compat-list">
+      <div class="bg-white rounded-2xl p-6 border border-warm-200/60 card-hover cursor-pointer compat-item" onclick="toggleDetail(this)">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">❤️</span>
+            <span class="font-semibold text-warm-900">Secure</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-peach-400 text-lg">92%</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-warm-400 transition-transform compat-chevron"></i>
+          </div>
+        </div>
+        <div class="compat-bar">
+          <div class="compat-fill bg-gradient-to-r from-peach-400 to-mint-400" style="--fill: 92%"></div>
+        </div>
+        <div class="detail-panel">
+          <p class="text-sm text-warm-500 font-light leading-relaxed mt-4 pt-4 border-t border-warm-200/60">Secure partners provide the consistency and emotional availability you need. Their calm presence helps regulate your attachment system and builds trust over time.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-warm-200/60 card-hover cursor-pointer compat-item" onclick="toggleDetail(this)">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">💛</span>
+            <span class="font-semibold text-warm-900">Anxious</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-peach-400 text-lg">74%</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-warm-400 transition-transform compat-chevron"></i>
+          </div>
+        </div>
+        <div class="compat-bar">
+          <div class="compat-fill bg-gradient-to-r from-peach-300 to-peach-400" style="--fill: 74%"></div>
+        </div>
+        <div class="detail-panel">
+          <p class="text-sm text-warm-500 font-light leading-relaxed mt-4 pt-4 border-t border-warm-200/60">Two anxious partners can create intense emotional connection, but may also amplify each other's insecurities. Healthy boundaries and self-soothing are key.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-warm-200/60 card-hover cursor-pointer compat-item" onclick="toggleDetail(this)">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🧡</span>
+            <span class="font-semibold text-warm-900">Fearful</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-peach-400 text-lg">61%</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-warm-400 transition-transform compat-chevron"></i>
+          </div>
+        </div>
+        <div class="compat-bar">
+          <div class="compat-fill bg-gradient-to-r from-warm-300 to-peach-400" style="--fill: 61%"></div>
+        </div>
+        <div class="detail-panel">
+          <p class="text-sm text-warm-500 font-light leading-relaxed mt-4 pt-4 border-t border-warm-200/60">The push-pull dynamic with a fearful partner can be challenging. Understanding each other's triggers and communicating openly about needs is essential.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-warm-200/60 card-hover cursor-pointer compat-item" onclick="toggleDetail(this)">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">💔</span>
+            <span class="font-semibold text-warm-900">Avoidant</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-peach-400 text-lg">45%</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-warm-400 transition-transform compat-chevron"></i>
+          </div>
+        </div>
+        <div class="compat-bar">
+          <div class="compat-fill bg-gradient-to-r from-warm-300 to-warm-400" style="--fill: 45%"></div>
+        </div>
+        <div class="detail-panel">
+          <p class="text-sm text-warm-500 font-light leading-relaxed mt-4 pt-4 border-t border-warm-200/60">The anxious-avoidant trap is common — your need for closeness meets their need for space. Growth is possible with mutual understanding and patience.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== IDEAL PARTNER ======================== -->
+<section class="mint-section px-5 py-24 md:py-32">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-mint-500 mb-3">Ideal Partner</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Your Ideal Partner</h2>
+      <p class="mt-3 text-warm-500 font-light">The qualities that help you thrive in love.</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 reveal">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-mint-100 flex items-center justify-center">
+          <i data-lucide="heart-handshake" class="w-7 h-7 text-mint-500" stroke-width="1.5"></i>
+        </div>
+        <h3 class="font-semibold text-warm-900 mb-2 text-sm md:text-base">Emotionally Available</h3>
+        <p class="text-xs md:text-sm text-warm-500 font-light leading-relaxed">Open with emotions and comfortable with intimacy.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-peach-100 flex items-center justify-center">
+          <i data-lucide="clock" class="w-7 h-7 text-peach-400" stroke-width="1.5"></i>
+        </div>
+        <h3 class="font-semibold text-warm-900 mb-2 text-sm md:text-base">Consistent</h3>
+        <p class="text-xs md:text-sm text-warm-500 font-light leading-relaxed">Reliable communication patterns.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-100 flex items-center justify-center">
+          <i data-lucide="hand-heart" class="w-7 h-7 text-rose-400" stroke-width="1.5"></i>
+        </div>
+        <h3 class="font-semibold text-warm-900 mb-2 text-sm md:text-base">Patient</h3>
+        <p class="text-xs md:text-sm text-warm-500 font-light leading-relaxed">Able to provide reassurance.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-warm-200/60 card-hover text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-mint-100 flex items-center justify-center">
+          <i data-lucide="sprout" class="w-7 h-7 text-mint-500" stroke-width="1.5"></i>
+        </div>
+        <h3 class="font-semibold text-warm-900 mb-2 text-sm md:text-base">Supportive</h3>
+        <p class="text-xs md:text-sm text-warm-500 font-light leading-relaxed">Encourages healthy growth.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== COMMUNICATION STYLE ======================== -->
+<section class="px-5 py-24 md:py-32 bg-cream">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Communication</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Communication Style</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 reveal">
+      <div class="bg-white rounded-3xl p-8 md:p-10 border border-warm-200/60 card-hover">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full bg-mint-100 flex items-center justify-center">
+            <i data-lucide="sun" class="w-5 h-5 text-mint-500" stroke-width="1.5"></i>
+          </div>
+          <h3 class="font-semibold text-warm-900">When Feeling Secure</h3>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-mint-400"></span>
+            <span class="text-warm-700 text-sm">Open</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-mint-400"></span>
+            <span class="text-warm-700 text-sm">Warm</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-mint-400"></span>
+            <span class="text-warm-700 text-sm">Affectionate</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-mint-400"></span>
+            <span class="text-warm-700 text-sm">Supportive</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 md:p-10 border border-warm-200/60 card-hover">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full bg-peach-100 flex items-center justify-center">
+            <i data-lucide="cloud-lightning" class="w-5 h-5 text-peach-400" stroke-width="1.5"></i>
+          </div>
+          <h3 class="font-semibold text-warm-900">When Feeling Stressed</h3>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-peach-400"></span>
+            <span class="text-warm-700 text-sm">Seek Reassurance</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-peach-400"></span>
+            <span class="text-warm-700 text-sm">Need Clarification</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-peach-400"></span>
+            <span class="text-warm-700 text-sm">Fear Disconnection</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== 30-DAY GROWTH ROADMAP ======================== -->
+<section class="warm-section px-5 py-24 md:py-32">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Roadmap</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">30-Day Growth Roadmap</h2>
+      <p class="mt-3 text-warm-500 font-light">A structured path toward secure attachment.</p>
+    </div>
+
+    <div class="hidden md:block reveal">
+      <div class="roadmap-line relative">
+        <div class="grid grid-cols-4 gap-6 relative z-10">
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-peach-400 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-peach-200 mb-4 relative z-10">1</div>
+            <div class="bg-white rounded-2xl p-6 border border-warm-200/60 text-center card-hover w-full">
+              <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-400 mb-2 block">Week 1</span>
+              <h3 class="font-semibold text-warm-900 mb-2 text-sm">Identify Emotional Triggers</h3>
+              <p class="text-xs text-warm-500 font-light leading-relaxed">Map your activation patterns and recognize early signs of attachment anxiety.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-mint-400 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-mint-200 mb-4 relative z-10">2</div>
+            <div class="bg-white rounded-2xl p-6 border border-warm-200/60 text-center card-hover w-full">
+              <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500 mb-2 block">Week 2</span>
+              <h3 class="font-semibold text-warm-900 mb-2 text-sm">Practice Self-Soothing</h3>
+              <p class="text-xs text-warm-500 font-light leading-relaxed">Learn techniques to regulate your nervous system before seeking external reassurance.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-peach-300 flex items-center justify-center text-warm-800 font-semibold text-sm shadow-lg shadow-peach-100 mb-4 relative z-10">3</div>
+            <div class="bg-white rounded-2xl p-6 border border-warm-200/60 text-center card-hover w-full">
+              <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-300 mb-2 block">Week 3</span>
+              <h3 class="font-semibold text-warm-900 mb-2 text-sm">Challenge Assumptions</h3>
+              <p class="text-xs text-warm-500 font-light leading-relaxed">Question your interpretations and practice giving the benefit of the doubt.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-mint-500 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-mint-200 mb-4 relative z-10">4</div>
+            <div class="bg-white rounded-2xl p-6 border border-warm-200/60 text-center card-hover w-full">
+              <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500 mb-2 block">Week 4</span>
+              <h3 class="font-semibold text-warm-900 mb-2 text-sm">Build Secure Habits</h3>
+              <p class="text-xs text-warm-500 font-light leading-relaxed">Establish routines that reinforce emotional safety and trust in yourself.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden reveal space-y-4">
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full bg-peach-400 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">1</div>
+          <div class="w-px flex-1 bg-gradient-to-b from-peach-400 to-mint-400 my-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-warm-200/60 flex-1">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-400">Week 1</span>
+          <h3 class="font-semibold text-warm-900 text-sm mt-1">Identify Emotional Triggers</h3>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full bg-mint-400 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">2</div>
+          <div class="w-px flex-1 bg-gradient-to-b from-mint-400 to-peach-300 my-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-warm-200/60 flex-1">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500">Week 2</span>
+          <h3 class="font-semibold text-warm-900 text-sm mt-1">Practice Self-Soothing</h3>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full bg-peach-300 flex items-center justify-center text-warm-800 font-semibold text-xs flex-shrink-0">3</div>
+          <div class="w-px flex-1 bg-gradient-to-b from-peach-300 to-mint-500 my-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-warm-200/60 flex-1">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-peach-300">Week 3</span>
+          <h3 class="font-semibold text-warm-900 text-sm mt-1">Challenge Assumptions</h3>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full bg-mint-500 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">4</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-warm-200/60 flex-1">
+          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-mint-500">Week 4</span>
+          <h3 class="font-semibold text-warm-900 text-sm mt-1">Build Secure Habits</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== PERSONALIZED ACTION PLAN ======================== -->
+<section class="px-5 py-24 md:py-32 bg-cream">
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Action Plan</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Personalized Action Plan</h2>
+      <p class="mt-3 text-warm-500 font-light">Your go-to guide when emotions run high.</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-8 md:p-12 border border-warm-200/60 shadow-[0_4px_40px_-10px_rgba(0,0,0,0.04)] reveal">
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-8 h-8 rounded-full bg-peach-100 flex items-center justify-center flex-shrink-0">
+            <span class="text-peach-400 font-semibold text-xs">1</span>
+          </div>
+          <h3 class="font-semibold text-warm-900">Before Seeking Reassurance</h3>
+        </div>
+        <div class="action-step ml-1">
+          <div class="bg-peach-50 rounded-2xl p-5 border border-peach-100">
+            <p class="text-warm-700 font-medium text-sm">Pause for 10 minutes.</p>
+            <p class="text-warm-500 font-light text-sm mt-1">Breathe. Let the initial wave of emotion settle before acting.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-8 h-8 rounded-full bg-mint-100 flex items-center justify-center flex-shrink-0">
+            <span class="text-mint-500 font-semibold text-xs">2</span>
+          </div>
+          <h3 class="font-semibold text-warm-900">Ask Yourself</h3>
+        </div>
+        <div class="action-step ml-1">
+          <div class="bg-mint-100/50 rounded-2xl p-5 border border-mint-200/60">
+            <p class="text-warm-700 font-medium text-sm">What evidence supports this concern?</p>
+            <p class="text-warm-500 font-light text-sm mt-2">Could there be another explanation?</p>
+            <p class="text-warm-400 font-light text-xs mt-3 italic">Challenge the story your attachment system is telling you.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+            <span class="text-rose-400 font-semibold text-xs">3</span>
+          </div>
+          <h3 class="font-semibold text-warm-900">Practice</h3>
+        </div>
+        <div class="action-step ml-1">
+          <div class="bg-rose-50 rounded-2xl p-5 border border-rose-100">
+            <p class="text-warm-700 font-medium text-sm">Replace assumptions with direct communication.</p>
+            <p class="text-warm-500 font-light text-sm mt-2">Express your feelings with "I" statements instead of making accusations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== CTA ======================== -->
+<section class="warm-section px-5 py-24 md:py-32">
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-[10px] font-bold tracking-[0.25em] uppercase text-peach-400 mb-3">Next Steps</span>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight text-warm-900">Continue Your Growth Journey</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 reveal">
+      <div class="bg-white rounded-3xl p-8 md:p-10 border border-warm-200/60 card-hover text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-peach-400 to-rose-300"></div>
+        <span class="text-4xl mb-4 block">💕</span>
+        <h3 class="text-xl font-semibold text-warm-900 mb-3">Compare With Your Partner</h3>
+        <p class="text-sm text-warm-500 font-light leading-relaxed mb-6">Discover how your attachment styles interact and find your unique dynamic.</p>
+        <button onclick="showToast('Generating compatibility report...')" class="w-full py-3.5 px-6 bg-warm-900 text-white rounded-2xl font-medium text-sm hover:bg-warm-800 transition-colors">
+          Generate Compatibility Report
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 md:p-10 border border-warm-200/60 card-hover text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-mint-400 to-mint-500"></div>
+        <span class="text-4xl mb-4 block">📘</span>
+        <h3 class="text-xl font-semibold text-warm-900 mb-3">Attachment Learning Center</h3>
+        <p class="text-sm text-warm-500 font-light leading-relaxed mb-6">Recommended articles and exercises to deepen your understanding.</p>
+        <button onclick="showToast('Opening learning center...')" class="w-full py-3.5 px-6 bg-warm-900 text-white rounded-2xl font-medium text-sm hover:bg-warm-800 transition-colors">
+          Explore Resources
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-warm-900 px-5 py-12">
+  <div class="max-w-5xl mx-auto text-center">
+    <p class="text-warm-400 text-xs font-light">This report is for educational purposes and should not replace professional mental health advice.</p>
+    <p class="text-warm-500 text-[10px] mt-3 tracking-wide uppercase">© 2026 Attachment Styles Quiz — All Rights Reserved</p>
+  </div>
+</footer>
+
+<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-warm-900 text-white px-6 py-3.5 rounded-2xl text-sm font-medium shadow-lg z-50 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const fills = entry.target.querySelectorAll('.compat-fill');
+        fills.forEach((fill, i) => {
+          setTimeout(() => fill.classList.add('animated'), i * 150);
+        });
+        barObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const compatList = document.getElementById('compat-list');
+  if (compatList) barObserver.observe(compatList);
+
+  function toggleDetail(item) {
+    const panel = item.querySelector('.detail-panel');
+    const chevron = item.querySelector('.compat-chevron');
+    const isOpen = panel.classList.contains('open');
+
+    document.querySelectorAll('.compat-item .detail-panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.compat-item .compat-chevron').forEach(c => c.style.transform = 'rotate(0deg)');
+
+    if (!isOpen) {
+      panel.classList.add('open');
+      chevron.style.transform = 'rotate(180deg)';
+    }
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    const msg = document.getElementById('toast-msg');
+    msg.textContent = message;
+    toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }, 2500);
+  }
+</script>
+</body>
+</html>

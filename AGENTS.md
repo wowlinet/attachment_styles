@@ -47,6 +47,9 @@ attachment_styles/
 │   │   ├── articles/           # Article list and detail pages
 │   │   │   ├── page.tsx
 │   │   │   └── [slug]/page.tsx
+│   │   ├── report/             # Relationship report landing page
+│   │   │   ├── page.tsx
+│   │   │   └── layout.tsx
 │   │   ├── api/                # Next.js API routes
 │   │   │   ├── ai-insights/route.ts
 │   │   │   └── submit-report/route.ts
@@ -263,6 +266,7 @@ Because `sitemap.ts` and article pages read files from `src/data/articles` at bu
 | Update global SEO/metadata | `src/app/layout.tsx`, `src/components/StructuredData.tsx` |
 | Change brand colors | `src/app/globals.css` and Tailwind classes throughout components |
 | Update AI prompt | `src/lib/ai-insights.ts` and `docs/ai_analysic_prompt.md` |
+| Update relationship report landing page | `src/app/report/page.tsx` and `src/app/report/layout.tsx` |
 
 ## Notes for AI Agents
 

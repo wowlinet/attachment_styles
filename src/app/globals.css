@@ -9,6 +9,34 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
+
+  /* Report palette */
+  --color-cream: #FAFAF7;
+  --color-sand: #F0ECE4;
+  --color-warm-50: #FDF8F4;
+  --color-warm-100: #F5EDE4;
+  --color-warm-200: #E8DDD2;
+  --color-warm-300: #D4C4B0;
+  --color-warm-400: #B8A48A;
+  --color-warm-500: #8C7A64;
+  --color-warm-600: #6B5D4A;
+  --color-warm-700: #4A3F32;
+  --color-warm-800: #2C2926;
+  --color-warm-900: #1A1715;
+  --color-mint-100: #E8F5EE;
+  --color-mint-200: #C5E6D3;
+  --color-mint-300: #A8D5BA;
+  --color-mint-400: #7BC4A8;
+  --color-mint-500: #4DAF88;
+  --color-peach-100: #FFF0E6;
+  --color-peach-200: #FFDCC4;
+  --color-peach-300: #F5C49A;
+  --color-peach-400: #E8915A;
+  --color-peach-500: #D4804A;
+  --color-rose-100: #FDE8E8;
+  --color-rose-200: #F5C0C0;
+  --color-rose-300: #E8A0A0;
+  --color-rose-400: #D47878;
 }
 
 body {
@@ -295,4 +323,166 @@ body {
 .animate-spin-once {
   animation: spinOnce 0.8s ease-in-out;
   animation-delay: 0.5s;
+}
+
+/* Report page custom styles */
+.report-hero-gradient {
+  background: linear-gradient(160deg, #FAFAF7 0%, #F0ECE4 30%, #E8F5EE 60%, #FAFAF7 100%);
+}
+
+.report-warm-section {
+  background: linear-gradient(180deg, #FDF8F4 0%, #F0ECE4 100%);
+}
+
+.report-mint-section {
+  background: linear-gradient(180deg, #F0ECE4 0%, #E8F5EE 50%, #FAFAF7 100%);
+}
+
+.report-blind-section {
+  background: linear-gradient(180deg, #FAFAF7 0%, #FDF8F4 40%, #FFF0E6 100%);
+}
+
+.report-donut-chart {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #E8915A 0% 50%,
+    #7BC4A8 50% 92%,
+    #D4C4B0 92% 100%
+  );
+  position: relative;
+}
+
+.report-donut-chart::before {
+  content: '';
+  position: absolute;
+  inset: 50px;
+  border-radius: 50%;
+  background: #FAFAF7;
+}
+
+@media (min-width: 768px) {
+  .report-donut-chart {
+    width: 300px;
+    height: 300px;
+  }
+  .report-donut-chart::before {
+    inset: 60px;
+  }
+}
+
+.report-compat-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #E8DDD2;
+  overflow: hidden;
+}
+
+.report-compat-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: 0%;
+}
+
+.report-compat-fill.animated {
+  animation: reportCompatGrow 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes reportCompatGrow {
+  to {
+    width: var(--fill-width, 0%);
+  }
+}
+
+.report-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.25, 1, 0.5, 1), transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.report-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.report-card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.report-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -12px rgba(26, 23, 21, 0.08);
+}
+
+.report-bento-item {
+  transition: all 0.3s ease;
+}
+
+.report-bento-item:hover {
+  background: #FDF8F4 !important;
+}
+
+.report-blind-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.report-blind-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -12px rgba(26, 23, 21, 0.06);
+}
+
+.report-blind-card:hover .report-blurred-echo {
+  opacity: 0.7;
+}
+
+.report-detail-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
+  opacity: 0;
+}
+
+.report-detail-panel.open {
+  max-height: 300px;
+  opacity: 1;
+}
+
+.report-action-step {
+  position: relative;
+  padding-left: 32px;
+}
+
+.report-action-step::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #E8915A, #7BC4A8);
+}
+
+@keyframes reportFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.report-float-anim {
+  animation: reportFloat 6s ease-in-out infinite;
+}
+
+.report-roadmap-line {
+  position: relative;
+}
+
+.report-roadmap-line::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: linear-gradient(90deg, #E8915A, #7BC4A8);
+  z-index: 0;
 }
