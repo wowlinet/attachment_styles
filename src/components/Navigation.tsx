@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { Heart } from 'lucide-react';
 
 export default function Navigation() {
   const pathname = usePathname();
@@ -11,28 +12,33 @@ export default function Navigation() {
   const links = [
     { href: '/', label: 'Home' },
     { href: '/test', label: 'Test' },
-    { href: '/articles', label: 'Articles' }
+    { href: '/articles', label: 'Learning Center' }
   ];
 
   return (
-    <nav className="bg-white shadow-sm sticky top-0 z-50">
+    <nav className="sticky top-0 z-50 border-b border-warm-200/60 bg-cream/90 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center h-16">
+        <div className="flex h-[4.5rem] items-center">
           {/* Logo - First on the left */}
-          <Link href="/" className="text-xl font-bold text-blue-600 mr-8">
-            Attachment Styles Quiz
+          <Link href="/" className="group mr-8 flex items-center gap-2.5 text-warm-900">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-peach-100 text-peach-500 transition-transform duration-300 group-hover:-rotate-3">
+              <Heart className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight sm:text-base">
+              Attachment Styles
+            </span>
           </Link>
 
           {/* Desktop Navigation - After logo */}
-          <div className="hidden md:flex space-x-8">
+          <div className="hidden items-center gap-2 md:flex">
             {links.map(link => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                   pathname === link.href
-                    ? 'text-blue-600 border-b-2 border-blue-600'
-                    : 'text-gray-700 hover:text-blue-600'
+                    ? 'bg-white text-warm-900 shadow-sm ring-1 ring-warm-200/60'
+                    : 'text-warm-500 hover:bg-white/70 hover:text-warm-900'
                 }`}
               >
                 {link.label}
@@ -46,7 +52,7 @@ export default function Navigation() {
           {/* Mobile menu button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100"
+            className="rounded-xl p-2 text-warm-600 transition-colors hover:bg-white md:hidden"
             aria-label="Toggle menu"
           >
             <svg
@@ -69,16 +75,16 @@ export default function Navigation() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden pb-4">
+          <div className="space-y-1 border-t border-warm-200/50 pb-4 pt-3 md:hidden">
             {links.map(link => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsOpen(false)}
-                className={`block px-3 py-2 text-base font-medium ${
+                className={`block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   pathname === link.href
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-700 hover:bg-gray-50'
+                    ? 'bg-white text-warm-900 shadow-sm'
+                    : 'text-warm-600 hover:bg-white/70 hover:text-warm-900'
                 }`}
               >
                 {link.label}

@@ -486,3 +486,48 @@ body {
   background: linear-gradient(90deg, #E8915A, #7BC4A8);
   z-index: 0;
 }
+
+/* Homepage visual system */
+.home-hero-gradient {
+  background:
+    radial-gradient(circle at 12% 22%, rgba(197, 230, 211, 0.4), transparent 32%),
+    radial-gradient(circle at 88% 76%, rgba(255, 220, 196, 0.42), transparent 30%),
+    linear-gradient(145deg, #FAFAF7 0%, #F7F1E9 46%, #EEF6F1 100%);
+}
+
+.home-grid-pattern {
+  background-image:
+    linear-gradient(rgba(184, 164, 138, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184, 164, 138, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
+.home-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), transparent 45%);
+}
+
+.home-faq[open] summary {
+  color: #1A1715;
+}
+
+.home-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-float-anim {
+    animation: none;
+  }
+}
