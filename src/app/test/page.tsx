@@ -1350,9 +1350,9 @@ export default function TestPage() {
             <span>Question {currentQuestion + 1} of {questions.length}</span>
             <span>{Math.round(progress)}% Complete</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3 shadow-inner">
+          <div className="h-3 w-full rounded-full bg-warm-200 shadow-inner">
             <div
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 h-3 rounded-full transition-all duration-500 shadow-sm"
+              className="h-3 rounded-full bg-peach-500 shadow-[0_3px_8px_-3px_rgba(212,128,74,0.7)] transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
