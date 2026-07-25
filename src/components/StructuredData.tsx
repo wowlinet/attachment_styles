@@ -2,14 +2,14 @@ export default function StructuredData() {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Attachment Styles Quiz',
-    description: 'Free online attachment styles quiz to discover your attachment style and improve your relationships.',
-    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://yourdomain.com',
+    name: 'AttachmentStyles.io',
+    description: 'Free attachment-style quizzes, educational content, and optional personalized digital relationship reports.',
+    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://attachmentstyles.io',
     potentialAction: {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://yourdomain.com'}/articles?q={search_term_string}`,
+        urlTemplate: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://attachmentstyles.io'}/articles?q={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
     },

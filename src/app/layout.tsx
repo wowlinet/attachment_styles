@@ -1,37 +1,40 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import StructuredData from "@/components/StructuredData";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://yourdomain.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://attachmentstyles.io'),
   title: {
     default: "Attachment Style Quiz – Free Online Test, No Email Needed",
     template: "%s | Attachment Style Quiz"
   },
   description: "Discover your attachment style with our free quiz. Quick, detailed, and no email required. Learn about anxious, avoidant, secure, and disorganized attachment styles.",
   keywords: ["attachment styles", "attachment theory", "relationship quiz", "attachment style test", "secure attachment", "anxious attachment", "avoidant attachment"],
-  authors: [{ name: "Attachment Styles Quiz" }],
+  authors: [{ name: "AttachmentStyles.io" }],
   openGraph: {
     title: "Free Attachment Styles Quiz Online",
     description: "Discover your attachment style and improve your relationships with our comprehensive free quiz.",
     type: "website",
     locale: "en_US",
-    siteName: "Attachment Styles Quiz"
+    siteName: "AttachmentStyles.io",
+    images: [
+      {
+        url: "/og.png",
+        width: 1731,
+        height: 909,
+        alt: "AttachmentStyles.io personalized relationship report",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Attachment Styles Quiz Online",
     description: "Discover your attachment style and improve your relationships with our comprehensive free quiz.",
+    images: ["/og.png"],
   },
   robots: {
     index: true,
@@ -59,7 +62,7 @@ export default function RootLayout({
       <head>
         <StructuredData />
       </head>
-      <body className={`${inter.variable} antialiased flex flex-col min-h-screen`}>
+      <body className="antialiased flex flex-col min-h-screen">
         <Navigation />
         <main className="flex-1">
           {children}

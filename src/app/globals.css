@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Report palette */
   --color-cream: #FAFAF7;
@@ -42,65 +42,75 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Markdown content styles */
 .markdown-content {
-  line-height: 1.8;
-  color: #374151;
+  line-height: 1.85;
+  color: #4A3F32;
   font-size: 1.0625rem;
+  font-weight: 400;
 }
 
 .markdown-content h1 {
-  font-size: 2.25rem;
-  font-weight: 700;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  color: #111827;
-  line-height: 1.2;
+  font-size: 2rem;
+  font-weight: 600;
+  margin-top: 2.75rem;
+  margin-bottom: 1.125rem;
+  color: #1A1715;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
 }
 
 .markdown-content h2 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  color: #111827;
-  line-height: 1.25;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid #e5e7eb;
+  font-size: 1.65rem;
+  font-weight: 600;
+  margin-top: 3rem;
+  margin-bottom: 1.125rem;
+  color: #1A1715;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #E8DDD2;
 }
 
 .markdown-content h3 {
-  font-size: 1.375rem;
+  font-size: 1.3rem;
   font-weight: 600;
-  margin-top: 2rem;
+  margin-top: 2.25rem;
   margin-bottom: 0.75rem;
-  color: #1f2937;
+  color: #2C2926;
   line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .markdown-content h4 {
   font-size: 1.125rem;
   font-weight: 600;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  color: #1f2937;
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  color: #2C2926;
 }
 
 .markdown-content p {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.4rem;
 }
 
 .markdown-content ul,
 .markdown-content ol {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
   padding-left: 1.75rem;
 }
 
 .markdown-content li {
-  margin-bottom: 0.625rem;
+  margin-bottom: 0.7rem;
+  padding-left: 0.2rem;
+}
+
+.markdown-content li::marker {
+  color: #D4804A;
+  font-weight: 600;
 }
 
 .markdown-content li > ul,
@@ -110,37 +120,42 @@ body {
 }
 
 .markdown-content a {
-  color: #2563eb;
+  color: #D4804A;
   text-decoration: underline;
-  text-underline-offset: 0.15em;
-  font-weight: 500;
+  text-decoration-color: #F5C49A;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .markdown-content a:hover {
-  color: #1d4ed8;
+  color: #E8915A;
+  text-decoration-color: #E8915A;
 }
 
 .markdown-content strong {
   font-weight: 600;
-  color: #111827;
+  color: #2C2926;
 }
 
 .markdown-content code {
-  background-color: #f3f4f6;
-  padding: 0.15rem 0.35rem;
+  background-color: #F5EDE4;
+  padding: 0.18rem 0.4rem;
   border-radius: 0.375rem;
   font-size: 0.875em;
-  color: #c2410c;
+  color: #A4512E;
 }
 
 .markdown-content pre {
-  background-color: #1f2937;
-  color: #f9fafb;
-  padding: 1.25rem;
-  border-radius: 0.75rem;
+  background-color: #2C2926;
+  color: #FDF8F4;
+  padding: 1.35rem;
+  border-radius: 1rem;
   overflow-x: auto;
-  margin-bottom: 1.25rem;
+  margin: 1.75rem 0;
   font-size: 0.9375rem;
+  box-shadow: 0 18px 35px -25px rgba(26, 23, 21, 0.55);
 }
 
 .markdown-content pre code {
@@ -151,13 +166,12 @@ body {
 }
 
 .markdown-content blockquote {
-  border-left: 4px solid #3b82f6;
-  padding: 0.75rem 1.25rem;
-  margin: 0 0 1.25rem 0;
-  background-color: #eff6ff;
-  border-radius: 0 0.5rem 0.5rem 0;
-  font-style: italic;
-  color: #1e40af;
+  border-left: 4px solid #E8915A;
+  padding: 1.1rem 1.35rem;
+  margin: 1.75rem 0;
+  background-color: #FFF0E6;
+  border-radius: 0 1rem 1rem 0;
+  color: #6B5D4A;
 }
 
 .markdown-content blockquote p:last-child {
@@ -166,39 +180,75 @@ body {
 
 .markdown-content hr {
   border: 0;
-  border-top: 1px solid #e5e7eb;
-  margin: 2.5rem 0;
+  border-top: 1px solid #E8DDD2;
+  margin: 3rem 0;
 }
 
 .markdown-content table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 1.25rem;
+  margin: 1.75rem 0;
   font-size: 0.9375rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
 }
 
 .markdown-content th,
 .markdown-content td {
   padding: 0.75rem 1rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #E8DDD2;
   text-align: left;
 }
 
 .markdown-content th {
-  background-color: #f9fafb;
+  background-color: #F5EDE4;
   font-weight: 600;
-  color: #111827;
+  color: #2C2926;
 }
 
 .markdown-content tr:nth-child(even) {
-  background-color: #f9fafb;
+  background-color: #FDF8F4;
 }
 
 .markdown-content img {
-  border-radius: 0.75rem;
-  margin: 1.5rem 0;
+  border-radius: 1rem;
+  margin: 2rem 0;
   max-width: 100%;
   height: auto;
+  box-shadow: 0 20px 45px -30px rgba(74, 63, 50, 0.35);
+}
+
+.markdown-content > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-content > *:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .markdown-content {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .markdown-content h1 {
+    font-size: 1.75rem;
+  }
+
+  .markdown-content h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+  }
+
+  .markdown-content h3 {
+    font-size: 1.2rem;
+  }
+
+  .markdown-content th,
+  .markdown-content td {
+    padding: 0.65rem 0.75rem;
+  }
 }
 
 /* Animation Keyframes */

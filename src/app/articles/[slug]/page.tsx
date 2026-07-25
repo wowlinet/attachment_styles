@@ -1,10 +1,19 @@
-import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Clock,
+  HeartHandshake,
+  UserRound,
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { getArticleBySlug, getAllArticles } from '@/lib/articles';
 import { ArticleStructuredData } from '@/components/StructuredData';
-import type { Metadata } from 'next';
+import { getAllArticles, getArticleBySlug } from '@/lib/articles';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -53,12 +62,10 @@ function BackLink() {
   return (
     <Link
       href="/articles"
-      className="inline-flex items-center text-blue-600 hover:text-blue-700 transition-colors font-medium"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-warm-200/80 bg-white/75 px-4 py-2 text-sm font-semibold text-warm-600 shadow-[0_10px_25px_-18px_rgba(74,63,50,0.35)] backdrop-blur-sm transition-colors hover:border-peach-300 hover:text-peach-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-peach-500"
     >
-      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-      </svg>
-      Back to Articles
+      <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
+      Back to Learning Center
     </Link>
   );
 }
@@ -71,6 +78,8 @@ export default async function ArticlePage({ params }: Props) {
     notFound();
   }
 
+  const articleBody = article.content.replace(/^\s*#\s+.*(?:\r?\n)+/, '');
+
   return (
     <>
       <ArticleStructuredData
@@ -79,71 +88,117 @@ export default async function ArticlePage({ params }: Props) {
         author={article.author}
         datePublished={article.date}
       />
-      <div className="bg-white min-h-screen">
-        {/* Article Header */}
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 py-12 sm:py-16">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-5 leading-tight tracking-tight">
-              {article.title}
-            </h1>
 
-            <div className="flex flex-wrap items-center text-sm sm:text-base text-gray-600 gap-x-4 gap-y-2">
-              <span>By <span className="font-medium text-gray-900">{article.author}</span></span>
-              <span className="hidden sm:inline text-gray-300">|</span>
-              <span>{formatDate(article.date)}</span>
-              <span className="hidden sm:inline text-gray-300">|</span>
-              <span className="inline-flex items-center">
-                <svg className="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {article.readTime}
-              </span>
-            </div>
-          </div>
-        </div>
+      <main className="min-h-screen bg-cream text-warm-900">
+        <header className="home-hero-gradient relative overflow-hidden px-5 pb-28 pt-12 sm:pb-32 sm:pt-16">
+          <div className="home-grid-pattern absolute inset-0 opacity-35" aria-hidden="true" />
+          <div
+            className="absolute -left-20 bottom-0 h-56 w-56 rounded-full bg-mint-200/45 blur-[75px]"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -right-16 top-4 h-64 w-64 rounded-full bg-peach-200/45 blur-[80px]"
+            aria-hidden="true"
+          />
 
-        {/* Article Content */}
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div className="markdown-content">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {article.content}
-            </ReactMarkdown>
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-gray-100">
+          <div className="relative mx-auto max-w-4xl">
             <BackLink />
-          </div>
-        </article>
 
-        {/* Related Actions */}
-        <div className="bg-gray-50 py-12 sm:py-16 mt-8">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 sm:p-10 text-center">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">
-                Want to Know Your Attachment Style?
-              </h2>
-              <p className="text-gray-600 mb-8 max-w-xl mx-auto leading-relaxed">
-                Take our free quiz to discover your attachment style and get personalized
-                insights for building healthier relationships.
+            <div className="mt-10">
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-peach-500">
+                <BookOpen className="h-4 w-4" strokeWidth={1.7} />
+                Attachment Styles Guide
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  href="/test"
-                  className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-lg transition-colors shadow-sm hover:shadow-md"
-                >
-                  Take the Quiz
-                </Link>
-                <Link
-                  href="/articles"
-                  className="inline-block bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 font-semibold px-8 py-3 rounded-lg transition-colors"
-                >
-                  Read More Articles
-                </Link>
+              <h1 className="mt-5 max-w-4xl text-balance text-4xl font-medium leading-[1.08] tracking-[-0.04em] text-warm-900 sm:text-5xl lg:text-[3.75rem]">
+                {article.title}
+              </h1>
+              <p className="mt-6 max-w-3xl text-lg font-light leading-relaxed text-warm-600 sm:text-xl">
+                {article.description}
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3 text-sm text-warm-600">
+                <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-2 backdrop-blur-sm">
+                  <UserRound className="h-4 w-4 text-peach-400" strokeWidth={1.7} />
+                  <span>
+                    By <strong className="font-semibold text-warm-800">{article.author}</strong>
+                  </span>
+                </span>
+                <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-2 backdrop-blur-sm">
+                  <CalendarDays className="h-4 w-4 text-mint-500" strokeWidth={1.7} />
+                  {formatDate(article.date)}
+                </span>
+                <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-2 backdrop-blur-sm">
+                  <Clock className="h-4 w-4 text-peach-400" strokeWidth={1.7} />
+                  {article.readTime}
+                </span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </header>
+
+        <article className="relative z-10 mx-auto -mt-14 max-w-4xl px-4 pb-16 sm:px-6 sm:pb-20">
+          <div className="rounded-[1.75rem] border border-warm-200/70 bg-white px-6 py-9 shadow-[0_28px_70px_-42px_rgba(74,63,50,0.32)] sm:rounded-[2rem] sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+            <div className="markdown-content">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{articleBody}</ReactMarkdown>
+            </div>
+
+            <footer className="mt-12 flex flex-col gap-5 border-t border-warm-200/70 pt-7 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-warm-400">
+                  Written by
+                </p>
+                <p className="mt-1 font-semibold text-warm-800">{article.author}</p>
+              </div>
+              <BackLink />
+            </footer>
+          </div>
+        </article>
+
+        <section className="report-mint-section px-5 py-16 sm:py-20">
+          <div className="mx-auto max-w-4xl">
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/85 px-6 py-12 text-center shadow-[0_25px_65px_-40px_rgba(74,63,50,0.3)] backdrop-blur-sm sm:px-12 sm:py-14">
+              <div
+                className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-peach-100"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-mint-100"
+                aria-hidden="true"
+              />
+
+              <div className="relative mx-auto max-w-2xl">
+                <HeartHandshake
+                  className="mx-auto h-8 w-8 text-peach-500"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <h2 className="mt-5 text-3xl font-medium tracking-[-0.035em] text-warm-900 sm:text-4xl">
+                  Make the insight personal
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl font-light leading-relaxed text-warm-600">
+                  Take the free quiz to discover your attachment pattern and find a
+                  compassionate starting point for healthier relationships.
+                </p>
+                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                  <Link
+                    href="/test"
+                    className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-peach-500 px-7 py-4 text-sm font-semibold text-white shadow-[0_16px_30px_-16px_rgba(212,128,74,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-peach-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-peach-500 focus-visible:ring-offset-2"
+                  >
+                    Take the free quiz
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+                  </Link>
+                  <Link
+                    href="/articles"
+                    className="inline-flex min-h-14 items-center justify-center rounded-full border border-warm-200 bg-white px-7 py-4 text-sm font-semibold text-warm-700 transition-colors hover:border-warm-300 hover:bg-warm-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-400 focus-visible:ring-offset-2"
+                  >
+                    Explore more guides
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </>
   );
 }

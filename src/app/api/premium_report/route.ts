@@ -5,11 +5,19 @@ import {
   normalizePremiumReport,
   PREMIUM_REPORT_SYSTEM_PROMPT
 } from '@/lib/premium-report';
+import { verifyPaidReportOrder } from '@/lib/paypal';
+import {
+  calculateResult,
+  isCompleteQuizAnswers,
+  isQuizResult,
+  quizResultMatchesAnswers,
+} from '@/lib/quiz';
 import { QuizResult } from '@/types';
 
 interface PremiumReportRouteBody {
   result?: QuizResult;
   answers?: Record<number, number>;
+  paypalOrderId?: string;
 }
 
 interface DeepSeekChatCompletionResponse {
@@ -44,16 +52,36 @@ export async function POST(request: Request) {
 
   const result = body.result;
   const answers = body.answers;
+  const paypalOrderId = body.paypalOrderId?.trim();
 
-  if (!result || !answers || Object.keys(answers).length === 0) {
+  if (
+    !isQuizResult(result) ||
+    !isCompleteQuizAnswers(answers) ||
+    !quizResultMatchesAnswers(result, answers) ||
+    !paypalOrderId
+  ) {
     return NextResponse.json(
-      { error: 'Both quiz result and answers are required.' },
+      { error: 'A completed PayPal order, quiz result, and answers are required.' },
       { status: 400 }
     );
   }
 
   try {
-    const promptPayload = buildPremiumReportPayload(result, answers);
+    const verifiedResult = calculateResult(answers);
+    const isPaidOrder = await verifyPaidReportOrder({
+      orderId: paypalOrderId,
+      result: verifiedResult,
+      answers,
+    });
+
+    if (!isPaidOrder) {
+      return NextResponse.json(
+        { error: 'The PayPal payment could not be verified for this report.' },
+        { status: 402 }
+      );
+    }
+
+    const promptPayload = buildPremiumReportPayload(verifiedResult, answers);
 
     if (promptPayload.full_user_answers.length === 0) {
       return NextResponse.json(
@@ -63,7 +91,6 @@ export async function POST(request: Request) {
     }
 
     const userPrompt = buildPremiumReportUserPrompt(promptPayload);
-    console.log('[premium_report] user prompt:\n' + userPrompt);
 
     const response = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',

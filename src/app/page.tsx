@@ -162,7 +162,7 @@ export default function Home() {
             <div className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
               <Link
                 href="/test"
-                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-warm-900 px-7 py-4 text-sm font-semibold text-white shadow-[0_16px_30px_-14px_rgba(26,23,21,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-warm-700 hover:shadow-[0_20px_35px_-14px_rgba(26,23,21,0.5)]"
+                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-peach-500 px-7 py-4 text-sm font-semibold text-white shadow-[0_16px_30px_-16px_rgba(212,128,74,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-peach-400"
               >
                 Discover your style
                 <ArrowRight
