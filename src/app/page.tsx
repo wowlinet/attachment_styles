@@ -11,6 +11,7 @@ import {
   Sprout,
   Sun
 } from 'lucide-react';
+import PayPalAcceptanceMark from '@/components/PayPalAcceptanceMark';
 
 const attachmentStyles = [
   {
@@ -175,6 +176,15 @@ export default function Home() {
                 className="inline-flex min-h-14 items-center justify-center rounded-full px-5 py-4 text-sm font-semibold text-warm-600 transition-colors hover:text-warm-900"
               >
                 Explore the Learning Center
+              </Link>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <PayPalAcceptanceMark compact />
+              <Link
+                href="/relationship-report"
+                className="text-xs font-semibold text-warm-500 underline decoration-warm-300 underline-offset-4 hover:text-warm-800"
+              >
+                Optional personalized report · $9.90 USD
               </Link>
             </div>
 

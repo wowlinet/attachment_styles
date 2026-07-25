@@ -32,6 +32,66 @@ export function calculateResult(answers: Record<number, number>): QuizResult {
   };
 }
 
+export function isCompleteQuizAnswers(
+  value: unknown
+): value is Record<number, number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+
+  const answers = value as Record<string, unknown>;
+
+  return (
+    Object.keys(answers).length === questions.length &&
+    questions.every((question) => {
+      const answer = answers[String(question.id)];
+      return (
+        typeof answer === 'number' &&
+        Number.isInteger(answer) &&
+        answer >= 0 &&
+        answer < question.options.length
+      );
+    })
+  );
+}
+
+export function isQuizResult(value: unknown): value is QuizResult {
+  if (!value || typeof value !== 'object') return false;
+
+  const result = value as Partial<QuizResult>;
+  const scores = result.scores;
+
+  return (
+    ['secure', 'anxious', 'avoidant', 'fearful'].includes(result.style || '') &&
+    !!scores &&
+    typeof scores.secure === 'number' &&
+    typeof scores.anxious === 'number' &&
+    typeof scores.avoidant === 'number' &&
+    typeof scores.fearful === 'number' &&
+    typeof result.totalQuestions === 'number'
+  );
+}
+
+export function quizResultMatchesAnswers(
+  result: unknown,
+  answers: Record<number, number>
+) {
+  if (!isQuizResult(result)) {
+    return false;
+  }
+
+  const calculated = calculateResult(answers);
+
+  return (
+    result.style === calculated.style &&
+    result.totalQuestions === calculated.totalQuestions &&
+    result.scores.secure === calculated.scores.secure &&
+    result.scores.anxious === calculated.scores.anxious &&
+    result.scores.avoidant === calculated.scores.avoidant &&
+    result.scores.fearful === calculated.scores.fearful
+  );
+}
+
 export function saveResult(result: QuizResult): void {
   if (typeof window !== 'undefined') {
     localStorage.setItem('attachmentStyleResult', JSON.stringify(result));

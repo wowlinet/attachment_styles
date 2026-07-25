@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BUSINESS_DETAILS } from '@/lib/product';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -9,11 +10,10 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* About */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">About</h3>
+            <h3 className="text-lg font-semibold mb-4">AttachmentStyles.io</h3>
             <p className="text-gray-400 text-sm">
-              Understanding your attachment style is the first step toward healthier,
-              more fulfilling relationships. Our free quiz helps you discover your
-              attachment patterns.
+              Free educational quizzes and an optional paid personalized digital
+              relationship report. Content is for self-reflection, not diagnosis.
             </p>
           </div>
 
@@ -33,7 +33,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/articles" className="text-gray-400 hover:text-white text-sm transition-colors">
-                  Articles
+                  Learning Center
+                </Link>
+              </li>
+              <li>
+                <Link href="/relationship-report" className="text-gray-400 hover:text-white text-sm transition-colors">
+                  Personalized Report
                 </Link>
               </li>
             </ul>
@@ -53,27 +58,43 @@ export default function Footer() {
                   Terms of Service
                 </Link>
               </li>
+              <li>
+                <Link href="/refund-policy" className="text-gray-400 hover:text-white text-sm transition-colors">
+                  Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/delivery-policy" className="text-gray-400 hover:text-white text-sm transition-colors">
+                  Digital Delivery
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Resources */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Resources</h3>
+            <h3 className="text-lg font-semibold mb-4">Customer Support</h3>
             <p className="text-gray-400 text-sm mb-4">
-              Learn more about attachment theory and how it affects your relationships.
+              Questions about payment, report delivery, refunds, or privacy?
             </p>
-            <Link
-              href="/articles"
-              className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm transition-colors"
+            <a
+              href={`mailto:${BUSINESS_DETAILS.supportEmail}`}
+              className="text-sm font-medium text-blue-300 hover:text-blue-200"
             >
-              Browse Articles
+              {BUSINESS_DETAILS.supportEmail}
+            </a>
+            <p className="mt-2 text-xs text-gray-500">
+              Replies {BUSINESS_DETAILS.responseTime}
+            </p>
+            <Link href="/contact" className="mt-3 block text-sm text-gray-400 hover:text-white">
+              Merchant & contact details
             </Link>
           </div>
         </div>
 
         <div className="border-t border-gray-800 mt-8 pt-8">
           <div className="text-center text-gray-400 text-sm">
-            <p>&copy; {currentYear} Attachment Styles Quiz. All rights reserved.</p>
+            <p>&copy; {currentYear} AttachmentStyles.io. All rights reserved.</p>
             <p className="mt-2">
               This quiz is for educational purposes only and is not a substitute for
               professional psychological advice.
@@ -85,6 +106,14 @@ export default function Footer() {
               <span>•</span>
               <Link href="/terms" className="hover:text-white transition-colors">
                 Terms of Service
+              </Link>
+              <span>•</span>
+              <Link href="/refund-policy" className="hover:text-white transition-colors">
+                Refunds
+              </Link>
+              <span>•</span>
+              <Link href="/contact" className="hover:text-white transition-colors">
+                Contact
               </Link>
             </div>
           </div>

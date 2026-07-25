@@ -7,13 +7,21 @@ import { calculateResult, saveResult, getStoredResult, getStyleDescription } fro
 import { AIInsightsPreview, PremiumReport, QuizResult, QuizSnapshot } from '@/types';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
+import PayPalCheckout from '@/components/PayPalCheckout';
+import { formatProductPrice } from '@/lib/product';
 
 const STORED_ANSWERS_KEY = 'attachmentStyleAnswers';
 const STORED_AI_INSIGHTS_KEY = 'attachmentStyleAIInsights';
 const STORED_PREMIUM_REPORT_KEY = 'attachmentStylePremiumReport';
 const STORED_PREMIUM_REPORT_EMAIL_KEY = 'attachmentStylePremiumReportEmail';
+const STORED_PREMIUM_REPORT_ORDER_KEY =
+  'attachmentStylePremiumReportPayPalOrderId';
 
-async function submitReport(email: string, snapshot: QuizSnapshot) {
+async function submitReport(
+  email: string,
+  snapshot: QuizSnapshot,
+  paypalOrderId: string
+) {
   const response = await fetch('/api/submit-report', {
     method: 'POST',
     headers: {
@@ -21,7 +29,8 @@ async function submitReport(email: string, snapshot: QuizSnapshot) {
     },
     body: JSON.stringify({
       email,
-      snapshot
+      snapshot,
+      paypalOrderId
     })
   });
 
@@ -37,13 +46,17 @@ async function submitReport(email: string, snapshot: QuizSnapshot) {
   return result;
 }
 
-async function requestPremiumReport(result: QuizResult, answers: Record<number, number>) {
+async function requestPremiumReport(
+  result: QuizResult,
+  answers: Record<number, number>,
+  paypalOrderId: string
+) {
   const response = await fetch('/api/premium_report', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ result, answers })
+    body: JSON.stringify({ result, answers, paypalOrderId })
   });
 
   const data = (await response.json()) as {
@@ -56,6 +69,21 @@ async function requestPremiumReport(result: QuizResult, answers: Record<number, 
   }
 
   return data.premiumReport;
+}
+
+function buildQuizSnapshot(
+  result: QuizResult,
+  answers: Record<number, number>
+): QuizSnapshot {
+  return {
+    quizeType: 'attachment_style',
+    version: 'v1',
+    completedAt: new Date().toISOString(),
+    primaryType: result.style,
+    scores: result.scores,
+    answers,
+    traits: ['Deeply Caring', 'Emotionally Aware', 'Relationship Oriented']
+  };
 }
 
 export default function TestPage() {
@@ -71,7 +99,9 @@ export default function TestPage() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportEmail, setReportEmail] = useState('');
   const [reportEmailError, setReportEmailError] = useState<string | null>(null);
-  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+  const [acceptedPurchaseTerms, setAcceptedPurchaseTerms] = useState(false);
+  const [paypalError, setPaypalError] = useState<string | null>(null);
+  const [paidOrderId, setPaidOrderId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [generatingState, setGeneratingState] = useState<
     | { stage: 'idle' }
@@ -116,6 +146,19 @@ export default function TestPage() {
       } catch {
         window.localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
       }
+    }
+
+    const storedReportEmail = window.localStorage.getItem(
+      STORED_PREMIUM_REPORT_EMAIL_KEY
+    );
+    const storedOrderId = window.localStorage.getItem(
+      STORED_PREMIUM_REPORT_ORDER_KEY
+    );
+    if (storedReportEmail) {
+      setReportEmail(storedReportEmail);
+    }
+    if (storedOrderId) {
+      setPaidOrderId(storedOrderId);
     }
   }, []);
 
@@ -288,11 +331,17 @@ export default function TestPage() {
     setAIInsightsError(null);
     setAIInsightsLoading(false);
     aiInsightsRequestInFlight.current = false;
+    setPaidOrderId(null);
+    setReportEmail('');
+    setAcceptedPurchaseTerms(false);
     setShowResult(false);
     if (typeof window !== 'undefined') {
       localStorage.removeItem('attachmentStyleResult');
       localStorage.removeItem(STORED_ANSWERS_KEY);
       localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
+      localStorage.removeItem(STORED_PREMIUM_REPORT_KEY);
+      localStorage.removeItem(STORED_PREMIUM_REPORT_EMAIL_KEY);
+      localStorage.removeItem(STORED_PREMIUM_REPORT_ORDER_KEY);
     }
   };
 
@@ -309,6 +358,18 @@ export default function TestPage() {
 
   const handleOpenReportModal = () => {
     setReportEmailError(null);
+    setPaypalError(null);
+
+    if (result && paidOrderId && reportEmail.trim()) {
+      void generatePremiumReportFlow(
+        result,
+        answers,
+        reportEmail.trim(),
+        paidOrderId
+      );
+      return;
+    }
+
     setShowReportModal(true);
   };
 
@@ -316,6 +377,8 @@ export default function TestPage() {
     setShowReportModal(false);
     setReportEmail('');
     setReportEmailError(null);
+    setAcceptedPurchaseTerms(false);
+    setPaypalError(null);
   };
 
   const stopGeneratingProgressTimer = () => {
@@ -350,13 +413,18 @@ export default function TestPage() {
   const generatePremiumReportFlow = async (
     quizResult: QuizResult,
     quizAnswers: Record<number, number>,
-    email: string
+    email: string,
+    paypalOrderId: string
   ) => {
     setGeneratingState({ stage: 'generating', progress: 6 });
     startGeneratingProgressTimer();
 
     try {
-      const premiumReport = await requestPremiumReport(quizResult, quizAnswers);
+      const premiumReport = await requestPremiumReport(
+        quizResult,
+        quizAnswers,
+        paypalOrderId
+      );
 
       stopGeneratingProgressTimer();
 
@@ -368,6 +436,20 @@ export default function TestPage() {
         if (email) {
           window.localStorage.setItem(STORED_PREMIUM_REPORT_EMAIL_KEY, email);
         }
+      }
+
+      try {
+        await submitReport(
+          email,
+          buildQuizSnapshot(quizResult, quizAnswers),
+          paypalOrderId
+        );
+      } catch {
+        setToast({
+          type: 'error',
+          message:
+            'Your report is ready on this device, but the delivery email was delayed. Contact support with your PayPal order ID if it does not arrive.'
+        });
       }
 
       setGeneratingState({ stage: 'generating', progress: 100 });
@@ -399,19 +481,20 @@ export default function TestPage() {
   };
 
   const handleRetryPremiumReport = () => {
-    if (!result) {
+    if (!result || !paidOrderId) {
       return;
     }
-    void generatePremiumReportFlow(result, answers, reportEmail.trim());
+    void generatePremiumReportFlow(
+      result,
+      answers,
+      reportEmail.trim(),
+      paidOrderId
+    );
   };
 
-  const handleSubmitEmail = async () => {
+  const handlePaymentApproved = async (paypalOrderId: string) => {
     if (!result) {
-      setToast({
-        type: 'error',
-        message: 'Your quiz result is missing. Please retake the quiz and try again.'
-      });
-      return;
+      throw new Error('Your quiz result is missing. Please retake the quiz.');
     }
 
     const email = reportEmail.trim();
@@ -419,41 +502,20 @@ export default function TestPage() {
 
     if (!isValidEmail) {
       setReportEmailError('Please enter a valid email address.');
-      return;
+      throw new Error('Please enter a valid email address.');
     }
 
-    setReportEmailError(null);
-    setIsSubmittingReport(true);
-
-    try {
-      const snapshot: QuizSnapshot = {
-        quizeType: 'attachment_style',
-        version: 'v1',
-        completedAt: new Date().toISOString(),
-        primaryType: result.style,
-        scores: result.scores,
-        answers,
-        traits: ['Deeply Caring', 'Emotionally Aware', 'Relationship Oriented']
-      };
-
-      await submitReport(email, snapshot);
-
-      handleCloseReportModal();
-      void generatePremiumReportFlow(result, answers, email);
-    } catch (error) {
-      setToast({
-        type: 'error',
-        message:
-          error instanceof Error ? error.message : 'Failed to send your report. Please try again.'
-      });
-    } finally {
-      setIsSubmittingReport(false);
+    if (!acceptedPurchaseTerms) {
+      throw new Error('Please accept the purchase terms before continuing.');
     }
-  };
 
-  const handleReportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    await handleSubmitEmail();
+    setPaidOrderId(paypalOrderId);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(STORED_PREMIUM_REPORT_ORDER_KEY, paypalOrderId);
+      window.localStorage.setItem(STORED_PREMIUM_REPORT_EMAIL_KEY, email);
+    }
+    setShowReportModal(false);
+    await generatePremiumReportFlow(result, answers, email, paypalOrderId);
   };
 
   const handleCopyLink = () => {
@@ -474,6 +536,10 @@ export default function TestPage() {
 
   const progress = ((currentQuestion + 1) / questions.length) * 100;
   const currentQ = questions[currentQuestion];
+  const hasValidReportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    reportEmail.trim()
+  );
+  const canStartCheckout = hasValidReportEmail && acceptedPurchaseTerms;
 
   if (showResult && result) {
     const styleInfo = getStyleDescription(result.style);
@@ -918,7 +984,7 @@ export default function TestPage() {
             onClick={handleCloseReportModal}
           >
             <div
-              className="relative w-full max-w-xl rounded-[28px] bg-white p-8 shadow-[0_28px_80px_-36px_rgba(31,26,61,0.45)] sm:p-10"
+              className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[28px] bg-white p-8 shadow-[0_28px_80px_-36px_rgba(31,26,61,0.45)] sm:p-10"
               onClick={(event) => event.stopPropagation()}
             >
               <button
@@ -933,8 +999,16 @@ export default function TestPage() {
 
               <div className="pr-8">
                 <h3 className="text-[2rem] font-bold tracking-[-0.04em] text-[#16181d] sm:text-[2.2rem]">
-                  Your Report Is Ready
+                  Unlock Your Full Report
                 </h3>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-bold text-[#16181d]">
+                    {formatProductPrice()}
+                  </span>
+                  <span className="text-sm font-semibold text-[#7b8190]">
+                    USD · one-time purchase
+                  </span>
+                </div>
 
                 <div className="mt-6 space-y-3">
                   {[
@@ -951,12 +1025,12 @@ export default function TestPage() {
                   ))}
                 </div>
 
-                <form className="mt-8" onSubmit={handleReportSubmit}>
+                <div className="mt-8">
                   <label
                     htmlFor="relationship-report-email"
                     className="mb-3 block text-sm font-medium text-[#5f6675]"
                   >
-                    Enter your email to receive the full report.
+                    Delivery email
                   </label>
                   <input
                     id="relationship-report-email"
@@ -966,6 +1040,9 @@ export default function TestPage() {
                       setReportEmail(event.target.value);
                       if (reportEmailError) {
                         setReportEmailError(null);
+                      }
+                      if (paypalError) {
+                        setPaypalError(null);
                       }
                     }}
                     required
@@ -980,20 +1057,79 @@ export default function TestPage() {
                     <p className="mt-2 text-sm text-[#d35d5d]">{reportEmailError}</p>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={isSubmittingReport}
-                    className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5] disabled:cursor-not-allowed disabled:bg-[#9cb6f4] disabled:shadow-none"
-                  >
-                    {isSubmittingReport ? 'Sending...' : 'Get My Full Report'}
-                  </button>
-                </form>
+                  <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-[#e3e5eb] bg-[#fbfcfe] p-4">
+                    <input
+                      type="checkbox"
+                      checked={acceptedPurchaseTerms}
+                      onChange={(event) => {
+                        setAcceptedPurchaseTerms(event.target.checked);
+                        setPaypalError(null);
+                      }}
+                      className="mt-1 h-4 w-4 rounded border-[#c8ccd5] text-[#3569ea]"
+                    />
+                    <span className="text-sm leading-6 text-[#6f7787]">
+                      I agree to the{' '}
+                      <Link
+                        href="/terms"
+                        target="_blank"
+                        className="font-semibold text-[#315fca] underline"
+                      >
+                        Terms
+                      </Link>
+                      ,{' '}
+                      <Link
+                        href="/refund-policy"
+                        target="_blank"
+                        className="font-semibold text-[#315fca] underline"
+                      >
+                        Refund Policy
+                      </Link>
+                      , and immediate digital delivery. I understand report
+                      generation begins after payment.
+                    </span>
+                  </label>
+
+                  <div className="mt-5">
+                    {canStartCheckout ? (
+                      <PayPalCheckout
+                        result={result}
+                        answers={answers}
+                        onApproved={handlePaymentApproved}
+                        onError={(message) => setPaypalError(message || null)}
+                      />
+                    ) : (
+                      <div className="rounded-2xl bg-[#f3f5f9] p-4 text-center text-sm leading-6 text-[#6f7787]">
+                        Enter a valid delivery email and accept the purchase terms
+                        to enable PayPal checkout.
+                      </div>
+                    )}
+                  </div>
+
+                  {paypalError && (
+                    <p
+                      role="alert"
+                      className="mt-3 rounded-xl bg-[#fff1f1] p-3 text-sm leading-6 text-[#b94c4c]"
+                    >
+                      {paypalError}
+                    </p>
+                  )}
+
+                  <p className="mt-4 text-center text-xs leading-5 text-[#8b92a0]">
+                    Total: {formatProductPrice()} USD. No subscription or physical
+                    shipping. PayPal processes your payment securely.
+                  </p>
+                </div>
 
                 <div className="mt-5 flex items-center gap-2 text-sm text-[#8b92a0]">
                   <svg className="h-4 w-4 shrink-0 text-[#8b92a0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.5 10.5V7.875a4.125 4.125 0 10-8.25 0V10.5m-.75 0h9.75A2.25 2.25 0 0119.5 12.75v5.625a2.25 2.25 0 01-2.25 2.25h-9.75a2.25 2.25 0 01-2.25-2.25V12.75A2.25 2.25 0 017.5 10.5z" />
                   </svg>
-                  <p>No spam. No newsletter. One report only.</p>
+                  <p>
+                    Your email is used for report delivery and purchase support.{' '}
+                    <Link href="/privacy" className="font-semibold underline">
+                      Privacy Policy
+                    </Link>
+                  </p>
                 </div>
               </div>
             </div>

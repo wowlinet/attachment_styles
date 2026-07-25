@@ -1,286 +1,172 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import {
+  BUSINESS_DETAILS,
+  formatProductPrice,
+  RELATIONSHIP_REPORT_PRODUCT,
+} from '@/lib/product';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'Terms of Service for Attachment Styles Quiz - Understand the rules and guidelines for using our service.',
+  description:
+    'Terms for using AttachmentStyles.io quizzes, content, and paid personalized relationship reports.',
 };
 
 export default function TermsPage() {
   return (
-    <div className="bg-white min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-6 transition-colors"
-          >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to Home
-          </Link>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Terms of Service</h1>
-          <p className="text-gray-600">Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-        </div>
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <Link href="/" className="text-sm font-semibold text-blue-700 hover:underline">
+          ← Back to home
+        </Link>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-gray-950">
+          Terms of Service
+        </h1>
+        <p className="mt-3 text-sm text-gray-500">Last updated: July 24, 2026</p>
 
-        {/* Content */}
-        <div className="prose prose-lg max-w-none">
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Agreement to Terms</h2>
-            <p className="text-gray-700 mb-4">
-              By accessing or using the Attachment Styles Quiz website (&quot;Service&quot;), you agree to be
-              bound by these Terms of Service (&quot;Terms&quot;). If you disagree with any part of these
-              terms, you may not access the Service.
-            </p>
-            <p className="text-gray-700">
-              These Terms apply to all visitors, users, and others who access or use the Service.
-            </p>
-          </section>
+        <div className="mt-10 space-y-5 text-base leading-7 text-gray-700 [&_a]:font-semibold [&_a]:text-blue-700 [&_a]:underline [&_h2]:pt-5 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-gray-950 [&_li]:ml-6 [&_li]:list-disc">
+          <p>
+            These Terms govern use of {BUSINESS_DETAILS.tradingName}, including its
+            free quizzes, educational articles, AI-generated previews, and paid
+            personalized digital reports. By using the service or placing an order,
+            you agree to these Terms.
+          </p>
+          <p>
+            {BUSINESS_DETAILS.tradingName} is the public trading name used by the
+            individual seller operating the {BUSINESS_DETAILS.brandName} website.
+            Identity, address, and other verification information provided privately
+            to payment processors must match the account holder&apos;s official
+            documents.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Description of Service</h2>
-            <p className="text-gray-700 mb-4">
-              Attachment Styles Quiz is a free online tool designed to help users understand their
-              attachment style in relationships. The Service includes:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>A 12-question assessment based on attachment theory</li>
-              <li>Instant results showing your dominant attachment style</li>
-              <li>Educational articles about attachment theory</li>
-              <li>Resources for personal growth and relationship improvement</li>
-            </ul>
-          </section>
+          <h2>Service and merchant</h2>
+          <p>
+            {BUSINESS_DETAILS.tradingName} provides{' '}
+            {BUSINESS_DETAILS.serviceType.toLowerCase()} through{' '}
+            {BUSINESS_DETAILS.website}. Merchant support is available at{' '}
+            <a href={`mailto:${BUSINESS_DETAILS.supportEmail}`}>
+              {BUSINESS_DETAILS.supportEmail}
+            </a>
+            .
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Educational Purpose</h2>
-            <div className="bg-yellow-50 border-l-4 border-yellow-600 p-6 rounded mb-4">
-              <p className="text-gray-900 font-semibold mb-2">Important Disclaimer:</p>
-              <p className="text-gray-700">
-                This quiz is provided for <strong>educational and informational purposes only</strong>.
-                It is NOT a professional psychological assessment, diagnosis, or medical advice.
-              </p>
-            </div>
-            <p className="text-gray-700 mb-4">
-              You understand and agree that:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>The quiz results are not a substitute for professional evaluation</li>
-              <li>Results should not be used to make medical or mental health decisions</li>
-              <li>You should consult qualified healthcare professionals for diagnosis and treatment</li>
-              <li>The quiz is based on self-reported responses and may not be fully accurate</li>
-            </ul>
-          </section>
+          <h2>Free and paid services</h2>
+          <p>
+            The core Attachment Styles Quiz and its standard result are free. The{' '}
+            {RELATIONSHIP_REPORT_PRODUCT.name} is an optional one-time digital
+            purchase priced at {formatProductPrice()} USD. The checkout page shows
+            the total before you authorize payment. There is no recurring
+            subscription and no physical shipping.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">User Responsibilities</h2>
-            <p className="text-gray-700 mb-4">
-              When using our Service, you agree to:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Provide honest and accurate responses to quiz questions</li>
-              <li>Use the Service for personal, non-commercial purposes only</li>
-              <li>Not attempt to reverse engineer, modify, or exploit the Service</li>
-              <li>Not use automated tools (bots, scrapers) to access the Service</li>
-              <li>Not share or distribute quiz content without permission</li>
-              <li>Respect intellectual property rights</li>
-            </ul>
-          </section>
+          <h2>Order and payment</h2>
+          <p>
+            PayPal processes payment. An order is accepted only after PayPal confirms
+            completed payment. We may reject or refund an order when payment cannot
+            be verified, the quiz is incomplete, fraud is suspected, or fulfillment
+            is not reasonably possible.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Age Requirement</h2>
-            <p className="text-gray-700 mb-4">
-              You must be at least 13 years old to use this Service. If you are between 13 and 18
-              years old, you should use this Service with parental guidance and supervision.
-            </p>
-            <p className="text-gray-700">
-              By using the Service, you represent that you meet these age requirements.
-            </p>
-          </section>
+          <h2>Digital delivery</h2>
+          <p>
+            The paid report is generated from the completed quiz responses and
+            delivered on screen, with an email delivery request sent to the address
+            entered at checkout. Typical timing and troubleshooting steps are
+            described in our <Link href="/delivery-policy">Digital Delivery Policy</Link>.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Intellectual Property</h2>
-            <p className="text-gray-700 mb-4">
-              The Service and its original content, features, and functionality are owned by
-              Attachment Styles Quiz and are protected by international copyright, trademark,
-              patent, trade secret, and other intellectual property laws.
-            </p>
-            <p className="text-gray-700 mb-4">
-              You may not:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Copy, modify, or create derivative works of the quiz or content</li>
-              <li>Distribute, sell, or sublicense the quiz or content</li>
-              <li>Use our branding, logos, or trademarks without permission</li>
-              <li>Remove or alter copyright notices</li>
-            </ul>
-          </section>
+          <h2>Refunds and cancellations</h2>
+          <p>
+            Refund eligibility, time limits, and the process for reporting duplicate,
+            unauthorized, incomplete, or failed delivery are described in our{' '}
+            <Link href="/refund-policy">Refund Policy</Link>. Those terms do not
+            restrict non-waivable consumer rights.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Links to Other Websites</h2>
-            <p className="text-gray-700 mb-4">
-              Our Service may contain links to third-party websites or services that are not owned
-              or controlled by us. We have no control over, and assume no responsibility for, the
-              content, privacy policies, or practices of any third-party websites or services.
-            </p>
-            <p className="text-gray-700">
-              You acknowledge and agree that we shall not be responsible or liable for any damage
-              or loss caused by your use of any third-party content, goods, or services.
-            </p>
-          </section>
+          <h2>Educational purpose</h2>
+          <div className="rounded-xl border-l-4 border-amber-500 bg-amber-50 p-5 text-amber-950">
+            The quizzes, previews, articles, and reports are educational
+            self-reflection content. They are not a clinical assessment, diagnosis,
+            medical advice, mental health treatment, or crisis service.
+          </div>
+          <p>
+            Results depend on self-reported responses and may be incomplete or
+            inaccurate. Do not use the service as a substitute for professional care
+            or to make medical, safety, employment, legal, or other high-stakes
+            decisions.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Disclaimer of Warranties</h2>
-            <p className="text-gray-700 mb-4">
-              The Service is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without
-              warranties of any kind, either express or implied, including but not limited to:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Accuracy, reliability, or completeness of information</li>
-              <li>Fitness for a particular purpose</li>
-              <li>Non-infringement</li>
-              <li>Uninterrupted or error-free operation</li>
-            </ul>
-            <p className="text-gray-700">
-              We do not warrant that the Service will meet your requirements or that any errors
-              will be corrected.
-            </p>
-          </section>
+          <h2>Eligibility and acceptable use</h2>
+          <p>
+            You must be at least 13 to use the site and legally able to make the
+            purchase in your jurisdiction. If you are under the age of legal
+            majority, use the service only with permission from a parent or guardian.
+            You agree not to:
+          </p>
+          <ul>
+            <li>Use the service unlawfully or to harm another person.</li>
+            <li>Attempt to bypass payment or access controls.</li>
+            <li>Disrupt, scrape, reverse engineer, or overload the service.</li>
+            <li>Misrepresent quiz output as professional or clinical advice.</li>
+            <li>Infringe our or another party&apos;s intellectual property rights.</li>
+          </ul>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Limitation of Liability</h2>
-            <p className="text-gray-700 mb-4">
-              To the maximum extent permitted by law, Attachment Styles Quiz shall not be liable
-              for any indirect, incidental, special, consequential, or punitive damages, including:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Loss of profits, data, or goodwill</li>
-              <li>Service interruption</li>
-              <li>Personal injury or emotional distress</li>
-              <li>Decisions made based on quiz results</li>
-            </ul>
-            <p className="text-gray-700">
-              Our total liability shall not exceed $100 or the amount you paid to use the Service
-              (which is zero for free users).
-            </p>
-          </section>
+          <h2>Intellectual property and personal license</h2>
+          <p>
+            The service, quiz content, design, and original materials belong to
+            {` ${BUSINESS_DETAILS.tradingName}`} or its licensors. A paid report is
+            licensed to the purchaser for personal, non-commercial use. You may save
+            or print your own report, but may not resell, publish, or commercially
+            distribute the service or its content.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Indemnification</h2>
-            <p className="text-gray-700 mb-4">
-              You agree to indemnify, defend, and hold harmless Attachment Styles Quiz and its
-              affiliates from any claims, damages, losses, liabilities, and expenses (including
-              legal fees) arising from:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Your use of the Service</li>
-              <li>Your violation of these Terms</li>
-              <li>Your violation of any third-party rights</li>
-              <li>Any decisions made based on quiz results</li>
-            </ul>
-          </section>
+          <h2>AI-generated content</h2>
+          <p>
+            Personalized content may be generated with artificial intelligence. It
+            can contain errors, omissions, or language that does not fit your
+            situation. Use your judgment and consult a qualified professional when
+            appropriate.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Service Availability</h2>
-            <p className="text-gray-700 mb-4">
-              We reserve the right to:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Modify, suspend, or discontinue the Service at any time</li>
-              <li>Refuse service to anyone for any reason</li>
-              <li>Change these Terms at any time</li>
-              <li>Update quiz questions or content</li>
-            </ul>
-            <p className="text-gray-700">
-              We will make reasonable efforts to notify users of significant changes.
-            </p>
-          </section>
+          <h2>Availability and changes</h2>
+          <p>
+            We may maintain, update, suspend, or discontinue features. If a service
+            interruption prevents fulfillment of a paid order, the remedies in our
+            Refund Policy apply.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Privacy</h2>
-            <p className="text-gray-700 mb-4">
-              Your use of the Service is also governed by our Privacy Policy. Please review our
-              <Link href="/privacy" className="text-blue-600 hover:underline"> Privacy Policy</Link> to
-              understand how we handle your information.
-            </p>
-          </section>
+          <h2>Disclaimer and limitation of liability</h2>
+          <p>
+            To the extent permitted by law, the service is provided “as is” and
+            “as available.” We do not guarantee that quiz or report content will be
+            error-free or suitable for a particular purpose. To the extent permitted
+            by law, our aggregate liability relating to a paid order will not exceed
+            the amount paid for that order. This limitation does not apply where the
+            law does not permit it.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Governing Law</h2>
-            <p className="text-gray-700 mb-4">
-              These Terms shall be governed by and construed in accordance with the laws of the
-              United States, without regard to its conflict of law provisions.
-            </p>
-            <p className="text-gray-700">
-              Any disputes arising from these Terms or the Service shall be resolved through
-              binding arbitration in accordance with applicable arbitration rules.
-            </p>
-          </section>
+          <h2>Privacy</h2>
+          <p>
+            Our <Link href="/privacy">Privacy Policy</Link> explains how quiz,
+            delivery, payment-status, and technical information is handled by us and
+            our service providers.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Severability</h2>
-            <p className="text-gray-700 mb-4">
-              If any provision of these Terms is found to be unenforceable or invalid, that provision
-              shall be limited or eliminated to the minimum extent necessary, and the remaining
-              provisions shall remain in full force and effect.
-            </p>
-          </section>
+          <h2>Changes to these Terms</h2>
+          <p>
+            We may update these Terms. The date above identifies the current version.
+            Changes apply prospectively unless law requires otherwise.
+          </p>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Changes to Terms</h2>
-            <p className="text-gray-700 mb-4">
-              We reserve the right to modify or replace these Terms at any time. Material changes
-              will be notified by:
-            </p>
-            <ul className="list-disc pl-6 mb-4 text-gray-700 space-y-2">
-              <li>Updating the &quot;Last updated&quot; date</li>
-              <li>Posting a notice on the homepage</li>
-              <li>Email notification (if we have your email)</li>
-            </ul>
-            <p className="text-gray-700">
-              Continued use of the Service after changes constitutes acceptance of the new Terms.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Contact Information</h2>
-            <p className="text-gray-700 mb-4">
-              If you have any questions about these Terms, please contact us:
-            </p>
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <p className="text-gray-700 mb-2">
-                <strong>Email:</strong> legal@attachmentstylesquiz.com
-              </p>
-              <p className="text-gray-700">
-                <strong>Response Time:</strong> We aim to respond within 5 business days
-              </p>
-            </div>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Acknowledgment</h2>
-            <div className="bg-blue-50 border-l-4 border-blue-600 p-6 rounded">
-              <p className="text-gray-900 font-semibold mb-2">By using this Service, you acknowledge that:</p>
-              <ul className="list-disc pl-6 text-gray-700 space-y-1">
-                <li>You have read and understood these Terms of Service</li>
-                <li>You agree to be bound by these Terms</li>
-                <li>You understand this is for educational purposes only</li>
-                <li>You will not use results as a substitute for professional advice</li>
-                <li>You are responsible for decisions based on quiz results</li>
-              </ul>
-            </div>
-          </section>
-        </div>
-
-        {/* Back to Home Button */}
-        <div className="mt-12 text-center">
-          <Link
-            href="/"
-            className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-lg transition-colors"
-          >
-            Back to Home
-          </Link>
+          <h2>Contact</h2>
+          <p>
+            Questions about these Terms or a purchase can be sent to{' '}
+            <a href={`mailto:${BUSINESS_DETAILS.supportEmail}`}>
+              {BUSINESS_DETAILS.supportEmail}
+            </a>
+            . We aim to respond {BUSINESS_DETAILS.responseTime}. See the{' '}
+            <Link href="/contact">Contact page</Link> for merchant information.
+          </p>
         </div>
       </div>
     </div>

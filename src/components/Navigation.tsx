@@ -12,6 +12,7 @@ export default function Navigation() {
   const links = [
     { href: '/', label: 'Home' },
     { href: '/test', label: 'Test' },
+    { href: '/relationship-report', label: 'Personalized Report' },
     { href: '/articles', label: 'Learning Center' }
   ];
 

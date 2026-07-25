@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import { QuizSnapshot } from '@/types';
+import { verifyPaidReportOrder } from '@/lib/paypal';
+import {
+  calculateResult,
+  isCompleteQuizAnswers,
+} from '@/lib/quiz';
 
 const GAS_URL =
   'https://script.google.com/macros/s/AKfycbwC6aL39YD3ym27t01aS5TnbCb947MJtepGf8romn1shMXKhY7UXqTQ0g4JqOHaarx1Rw/exec';
@@ -7,12 +12,34 @@ const GAS_URL =
 interface SubmitReportRequestBody {
   email?: string;
   snapshot?: QuizSnapshot;
+  paypalOrderId?: string;
 }
 
 interface SubmitReportResponse {
   success?: boolean;
   error?: string;
   [key: string]: unknown;
+}
+
+function isQuizSnapshot(value: unknown): value is QuizSnapshot {
+  if (!value || typeof value !== 'object') return false;
+
+  const snapshot = value as Partial<QuizSnapshot>;
+  const scores = snapshot.scores;
+
+  return (
+    snapshot.quizeType === 'attachment_style' &&
+    snapshot.version === 'v1' &&
+    ['secure', 'anxious', 'avoidant', 'fearful'].includes(
+      snapshot.primaryType || ''
+    ) &&
+    !!scores &&
+    typeof scores.secure === 'number' &&
+    typeof scores.anxious === 'number' &&
+    typeof scores.avoidant === 'number' &&
+    typeof scores.fearful === 'number' &&
+    isCompleteQuizAnswers(snapshot.answers)
+  );
 }
 
 export async function POST(request: Request) {
@@ -26,19 +53,55 @@ export async function POST(request: Request) {
 
   const email = body.email?.trim();
   const snapshot = body.snapshot;
+  const paypalOrderId = body.paypalOrderId?.trim();
 
-  if (!email || !snapshot) {
+  if (
+    !email ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !isQuizSnapshot(snapshot) ||
+    !paypalOrderId ||
+    !/^[A-Z0-9]{8,32}$/i.test(paypalOrderId)
+  ) {
     return NextResponse.json(
-      { error: 'Both email and snapshot are required.' },
+      { error: 'Email, snapshot, and PayPal order ID are required.' },
       { status: 400 }
     );
   }
 
   try {
+    const verifiedResult = calculateResult(snapshot.answers);
+    const snapshotMatches =
+      snapshot.primaryType === verifiedResult.style &&
+      snapshot.scores.secure === verifiedResult.scores.secure &&
+      snapshot.scores.anxious === verifiedResult.scores.anxious &&
+      snapshot.scores.avoidant === verifiedResult.scores.avoidant &&
+      snapshot.scores.fearful === verifiedResult.scores.fearful;
+
+    if (!snapshotMatches) {
+      return NextResponse.json(
+        { error: 'The quiz snapshot is inconsistent.' },
+        { status: 400 }
+      );
+    }
+
+    const isPaidOrder = await verifyPaidReportOrder({
+      orderId: paypalOrderId,
+      result: verifiedResult,
+      answers: snapshot.answers,
+    });
+
+    if (!isPaidOrder) {
+      return NextResponse.json(
+        { error: 'The PayPal payment could not be verified.' },
+        { status: 402 }
+      );
+    }
+
     const payload = {
       email,
       snapshot,
-      quiz_snapshot: snapshot
+      quiz_snapshot: snapshot,
+      paypal_order_id: paypalOrderId
     };
 
     let response: Response | null = null;
