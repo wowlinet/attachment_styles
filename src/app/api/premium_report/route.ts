@@ -5,7 +5,6 @@ import {
   normalizePremiumReport,
   PREMIUM_REPORT_SYSTEM_PROMPT
 } from '@/lib/premium-report';
-import { verifyPaidReportOrder } from '@/lib/paypal';
 import {
   calculateResult,
   isCompleteQuizAnswers,
@@ -17,7 +16,6 @@ import { QuizResult } from '@/types';
 interface PremiumReportRouteBody {
   result?: QuizResult;
   answers?: Record<number, number>;
-  paypalOrderId?: string;
 }
 
 interface DeepSeekChatCompletionResponse {
@@ -52,35 +50,20 @@ export async function POST(request: Request) {
 
   const result = body.result;
   const answers = body.answers;
-  const paypalOrderId = body.paypalOrderId?.trim();
 
   if (
     !isQuizResult(result) ||
     !isCompleteQuizAnswers(answers) ||
-    !quizResultMatchesAnswers(result, answers) ||
-    !paypalOrderId
+    !quizResultMatchesAnswers(result, answers)
   ) {
     return NextResponse.json(
-      { error: 'A completed PayPal order, quiz result, and answers are required.' },
+      { error: 'A completed quiz result and answers are required.' },
       { status: 400 }
     );
   }
 
   try {
     const verifiedResult = calculateResult(answers);
-    const isPaidOrder = await verifyPaidReportOrder({
-      orderId: paypalOrderId,
-      result: verifiedResult,
-      answers,
-    });
-
-    if (!isPaidOrder) {
-      return NextResponse.json(
-        { error: 'The PayPal payment could not be verified for this report.' },
-        { status: 402 }
-      );
-    }
-
     const promptPayload = buildPremiumReportPayload(verifiedResult, answers);
 
     if (promptPayload.full_user_answers.length === 0) {

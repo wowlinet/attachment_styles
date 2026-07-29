@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { QuizSnapshot } from '@/types';
-import { verifyPaidReportOrder } from '@/lib/paypal';
 import {
   calculateResult,
   isCompleteQuizAnswers,
@@ -12,7 +11,6 @@ const GAS_URL =
 interface SubmitReportRequestBody {
   email?: string;
   snapshot?: QuizSnapshot;
-  paypalOrderId?: string;
 }
 
 interface SubmitReportResponse {
@@ -53,17 +51,14 @@ export async function POST(request: Request) {
 
   const email = body.email?.trim();
   const snapshot = body.snapshot;
-  const paypalOrderId = body.paypalOrderId?.trim();
 
   if (
     !email ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    !isQuizSnapshot(snapshot) ||
-    !paypalOrderId ||
-    !/^[A-Z0-9]{8,32}$/i.test(paypalOrderId)
+    !isQuizSnapshot(snapshot)
   ) {
     return NextResponse.json(
-      { error: 'Email, snapshot, and PayPal order ID are required.' },
+      { error: 'A valid email and quiz snapshot are required.' },
       { status: 400 }
     );
   }
@@ -84,24 +79,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const isPaidOrder = await verifyPaidReportOrder({
-      orderId: paypalOrderId,
-      result: verifiedResult,
-      answers: snapshot.answers,
-    });
-
-    if (!isPaidOrder) {
-      return NextResponse.json(
-        { error: 'The PayPal payment could not be verified.' },
-        { status: 402 }
-      );
-    }
-
     const payload = {
       email,
       snapshot,
-      quiz_snapshot: snapshot,
-      paypal_order_id: paypalOrderId
+      quiz_snapshot: snapshot
     };
 
     let response: Response | null = null;
