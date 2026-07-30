@@ -100,6 +100,9 @@ export default function PayPalCheckout({
           }
 
           await onApprovedRef.current(orderID);
+          window.location.assign(
+            `/thank-you?status=success&orderId=${encodeURIComponent(orderID)}`
+          );
         } catch (error) {
           setProcessing(false);
           onErrorRef.current(
@@ -107,10 +110,12 @@ export default function PayPalCheckout({
               ? error.message
               : 'Payment could not be completed. Please try again.'
           );
+          window.location.assign('/thank-you?status=failed');
         }
       },
       onCancel: () => {
         onErrorRef.current('Checkout was cancelled. You have not been charged.');
+        window.location.assign('/thank-you?status=cancelled');
       },
       onError: (error) => {
         console.error('[paypal:checkout]', error);
@@ -119,6 +124,7 @@ export default function PayPalCheckout({
             ? error.message
             : 'PayPal checkout is temporarily unavailable.'
         );
+        window.location.assign('/thank-you?status=failed');
       },
     });
 

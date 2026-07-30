@@ -8,7 +8,6 @@ import {
   HeartHandshake,
   LockKeyhole,
   Mail,
-  Route,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
     canonical: '/relationship-report',
   },
   openGraph: {
-    title: 'Personalized Attachment Relationship Report — $9.90 USD',
+    title: 'Personalized Attachment Relationship Report — $3.99 USD',
     description:
       'One-time personalized digital report with attachment patterns, triggers, compatibility insights, and a practical growth roadmap.',
     url: '/relationship-report',
@@ -44,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'Personalized Attachment Relationship Report — $9.90 USD',
+    title: 'Personalized Attachment Relationship Report — $3.99 USD',
     description:
       'A one-time personalized digital report generated from your completed attachment-style quiz.',
     images: ['/og.png'],
@@ -143,10 +142,11 @@ export default function RelationshipReportProductPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/test"
-                className="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-7 py-4 font-semibold text-white shadow-lg shadow-blue-600/15 transition hover:bg-blue-700"
+                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#ff6a52] via-[#ff7650] to-[#ff8748] px-7 py-4 font-semibold text-white shadow-[0_18px_34px_-16px_rgba(255,106,82,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-15px_rgba(255,106,82,0.82)]"
               >
+                <Sparkles className="h-5 w-5 shrink-0 fill-white text-white" strokeWidth={1.6} aria-hidden="true" />
                 Take the quiz, then buy
-                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <a
                 href="#sample"
@@ -303,22 +303,30 @@ export default function RelationshipReportProductPage() {
           </div>
         </div>
 
-        <div className="mt-12 rounded-[2rem] bg-warm-900 px-6 py-10 text-white sm:px-10 lg:flex lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">
+        <div className="relative mt-12 overflow-hidden rounded-[2rem] border border-peach-200 bg-gradient-to-br from-peach-100/90 via-white to-mint-100/75 px-6 py-10 shadow-[0_24px_65px_-42px_rgba(117,73,45,0.38)] sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-peach-200/55 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-mint-200/45 blur-3xl" />
+
+          <div className="relative max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-peach-200 bg-white/75 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-peach-500 shadow-[0_8px_24px_-20px_rgba(212,128,74,0.55)]">
+              <Sparkles className="h-4 w-4 fill-peach-500" strokeWidth={1.6} aria-hidden="true" />
+              One-time purchase · {price} USD
+            </div>
+            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-warm-900 sm:text-4xl">
               Ready for your personalized blueprint?
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-warm-200">
-              Complete the 12-question quiz, review your free results, and choose
-              PayPal at checkout to purchase the report.
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-warm-600 sm:text-base">
+              Complete the 12-question quiz, review your free results, and unlock
+              your personalized relationship report securely with PayPal.
             </p>
           </div>
           <Link
             href="/test"
-            className="mt-7 inline-flex items-center justify-center rounded-2xl bg-white px-7 py-4 font-semibold text-warm-900 transition hover:bg-warm-100 lg:mt-0"
+            className="group relative mt-8 inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#ff6a52] via-[#ff7650] to-[#ff8748] px-7 py-4 font-semibold text-white shadow-[0_18px_34px_-16px_rgba(255,106,82,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-15px_rgba(255,106,82,0.82)] sm:w-auto lg:mt-0"
           >
+            <Sparkles className="h-5 w-5 shrink-0 fill-white text-white" strokeWidth={1.6} aria-hidden="true" />
             Start the free quiz
-            <Route className="ml-2 h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
           </Link>
         </div>
       </section>
