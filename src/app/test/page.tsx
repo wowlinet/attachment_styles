@@ -2,16 +2,63 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { questions } from '@/data/questions';
 import { calculateResult, saveResult, getStoredResult, getStyleDescription } from '@/lib/quiz';
 import { AIInsightsPreview, PremiumReport, QuizResult, QuizSnapshot } from '@/types';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
+import { AlertTriangle, ChevronRight, Leaf, Sparkles, UsersRound } from 'lucide-react';
 
 const STORED_ANSWERS_KEY = 'attachmentStyleAnswers';
 const STORED_AI_INSIGHTS_KEY = 'attachmentStyleAIInsights';
 const STORED_PREMIUM_REPORT_KEY = 'attachmentStylePremiumReport';
 const STORED_PREMIUM_REPORT_EMAIL_KEY = 'attachmentStylePremiumReportEmail';
+const AI_INSIGHTS_MAX_ATTEMPTS = 2;
+const AI_INSIGHTS_RETRY_DELAY_MS = 500;
+
+async function fetchAIInsightsPreview(
+  result: QuizResult,
+  answers: Record<number, number>
+): Promise<AIInsightsPreview> {
+  const response = await fetch('/api/ai-insights', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ result, answers })
+  });
+
+  let data: {
+    aiInsights?: AIInsightsPreview;
+    error?: string;
+  };
+
+  try {
+    data = (await response.json()) as {
+      aiInsights?: AIInsightsPreview;
+      error?: string;
+    };
+  } catch {
+    throw new Error('The insights service returned an unreadable response.');
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Failed to load AI insights preview.');
+  }
+
+  if (!data.aiInsights) {
+    throw new Error('AI insights preview payload is missing.');
+  }
+
+  return data.aiInsights;
+}
+
+function waitForRetry(delay: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, delay);
+  });
+}
 
 async function submitReport(email: string, snapshot: QuizSnapshot) {
   const response = await fetch('/api/submit-report', {
@@ -83,6 +130,7 @@ export default function TestPage() {
   const [result, setResult] = useState<QuizResult | null>(null);
   const [aiInsights, setAIInsights] = useState<AIInsightsPreview | null>(null);
   const [aiInsightsLoading, setAIInsightsLoading] = useState(false);
+  const [aiInsightsRetrying, setAIInsightsRetrying] = useState(false);
   const [aiInsightsError, setAIInsightsError] = useState<string | null>(null);
   const aiInsightsRequestInFlight = useRef(false);
   const [showResult, setShowResult] = useState(false);
@@ -228,43 +276,42 @@ export default function TestPage() {
       return;
     }
 
+    let lastError: unknown;
+
     try {
       aiInsightsRequestInFlight.current = true;
       setAIInsightsLoading(true);
+      setAIInsightsRetrying(false);
       setAIInsightsError(null);
 
-      const response = await fetch('/api/ai-insights', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ result: nextResult, answers: nextAnswers })
-      });
+      for (let attempt = 0; attempt < AI_INSIGHTS_MAX_ATTEMPTS; attempt += 1) {
+        try {
+          if (attempt > 0) {
+            setAIInsightsRetrying(true);
+          }
 
-      const data = (await response.json()) as {
-        aiInsights?: AIInsightsPreview;
-        error?: string;
-      };
+          const nextInsights = await fetchAIInsightsPreview(nextResult, nextAnswers);
+          setAIInsights(nextInsights);
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem(STORED_AI_INSIGHTS_KEY, JSON.stringify(nextInsights));
+          }
+          return;
+        } catch (error) {
+          lastError = error;
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to load AI insights preview.');
+          if (attempt < AI_INSIGHTS_MAX_ATTEMPTS - 1) {
+            await waitForRetry(AI_INSIGHTS_RETRY_DELAY_MS);
+          }
+        }
       }
 
-      if (!data.aiInsights) {
-        throw new Error('AI insights preview payload is missing.');
-      }
-
-      setAIInsights(data.aiInsights);
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(STORED_AI_INSIGHTS_KEY, JSON.stringify(data.aiInsights));
-      }
-    } catch (error) {
       setAIInsightsError(
-        error instanceof Error ? error.message : 'Failed to load AI insights preview.'
+        lastError instanceof Error ? lastError.message : 'Failed to load AI insights preview.'
       );
     } finally {
       aiInsightsRequestInFlight.current = false;
       setAIInsightsLoading(false);
+      setAIInsightsRetrying(false);
     }
   };
 
@@ -307,6 +354,7 @@ export default function TestPage() {
     setAIInsights(null);
     setAIInsightsError(null);
     setAIInsightsLoading(false);
+    setAIInsightsRetrying(false);
     aiInsightsRequestInFlight.current = false;
     setShowResult(false);
     if (typeof window !== 'undefined') {
@@ -494,11 +542,11 @@ export default function TestPage() {
     // Get style color and icon
     const getStyleColor = (style: string) => {
       switch(style) {
-        case 'secure': return { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', badge: 'bg-green-100' };
-        case 'anxious': return { bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-800', badge: 'bg-yellow-100' };
-        case 'avoidant': return { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', badge: 'bg-blue-100' };
-        case 'fearful': return { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-800', badge: 'bg-purple-100' };
-        default: return { bg: 'bg-gray-50', border: 'border-gray-200', text: 'text-gray-800', badge: 'bg-gray-100' };
+        case 'secure': return { bg: 'bg-mint-100/70', border: 'border-mint-200', text: 'text-[#347a60]', badge: 'bg-mint-100' };
+        case 'anxious': return { bg: 'bg-peach-100/70', border: 'border-peach-200', text: 'text-[#a65f35]', badge: 'bg-peach-100' };
+        case 'avoidant': return { bg: 'bg-[#edf3f6]', border: 'border-[#d7e4e9]', text: 'text-[#557784]', badge: 'bg-[#edf3f6]' };
+        case 'fearful': return { bg: 'bg-rose-100/70', border: 'border-rose-200', text: 'text-[#a85f6b]', badge: 'bg-rose-100' };
+        default: return { bg: 'bg-warm-50', border: 'border-warm-200', text: 'text-warm-700', badge: 'bg-warm-100' };
       }
     };
 
@@ -621,161 +669,255 @@ export default function TestPage() {
           </div>
         )}
 
-        <div className="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-12">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative min-h-screen overflow-hidden bg-cream py-10 text-warm-900 sm:py-14">
+          <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full bg-mint-200/35 blur-[90px]" />
+          <div className="pointer-events-none absolute -right-32 top-[32rem] h-80 w-80 rounded-full bg-peach-200/35 blur-[100px]" />
+          <div className="relative mx-auto flex max-w-5xl flex-col px-5 sm:px-6 lg:px-8">
             {/* Main Result Card */}
-            <div className={`${styleColors.bg} border-2 ${styleColors.border} rounded-2xl shadow-xl p-8 sm:p-10 mb-8 animate-scale-in`}>
-              <div className="text-center mb-8">
-                <div className="inline-block mb-4 animate-fade-in">
-                  <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Your Attachment Style</span>
+            <div className={`order-1 mb-7 overflow-hidden rounded-[2rem] border ${styleColors.border} bg-white shadow-[0_28px_70px_-42px_rgba(74,63,50,0.38)] animate-scale-in sm:mb-8`}>
+              <div className={`${styleColors.bg} px-6 py-10 text-center sm:px-10 sm:py-12`}>
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-2 shadow-[0_8px_24px_-18px_rgba(74,63,50,0.4)] backdrop-blur animate-fade-in">
+                  <span className="h-1.5 w-1.5 rounded-full bg-peach-400" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-warm-500">Your attachment style</span>
                 </div>
-                <h2 className={`text-3xl sm:text-4xl font-bold ${styleColors.text} mb-4 animate-slide-in-delayed`}>
+                <h1 className={`text-balance text-4xl font-semibold leading-tight tracking-[-0.04em] sm:text-5xl ${styleColors.text} animate-slide-in-delayed`}>
                   {styleInfo.title}
-                </h2>
-                <div className="max-w-2xl mx-auto">
-                  <p className="text-lg text-gray-700 leading-relaxed">
+                </h1>
+                <div className="mx-auto mt-5 max-w-2xl">
+                  <p className="text-base font-light leading-8 text-warm-600 sm:text-lg">
                     {styleInfo.description}
                   </p>
                 </div>
+                <p className="mt-5 text-xs text-warm-500">
+                  A reflection of your current patterns—not a fixed label or clinical diagnosis.
+                </p>
+              </div>
 
-                <div className="mt-10 grid gap-6 md:grid-cols-2 text-left">
-                  <div className="rounded-2xl bg-white/65 backdrop-blur-sm shadow-md p-6 sm:p-7">
-                    <div className="flex items-center mb-5">
-                      <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center mr-3">
+              <div className="grid gap-px bg-warm-200/70 md:grid-cols-2">
+                  <div className="bg-white p-6 text-left sm:p-8">
+                    <div className="mb-6 flex items-center">
+                      <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-mint-100">
                         <svg className="w-5 h-5 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
                           <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
                         </svg>
                       </div>
-                      <h3 className="text-xl font-bold text-gray-900">Your Strengths</h3>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-warm-400">What supports you</p>
+                        <h2 className="mt-1 text-xl font-semibold text-warm-900">Your strengths</h2>
+                      </div>
                     </div>
-                    <ul className="space-y-3">
+                    <ul className="space-y-3.5">
                       {styleInfo.characteristics.map((char, index) => (
-                        <li key={index} className="flex items-start text-gray-700">
-                          <span className="mr-3 mt-0.5 text-blue-500 font-semibold">✓</span>
-                          <span className="leading-relaxed">{char}</span>
+                        <li key={index} className="flex items-start text-warm-600">
+                          <span className="mr-3 mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mint-100 text-xs font-semibold text-mint-500">✓</span>
+                          <span className="text-sm leading-6 sm:text-[0.95rem]">{char}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl bg-white/55 backdrop-blur-sm shadow-md p-6 sm:p-7">
-                    <div className="flex items-center mb-5">
-                      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mr-3">
+                  <div className="bg-warm-50 p-6 text-left sm:p-8">
+                    <div className="mb-6 flex items-center">
+                      <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-peach-100">
                         <svg className="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
                       </div>
-                      <h3 className="text-xl font-bold text-gray-900">Challenges</h3>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-warm-400">Where to begin</p>
+                        <h2 className="mt-1 text-xl font-semibold text-warm-900">Your growth path</h2>
+                      </div>
                     </div>
-                    <ul className="space-y-3">
+                    <ul className="space-y-3.5">
                       {styleInfo.recommendations.map((rec, index) => (
-                        <li key={index} className="flex items-start text-gray-700">
-                          <span className="mr-3 mt-0.5 text-violet-400 font-semibold">•</span>
-                          <span className="leading-relaxed">{rec}</span>
+                        <li key={index} className="flex items-start text-warm-600">
+                          <span className="mr-3 mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-peach-100 text-[10px] font-bold text-peach-500">{index + 1}</span>
+                          <span className="text-sm leading-6 sm:text-[0.95rem]">{rec}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
-                </div>
               </div>
             </div>
 
             {/* Relationship Report Preview */}
-            <div className="mb-8 rounded-[32px] border border-[#e8e8ee] bg-[#f7f7fa] px-6 py-8 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.18)] sm:px-8 sm:py-10">
-              <div>
-                <div className="flex items-center gap-3 text-[#111111]">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fff4de] text-[#f0b74f]">
-                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 2.5l1.2 3.8 3.8 1.2-3.8 1.2L10 12.5 8.8 8.7 5 7.5l3.8-1.2L10 2.5zm5.2 8.3.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1zM5.1 11.9l.8 2.6 2.6.8-2.6.8-.8 2.6-.8-2.6-2.6-.8 2.6-.8.8-2.6z" />
-                    </svg>
+            <div className="relative order-2 mb-8 overflow-hidden rounded-[2rem] border border-[#f0ded2] bg-[#fffdfb] px-6 py-8 shadow-[0_22px_65px_-42px_rgba(117,73,45,0.3)] sm:px-8 sm:py-10 lg:px-10 lg:py-12">
+              <div className="pointer-events-none absolute -right-16 -top-20 h-80 w-80 rounded-full bg-peach-100/60 blur-3xl" />
+              <Image
+                src="/result_deep_icon_rt.png"
+                alt=""
+                width={413}
+                height={349}
+                className="pointer-events-none absolute -right-3 top-0 hidden h-auto w-[265px] opacity-90 lg:block xl:w-[300px]"
+                aria-hidden="true"
+              />
+
+              <div className="relative z-10 max-w-3xl lg:max-w-[70%]">
+                <div className="flex items-start gap-5 text-[#17203b]">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] bg-gradient-to-br from-[#fff1e7] to-[#ffe0ca] text-[#f47748] shadow-[0_12px_28px_-16px_rgba(236,112,65,0.55)]">
+                    <Sparkles className="h-7 w-7" strokeWidth={1.8} aria-hidden="true" />
                   </div>
-                  <h3 className="text-[2rem] font-bold tracking-[-0.04em] sm:text-[2.35rem]">
-                    Relationship Report Preview
-                  </h3>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#ed6c3d]">
+                      02 · Go deeper
+                    </p>
+                    <h2 className="mt-2 font-[Georgia,Times_New_Roman,serif] text-3xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-4xl lg:text-[2.85rem]">
+                      Relationship report preview
+                    </h2>
+                  </div>
                 </div>
-                <p className="mt-4 max-w-2xl text-base leading-7 text-[#7b8190]">
-                  A preview of your personalized relationship report.
+                <p className="mt-7 max-w-2xl text-sm leading-7 text-[#71636a] sm:text-base">
+                  Here&apos;s a glimpse of the personalized insights waiting for you in your full report.
+                  <span className="block">Deeper clarity. Personalized for your journey.</span>
                 </p>
               </div>
 
-              <div className="mt-8">
+              <div className="relative z-10 mt-10">
                 {aiInsightsLoading && (
-                  <div className="rounded-[24px] border border-[#e2e4ea] bg-white p-8">
+                  <div className="rounded-[24px] border border-warm-200 bg-warm-50 p-8">
                     <div className="flex flex-col items-center justify-center text-center">
-                      <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#d8dbe4] border-t-[#3268e8]" />
-                      <h4 className="mt-4 text-lg font-semibold text-[#16181d]">
-                        Generating your preview
+                      <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-warm-200 border-t-peach-500" />
+                      <h4 className="mt-4 text-lg font-semibold text-warm-900">
+                        {aiInsightsRetrying ? 'Retrying your preview' : 'Generating your preview'}
                       </h4>
-                      <p className="mt-2 max-w-lg text-sm leading-7 text-[#7b8190] sm:text-base">
-                        We&apos;re turning your answers into a short read on your relationship dynamics.
+                      <p className="mt-2 max-w-lg text-sm leading-7 text-warm-500 sm:text-base">
+                        {aiInsightsRetrying
+                          ? 'The first request did not complete, so we’re trying once more.'
+                          : 'We’re turning your answers into a short read on your relationship dynamics.'}
                       </p>
                     </div>
                   </div>
                 )}
 
                 {!aiInsightsLoading && aiInsightsError && (
-                  <div className="rounded-[24px] border border-[#edd4d4] bg-white p-6 sm:p-7">
+                  <div className="rounded-[24px] border border-rose-200 bg-rose-100/40 p-6 sm:p-7">
                     <div className="flex items-start gap-4">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1f1] text-[#d25d5d]">
                         <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m0 3.75h.008v.008H12v-.008zm8.25-3.75a8.25 8.25 0 11-16.5 0 8.25 8.25 0 0116.5 0z" />
                         </svg>
                       </div>
-                      <div>
-                        <h4 className="text-lg font-semibold text-[#1b1d22]">
+                      <div className="min-w-0">
+                        <h4 className="text-lg font-semibold text-warm-900">
                           Unable to load your preview
                         </h4>
-                        <p className="mt-2 text-sm leading-7 text-[#7b8190] sm:text-base">
+                        <p className="mt-2 text-sm leading-7 text-warm-500 sm:text-base">
                           {aiInsightsError}
                         </p>
+                        <button
+                          type="button"
+                          onClick={() => void requestAIInsights(result, answers)}
+                          className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-full border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-warm-700 transition-colors hover:border-rose-300 hover:bg-rose-100/40"
+                        >
+                          Try again
+                        </button>
                       </div>
                     </div>
                   </div>
                 )}
 
+                {!aiInsightsLoading && !aiInsightsError && !aiInsights && (
+                  <div className="rounded-[24px] border border-warm-200 bg-warm-50 p-6 text-center sm:p-8">
+                    <h4 className="text-lg font-semibold text-warm-900">
+                      Your preview is not ready yet
+                    </h4>
+                    <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-warm-500 sm:text-base">
+                      Start the request again to generate your personalized relationship insights.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void requestAIInsights(result, answers)}
+                      className="mt-5 inline-flex cursor-pointer items-center justify-center rounded-full bg-peach-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_26px_-16px_rgba(212,128,74,0.55)] transition-all hover:-translate-y-0.5 hover:bg-peach-400"
+                    >
+                      Generate preview
+                    </button>
+                  </div>
+                )}
+
                 {!aiInsightsLoading && !aiInsightsError && aiInsights && (
                   <>
-                    <div className="grid gap-5 xl:grid-cols-3">
-                      <div className="rounded-[24px] border border-[#dfe3ea] bg-white p-6 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.2)]">
-                        <h4 className="text-[1.15rem] font-semibold text-[#16181d]">
-                          Emotional Triggers
-                        </h4>
-                        <div className="mt-5 space-y-3 text-[1.02rem] leading-7 text-[#6f7787]">
-                          {aiInsights.emotional_triggers.map((trigger) => (
-                            <p key={trigger}>{trigger}</p>
-                          ))}
+                    <div className="grid gap-4 lg:grid-cols-3">
+                      <article className="relative overflow-hidden rounded-[26px] border border-[#f0dfd3] bg-white/92 p-6 shadow-[0_18px_42px_-30px_rgba(117,73,45,0.32)] sm:p-7">
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#ffd8c5] bg-gradient-to-br from-[#fff3eb] to-[#ffe7d8] text-[#ee7444] shadow-[0_10px_24px_-16px_rgba(238,116,68,0.7)]">
+                            <AlertTriangle className="h-7 w-7 fill-[#ee7444] text-[#ee7444]" strokeWidth={1.8} aria-hidden="true" />
+                          </div>
+                          <div>
+                            <h3 className="font-[Georgia,Times_New_Roman,serif] text-xl font-semibold text-[#17203b]">
+                              Emotional Triggers
+                            </h3>
+                            <span className="mt-3 block h-0.5 w-14 rounded-full bg-[#f49a72]" />
+                          </div>
                         </div>
-                      </div>
+                        <ul className="mt-6">
+                          {aiInsights.emotional_triggers.map((trigger) => (
+                            <li
+                              key={trigger}
+                              className="flex items-start gap-4 border-b border-dashed border-[#f1ddd1] py-3.5 last:border-b-0"
+                            >
+                              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff5ee] shadow-[0_6px_16px_-12px_rgba(238,116,68,0.8)]">
+                                <span className="h-2 w-2 rounded-full bg-[#ef794a]" />
+                              </span>
+                              <span className="text-sm font-medium leading-6 text-[#5f5057]">
+                                {trigger}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </article>
 
-                      <div className="rounded-[24px] border border-[#dfe3ea] bg-white p-6 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.2)]">
-                        <h4 className="text-[1.15rem] font-semibold text-[#16181d]">
-                          Relationship Pattern
-                        </h4>
-                        <p className="mt-5 text-[1.02rem] leading-8 text-[#6f7787]">
+                      <article className="relative overflow-hidden rounded-[26px] border border-[#eee1f3] bg-white/92 p-6 shadow-[0_18px_42px_-30px_rgba(109,69,147,0.28)] sm:p-7">
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#e5d3f2] bg-gradient-to-br from-[#f6edff] to-[#e9d8f7] text-[#8c58c5] shadow-[0_10px_24px_-16px_rgba(140,88,197,0.65)]">
+                            <UsersRound className="h-7 w-7 fill-[#8c58c5]/20" strokeWidth={2} aria-hidden="true" />
+                          </div>
+                          <div>
+                            <h3 className="font-[Georgia,Times_New_Roman,serif] text-xl font-semibold text-[#17203b]">
+                              Relationship Pattern
+                            </h3>
+                            <span className="mt-3 block h-0.5 w-14 rounded-full bg-[#b78ade]" />
+                          </div>
+                        </div>
+                        <p className="mt-7 text-[0.95rem] leading-8 text-[#5f505f]">
                           {aiInsights.relationship_pattern}
                         </p>
-                      </div>
+                        <span className="pointer-events-none absolute bottom-4 right-7 font-[Georgia,Times_New_Roman,serif] text-7xl leading-none text-[#dfcdf0]/75" aria-hidden="true">
+                          ”
+                        </span>
+                      </article>
 
-                      <div className="rounded-[24px] border border-[#dfe3ea] bg-white p-6 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.2)]">
-                        <h4 className="text-[1.15rem] font-semibold text-[#16181d]">
-                          Growth Focus
-                        </h4>
-                        <p className="mt-5 text-[1.02rem] leading-8 text-[#6f7787]">
+                      <article className="relative overflow-hidden rounded-[26px] border border-[#dcece4] bg-white/92 p-6 shadow-[0_18px_42px_-30px_rgba(54,139,100,0.28)] sm:p-7">
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#cce7d9] bg-gradient-to-br from-[#effaf4] to-[#d9f0e3] text-[#43a77c] shadow-[0_10px_24px_-16px_rgba(67,167,124,0.65)]">
+                            <Leaf className="h-7 w-7 fill-[#43a77c]" strokeWidth={1.8} aria-hidden="true" />
+                          </div>
+                          <div>
+                            <h3 className="font-[Georgia,Times_New_Roman,serif] text-xl font-semibold text-[#17203b]">
+                              Growth Focus
+                            </h3>
+                            <span className="mt-3 block h-0.5 w-14 rounded-full bg-[#69b894]" />
+                          </div>
+                        </div>
+                        <p className="relative z-10 mt-7 text-[0.95rem] leading-8 text-[#5b5258]">
                           {aiInsights.growth_focus}
                         </p>
-                      </div>
+                        <Leaf
+                          className="pointer-events-none absolute -bottom-9 right-2 h-36 w-36 rotate-[-18deg] text-[#cfe7da]/55"
+                          strokeWidth={0.7}
+                          aria-hidden="true"
+                        />
+                      </article>
                     </div>
 
-                    <div className="mt-9 flex justify-center">
+                    <div className="mt-10 flex justify-center">
                       <button
                         type="button"
                         onClick={handleOpenReportModal}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-8 py-4 text-base font-medium text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5]"
+                        className="group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#ff6a52] via-[#ff7650] to-[#ff8748] px-7 py-4 text-sm font-semibold text-white shadow-[0_18px_34px_-16px_rgba(255,106,82,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-15px_rgba(255,106,82,0.82)] sm:w-auto sm:min-w-[31rem] sm:text-base"
                       >
+                        <Sparkles className="h-5 w-5 shrink-0 fill-white text-white" strokeWidth={1.6} aria-hidden="true" />
                         Get My Personalized Relationship Report
-                        <svg className="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
+                        <ChevronRight className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
                       </button>
                     </div>
                   </>
@@ -784,14 +926,17 @@ export default function TestPage() {
             </div>
 
             {/* Score Breakdown - Improved Design */}
-            <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 animate-slide-in-up">
-              <div className="flex items-center mb-6">
-                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3 animate-bounce-in">
-                  <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="order-3 mb-8 rounded-[2rem] border border-warm-200 bg-white p-6 shadow-[0_20px_55px_-38px_rgba(74,63,50,0.3)] animate-slide-in-up sm:p-8">
+              <div className="mb-7 flex items-center">
+                <div className="mr-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-mint-100 animate-bounce-in">
+                  <svg className="h-5 w-5 text-mint-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Your Score Breakdown</h3>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warm-400">03 · Your pattern mix</p>
+                  <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-warm-900">Score breakdown</h2>
+                </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {Object.entries(animatedScores)
@@ -802,29 +947,29 @@ export default function TestPage() {
                     return (
                       <div
                         key={style}
-                        className={`rounded-2xl border p-4 sm:p-5 text-center transition-all duration-300 ${
+                        className={`rounded-2xl border p-4 text-left transition-all duration-300 sm:p-5 ${
                           isTopScore
-                            ? `${scoreMeta.border} bg-white shadow-md`
-                            : `${scoreMeta.border} bg-white/90`
+                            ? `${scoreMeta.border} bg-warm-50 shadow-[0_14px_32px_-26px_rgba(74,63,50,0.4)]`
+                            : `${scoreMeta.border} bg-white`
                         }`}
                         style={{ animationDelay: `${index * 100}ms` }}
                       >
-                        <div className="flex items-center justify-center gap-2">
-                          <h4 className="text-xl font-bold text-gray-900">{scoreMeta.title}</h4>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-lg font-semibold text-warm-900">{scoreMeta.title}</h3>
                           {isTopScore && (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                              Top
+                            <span className="rounded-full bg-peach-100 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-peach-500">
+                              Primary
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-sm leading-5 text-gray-600">
+                        <p className="mt-1 min-h-10 text-xs leading-5 text-warm-500">
                           {scoreMeta.subtitle}
                         </p>
 
-                        <div className={`mt-6 text-[2.1rem] font-bold leading-none tabular-nums ${scoreMeta.accent}`}>
+                        <div className={`mt-5 text-3xl font-semibold leading-none tabular-nums ${scoreMeta.accent}`}>
                           {Math.round(percentage)}%
                         </div>
-                        <p className="mt-2 text-base font-medium text-gray-600">
+                        <p className="mt-2 text-xs font-medium text-warm-400">
                           {animScore} points
                         </p>
 
@@ -841,12 +986,13 @@ export default function TestPage() {
             </div>
 
             {/* Share Section */}
-            <div className="rounded-[34px] border border-[#ece6ee] bg-[#f6f4f7] shadow-[0_18px_60px_-32px_rgba(45,34,84,0.16)] px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12 mb-8">
+            <div className="order-4 mb-8 rounded-[2rem] border border-warm-200 bg-warm-50 px-6 py-8 shadow-[0_18px_60px_-38px_rgba(74,63,50,0.24)] sm:px-8 sm:py-10 lg:px-10 lg:py-12">
               <div className="text-center">
-                <h3 className="mt-5 text-[2.35rem] leading-[1.05] sm:text-[3.35rem] font-bold tracking-[-0.04em] text-[#1d1939]">
-                  Two styles, one conversation <span aria-hidden="true">💕</span>
-                </h3>
-                <p className="mt-5 max-w-[42rem] mx-auto text-[1.05rem] leading-8 text-[#69658a]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warm-400">04 · Explore together</p>
+                <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.04em] text-warm-900 sm:text-4xl">
+                  Two styles, one conversation
+                </h2>
+                <p className="mx-auto mt-4 max-w-[42rem] text-base leading-8 text-warm-500">
                   Understanding each other&apos;s wiring is the fastest way to fewer fights and more closeness.
                 </p>
               </div>
@@ -858,23 +1004,23 @@ export default function TestPage() {
                       <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
                     </svg>
                   </div>
-                  <p className="mt-4 text-[2rem] leading-none font-bold text-[#1d1939]">You</p>
-                  <p className="mt-3 text-[1.05rem] text-[#625d83]">
+                  <p className="mt-4 text-[2rem] leading-none font-semibold text-warm-900">You</p>
+                  <p className="mt-3 text-[1.05rem] text-warm-600">
                     <span className={`font-semibold ${shareProfile.tone}`}>{shareProfile.label}</span>{' '}
                     <span>{shareProfile.nickname}</span>
                   </p>
                 </div>
 
-                <div className="hidden lg:flex h-[3.2rem] w-[3.2rem] rounded-full bg-[#1d1939] text-white items-center justify-center text-sm font-semibold shadow-[0_12px_28px_-12px_rgba(29,25,57,0.85)] mx-auto">
+                <div className="mx-auto hidden h-[3.2rem] w-[3.2rem] items-center justify-center rounded-full bg-warm-800 text-sm font-semibold text-white shadow-[0_12px_28px_-12px_rgba(74,63,50,0.65)] lg:flex">
                   VS
                 </div>
 
                 <div className="rounded-[26px] border-2 border-dashed border-[#e8ddd5] bg-[#fbfaf9] px-8 py-10 sm:px-10 sm:py-11 min-h-[180px] sm:min-h-[192px] flex flex-col items-center justify-center text-center">
-                  <div className="h-[3.35rem] w-[3.35rem] rounded-full bg-[#f3efec] text-[#1d1939] flex items-center justify-center shadow-[0_8px_18px_rgba(31,26,61,0.06)] text-3xl leading-none">
+                  <div className="flex h-[3.35rem] w-[3.35rem] items-center justify-center rounded-full bg-warm-100 text-3xl leading-none text-warm-700">
                     ?
                   </div>
-                  <p className="mt-4 text-[2rem] leading-none font-bold text-[#938fad]">Your partner</p>
-                  <p className="mt-3 text-[1.05rem] text-[#756f92]">
+                  <p className="mt-4 text-[2rem] leading-none font-semibold text-warm-500">Your partner</p>
+                  <p className="mt-3 text-[1.05rem] text-warm-500">
                     Take the quiz to reveal
                   </p>
                   <button
@@ -891,10 +1037,10 @@ export default function TestPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="order-5 flex flex-col justify-center gap-3 sm:flex-row">
               <button
                 onClick={handleRetake}
-                className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 rounded-lg transition-all shadow-md hover:shadow-lg inline-flex items-center justify-center"
+                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-peach-500 px-7 py-4 text-sm font-semibold text-white shadow-[0_16px_30px_-16px_rgba(212,128,74,0.55)] transition-all hover:-translate-y-0.5 hover:bg-peach-400"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -903,7 +1049,7 @@ export default function TestPage() {
               </button>
               <Link
                 href="/articles"
-                className="bg-white hover:bg-gray-50 text-blue-600 border-2 border-blue-600 font-semibold px-8 py-4 rounded-lg transition-all shadow-md hover:shadow-lg inline-flex items-center justify-center"
+                className="inline-flex items-center justify-center rounded-full border border-warm-300 bg-white px-7 py-4 text-sm font-semibold text-warm-700 transition-all hover:-translate-y-0.5 hover:border-warm-400 hover:bg-warm-50"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -912,7 +1058,7 @@ export default function TestPage() {
               </Link>
               <Link
                 href="/"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold px-8 py-4 rounded-lg transition-all shadow-md hover:shadow-lg inline-flex items-center justify-center"
+                className="inline-flex items-center justify-center rounded-full px-7 py-4 text-sm font-semibold text-warm-500 transition-colors hover:text-warm-900"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -996,9 +1142,21 @@ export default function TestPage() {
                   <button
                     type="submit"
                     disabled={isSubmittingReport}
-                    className="mt-5 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5] disabled:cursor-not-allowed disabled:bg-[#9cb6f4] disabled:shadow-none"
+                    className="group mt-5 inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#ff6a52] via-[#ff7650] to-[#ff8748] px-7 py-4 text-base font-semibold text-white shadow-[0_18px_34px_-16px_rgba(255,106,82,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-15px_rgba(255,106,82,0.82)] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
                   >
-                    {isSubmittingReport ? 'Sending...' : 'Get My Full Report'}
+                    <Sparkles
+                      className={`h-5 w-5 shrink-0 fill-white text-white ${
+                        isSubmittingReport ? 'animate-pulse' : ''
+                      }`}
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
+                    <span>{isSubmittingReport ? 'Sending...' : 'Get My Full Report'}</span>
+                    <ChevronRight
+                      className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-disabled:translate-x-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
                   </button>
                 </form>
 

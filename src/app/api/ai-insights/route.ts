@@ -24,8 +24,11 @@ interface DeepSeekChatCompletionResponse {
   };
 }
 
+const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/chat/completions';
+
 export async function POST(request: Request) {
   const apiKey = process.env.DEEPSEEK_API_KEY;
+  const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
 
   if (!apiKey) {
     return NextResponse.json(
@@ -54,14 +57,14 @@ export async function POST(request: Request) {
 
   try {
     const promptPayload = buildAIInsightsPayload(result, answers);
-    const response = await fetch('https://api.deepseek.com/chat/completions', {
+    const response = await fetch(DEEPSEEK_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+        model,
         thinking: { type: 'disabled' },
         messages: [
           { role: 'system', content: AI_INSIGHTS_SYSTEM_PROMPT },
@@ -72,19 +75,24 @@ export async function POST(request: Request) {
         max_tokens: 800
       })
     });
+
+    const responseText = await response.text();
     let data: DeepSeekChatCompletionResponse;
 
     try {
-      data = await response.json();
-    } catch (error) {
-      throw error;
+      data = JSON.parse(responseText) as DeepSeekChatCompletionResponse;
+    } catch {
+      return NextResponse.json(
+        { error: `DeepSeek returned an unreadable response (status ${response.status}).` },
+        { status: 502 }
+      );
     }
 
     if (!response.ok) {
       const message =
         typeof data?.error?.message === 'string'
           ? data.error.message
-          : 'DeepSeek request failed.';
+          : `DeepSeek request failed with status ${response.status}.`;
       return NextResponse.json({ error: message }, { status: response.status });
     }
 
