@@ -265,170 +265,193 @@ export default function ECRRTestPage() {
   if (showResult && result) {
     console.log('Rendering results page');
     const styleDescription = getAttachmentStyleDescription(result.attachmentStyle.style);
+    const styleProfile = {
+      secure: {
+        surface: 'bg-mint-100/70',
+        border: 'border-mint-200',
+        text: 'text-[#347a60]',
+        mark: '♡'
+      },
+      anxious: {
+        surface: 'bg-peach-100/70',
+        border: 'border-peach-200',
+        text: 'text-[#a65f35]',
+        mark: '≈'
+      },
+      avoidant: {
+        surface: 'bg-[#edf3f6]',
+        border: 'border-[#d7e4e9]',
+        text: 'text-[#557784]',
+        mark: '◇'
+      },
+      'fearful-avoidant': {
+        surface: 'bg-rose-100/70',
+        border: 'border-rose-200',
+        text: 'text-[#a85f6b]',
+        mark: '↔'
+      }
+    }[result.attachmentStyle.style];
     
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
-        <div className="max-w-4xl mx-auto pt-8">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">Your ECR-R Results</h1>
-            <p className="text-lg text-gray-600">
+      <div className="relative min-h-screen overflow-hidden bg-cream px-5 py-10 text-warm-900 sm:py-14">
+        <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full bg-mint-200/35 blur-[90px]" />
+        <div className="pointer-events-none absolute -right-32 top-[28rem] h-80 w-80 rounded-full bg-peach-200/35 blur-[100px]" />
+        <div className="relative mx-auto max-w-5xl">
+          <div className="mb-7 text-center sm:mb-9">
+            <div className="inline-flex items-center gap-2 rounded-full border border-warm-200 bg-white/80 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-warm-500 shadow-[0_8px_24px_-18px_rgba(74,63,50,0.4)]">
+              Assessment complete
+            </div>
+            <h1 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-warm-900 sm:text-4xl">Your ECR-R results</h1>
+            <p className="mt-3 text-sm font-light text-warm-500 sm:text-base">
               Based on your responses to the 36-item assessment
             </p>
           </div>
 
           {/* Main Result Card */}
-          <div className="shadow-xl border-0 bg-white/80 backdrop-blur-sm mb-8 rounded-lg">
-            <div className="text-center pb-6 p-8">
-              <div className="w-24 h-24 mx-auto mb-4 rounded-full flex items-center justify-center">
-                <span className="text-3xl font-bold text-white">
-                  {result.attachmentStyle.style === 'secure' && '🔒'}
-                  {result.attachmentStyle.style === 'anxious' && '💭'}
-                  {result.attachmentStyle.style === 'avoidant' && '🛡️'}
-                  {result.attachmentStyle.style === 'fearful-avoidant' && '⚖️'}
+          <div className={`mb-7 overflow-hidden rounded-[2rem] border ${styleProfile.border} bg-white shadow-[0_28px_70px_-42px_rgba(74,63,50,0.38)] sm:mb-8`}>
+            <div className={`${styleProfile.surface} px-6 py-10 text-center sm:px-10 sm:py-12`}>
+              <div className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/75 shadow-[0_10px_30px_-20px_rgba(74,63,50,0.35)] ${styleProfile.text}`}>
+                <span className="text-2xl font-medium" aria-hidden="true">
+                  {styleProfile.mark}
                 </span>
               </div>
-              <h2 className="text-3xl text-gray-800 mb-2 font-semibold">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warm-500">Your attachment pattern</p>
+              <h2 className={`mt-3 text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-5xl ${styleProfile.text}`}>
                 {styleDescription.title}
               </h2>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              <p className="mx-auto mt-5 max-w-2xl text-base font-light leading-8 text-warm-600 sm:text-lg">
                 {styleDescription.description}
+              </p>
+              <p className="mt-5 text-xs text-warm-500">
+                This educational assessment describes current tendencies, not a fixed identity or clinical diagnosis.
               </p>
             </div>
           </div>
 
           {/* Score Breakdown */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="shadow-lg border-0 bg-white/80 backdrop-blur-sm rounded-lg">
-              <div className="pb-4 p-6">
-                <h3 className="text-xl text-gray-800 flex items-center font-semibold">
-                  <div className="w-3 h-3 bg-red-500 rounded-full mr-3"></div>
-                  Attachment Anxiety
-                </h3>
-              </div>
-              <div className="p-6 pt-0">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-red-600 mb-2">
+          <section className="mb-8 rounded-[2rem] border border-warm-200 bg-white p-6 shadow-[0_20px_55px_-38px_rgba(74,63,50,0.3)] sm:p-8">
+            <div className="mb-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warm-400">01 · Your two dimensions</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-warm-900">Score profile</h2>
+              <p className="mt-2 text-sm leading-6 text-warm-500">Each score sits on a 1–7 scale. Lower and higher scores simply describe different patterns.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="rounded-2xl border border-rose-200 bg-rose-100/45 p-6 sm:p-7">
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="text-lg font-semibold text-warm-900">Attachment anxiety</h3>
+                  <span className="rounded-full bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-rose-400">
+                    {result.attachmentStyle.anxiety}
+                  </span>
+                </div>
+                <div className="mt-7">
+                  <div className="mb-4 flex items-end justify-between">
+                    <div className="text-4xl font-semibold leading-none tabular-nums text-rose-400">
                     {animatedScores.anxiety.toFixed(2)}
+                    </div>
+                    <span className="text-xs text-warm-400">of 7.00</span>
                   </div>
-                  <div className="text-sm text-gray-600 mb-4">
-                    Level: {result.attachmentStyle.anxiety.charAt(0).toUpperCase() + result.attachmentStyle.anxiety.slice(1)}
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/80">
                     <div
-                      className="h-3 bg-red-500 rounded-full transition-all duration-1000 ease-out"
+                      className="h-full rounded-full bg-rose-400 transition-all duration-1000 ease-out"
                       style={{ width: `${(animatedScores.anxiety / 7) * 100}%` }}
                     />
                   </div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    Scale: 1.00 - 7.00
-                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="shadow-lg border-0 bg-white/80 backdrop-blur-sm rounded-lg">
-              <div className="pb-4 p-6">
-                <h3 className="text-xl text-gray-800 flex items-center font-semibold">
-                  <div className="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
-                  Attachment Avoidance
-                </h3>
-              </div>
-              <div className="p-6 pt-0">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-blue-600 mb-2">
+              <div className="rounded-2xl border border-[#d7e4e9] bg-[#edf3f6]/70 p-6 sm:p-7">
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="text-lg font-semibold text-warm-900">Attachment avoidance</h3>
+                  <span className="rounded-full bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d8792]">
+                    {result.attachmentStyle.avoidance}
+                  </span>
+                </div>
+                <div className="mt-7">
+                  <div className="mb-4 flex items-end justify-between">
+                    <div className="text-4xl font-semibold leading-none tabular-nums text-[#6d8792]">
                     {animatedScores.avoidance.toFixed(2)}
+                    </div>
+                    <span className="text-xs text-warm-400">of 7.00</span>
                   </div>
-                  <div className="text-sm text-gray-600 mb-4">
-                    Level: {result.attachmentStyle.avoidance.charAt(0).toUpperCase() + result.attachmentStyle.avoidance.slice(1)}
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/80">
                     <div
-                      className="h-3 bg-blue-500 rounded-full transition-all duration-1000 ease-out"
+                      className="h-full rounded-full bg-[#9ab2bc] transition-all duration-1000 ease-out"
                       style={{ width: `${(animatedScores.avoidance / 7) * 100}%` }}
                     />
                   </div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    Scale: 1.00 - 7.00
-                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Detailed Results */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-            <div className="shadow-lg border-0 bg-white/80 backdrop-blur-sm rounded-lg">
-              <div className="p-6">
-                <h3 className="text-xl text-gray-800 font-semibold mb-4">Key Characteristics</h3>
+          <section className="mb-8 grid grid-cols-1 gap-px overflow-hidden rounded-[2rem] border border-warm-200 bg-warm-200 shadow-[0_20px_55px_-38px_rgba(74,63,50,0.3)] lg:grid-cols-2">
+            <div className="bg-white p-6 sm:p-8">
+              <div className="mb-6">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warm-400">02 · Notice</p>
+                <h2 className="mt-2 text-xl font-semibold text-warm-900">Key characteristics</h2>
               </div>
-              <div className="p-6 pt-0">
-                <ul className="space-y-3">
+                <ul className="space-y-3.5">
                   {styleDescription.characteristics.map((characteristic, index) => (
-                    <li key={index} className="flex items-start">
-                      <div className="w-2 h-2 bg-indigo-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
-                      <span className="text-gray-700">{characteristic}</span>
+                    <li key={index} className="flex items-start text-warm-600">
+                      <span className="mr-3 mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-mint-400" />
+                      <span className="text-sm leading-6 sm:text-[0.95rem]">{characteristic}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
             </div>
 
-            <div className="shadow-lg border-0 bg-white/80 backdrop-blur-sm rounded-lg">
-              <div className="p-6">
-                <h3 className="text-xl text-gray-800 font-semibold mb-4">Recommendations</h3>
+            <div className="bg-warm-50 p-6 sm:p-8">
+              <div className="mb-6">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warm-400">03 · Practice</p>
+                <h2 className="mt-2 text-xl font-semibold text-warm-900">Gentle next steps</h2>
               </div>
-              <div className="p-6 pt-0">
-                <ul className="space-y-3">
+                <ul className="space-y-3.5">
                   {styleDescription.recommendations.map((recommendation, index) => (
-                    <li key={index} className="flex items-start">
-                      <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
-                      <span className="text-gray-700">{recommendation}</span>
+                    <li key={index} className="flex items-start text-warm-600">
+                      <span className="mr-3 mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-peach-100 text-[10px] font-bold text-peach-500">{index + 1}</span>
+                      <span className="text-sm leading-6 sm:text-[0.95rem]">{recommendation}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
             </div>
-          </div>
+          </section>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap justify-center gap-4 mb-8">
-            <button onClick={handleShare} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center cursor-pointer">
+          <div className="mb-8 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <button onClick={handleShare} className="inline-flex cursor-pointer items-center justify-center rounded-full bg-peach-500 px-7 py-4 text-sm font-semibold text-white shadow-[0_16px_30px_-16px_rgba(212,128,74,0.55)] transition-all hover:-translate-y-0.5 hover:bg-peach-400">
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
               </svg>
               Share Results
             </button>
-            <button onClick={handleRetake} className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center cursor-pointer">
+            <button onClick={handleRetake} className="inline-flex cursor-pointer items-center justify-center rounded-full border border-warm-300 bg-white px-7 py-4 text-sm font-semibold text-warm-700 transition-all hover:-translate-y-0.5 hover:border-warm-400 hover:bg-warm-50">
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               Retake Assessment
             </button>
-            <Link href="/articles">
-              <button className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center cursor-pointer">
+            <Link href="/articles" className="inline-flex items-center justify-center rounded-full border border-warm-300 bg-white px-7 py-4 text-sm font-semibold text-warm-700 transition-all hover:-translate-y-0.5 hover:border-warm-400 hover:bg-warm-50">
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
                 Read Articles
-              </button>
             </Link>
-            <Link href="/">
-              <button className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center cursor-pointer">
+            <Link href="/" className="inline-flex items-center justify-center rounded-full px-7 py-4 text-sm font-semibold text-warm-500 transition-colors hover:text-warm-900">
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 Back to Home
-              </button>
             </Link>
           </div>
         </div>
 
         {/* Share Modal */}
         {showShareModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-warm-900/35 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-md rounded-[1.75rem] border border-warm-200 bg-white shadow-[0_28px_80px_-36px_rgba(74,63,50,0.55)]">
               <div className="flex flex-row items-center justify-between p-6 pb-4">
-                <h3 className="text-lg font-semibold">Share ECR-R Assessment</h3>
+                <h3 className="text-xl font-semibold tracking-tight text-warm-900">Share ECR-R assessment</h3>
                 <button
                   onClick={() => setShowShareModal(false)}
                   className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer"
@@ -441,7 +464,7 @@ export default function ECRRTestPage() {
               <div className="space-y-4 p-6 pt-0">
                 <button
                   onClick={handleCopyLink}
-                  className="w-full justify-start border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-3 rounded-lg font-medium transition-colors inline-flex items-center cursor-pointer"
+                  className="inline-flex w-full cursor-pointer items-center justify-start rounded-2xl border border-warm-200 px-4 py-3.5 font-medium text-warm-700 transition-colors hover:bg-warm-50"
                 >
                   <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -450,7 +473,7 @@ export default function ECRRTestPage() {
                 </button>
                 <button
                   onClick={handleEmailShare}
-                  className="w-full justify-start border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-3 rounded-lg font-medium transition-colors inline-flex items-center cursor-pointer"
+                  className="inline-flex w-full cursor-pointer items-center justify-start rounded-2xl border border-warm-200 px-4 py-3.5 font-medium text-warm-700 transition-colors hover:bg-warm-50"
                 >
                   <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
