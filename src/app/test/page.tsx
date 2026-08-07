@@ -1337,14 +1337,14 @@ export default function TestPage() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-12">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-6 sm:py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-10">
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+        <div className="mb-6 text-center sm:mb-10">
+          <h1 className="mb-2 text-3xl font-bold text-gray-900 sm:mb-4 sm:text-5xl">
             Attachment Styles Quiz
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-base leading-6 text-gray-600 sm:text-lg">
             Discover your attachment style and gain insights into your relationship patterns.
             Answer honestly for the most accurate results.
           </p>
@@ -1379,51 +1379,51 @@ export default function TestPage() {
         )}
 
         {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between text-sm font-medium text-gray-700 mb-3">
+        <div className="mb-5 sm:mb-8">
+          <div className="mb-2 flex justify-between text-sm font-medium text-gray-700 sm:mb-3">
             <span>Question {currentQuestion + 1} of {questions.length}</span>
             <span>{Math.round(progress)}% Complete</span>
           </div>
-          <div className="h-3 w-full rounded-full bg-warm-200 shadow-inner">
+          <div className="h-2 w-full rounded-full bg-warm-200 shadow-inner sm:h-3">
             <div
-              className="h-3 rounded-full bg-peach-500 shadow-[0_3px_8px_-3px_rgba(212,128,74,0.7)] transition-all duration-500"
+              className="h-2 rounded-full bg-peach-500 shadow-[0_3px_8px_-3px_rgba(212,128,74,0.7)] transition-all duration-500 sm:h-3"
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
         {/* Question Card */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 sm:p-10 mb-8 border border-gray-100">
-          <div className="mb-6">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+        <div className="mb-5 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl sm:mb-8 sm:p-10">
+          <div className="mb-4 sm:mb-6">
+            <h2 className="text-xl font-bold leading-7 text-gray-900 sm:text-3xl">
               {currentQ.text}
             </h2>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2.5 sm:space-y-4">
             {currentQ.options.map((option, index) => {
               const isSelected = answers[currentQ.id] === index;
               return (
                 <button
                   key={index}
                   onClick={() => handleAnswer(index)}
-                  className={`w-full cursor-pointer text-left p-5 rounded-xl border-2 transition-all transform hover:scale-[1.02] ${
+                  className={`w-full cursor-pointer rounded-xl border-2 px-3.5 py-3 text-left transition-all sm:p-5 sm:hover:scale-[1.02] ${
                     isSelected
                       ? 'border-blue-500 bg-blue-50 shadow-md'
                       : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50 shadow-sm'
                   }`}
                 >
                   <div className="flex items-center">
-                    <div className={`flex-shrink-0 w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center ${
+                    <div className={`mr-3 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 sm:mr-4 sm:h-6 sm:w-6 ${
                       isSelected ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
                     }`}>
                       {isSelected && (
-                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="h-3.5 w-3.5 text-white sm:h-4 sm:w-4" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
                       )}
                     </div>
-                    <span className={`text-base ${isSelected ? 'text-gray-900 font-medium' : 'text-gray-700'}`}>
+                    <span className={`text-[15px] leading-5 sm:text-base sm:leading-6 ${isSelected ? 'text-gray-900 font-medium' : 'text-gray-700'}`}>
                       {option.text}
                     </span>
                   </div>
