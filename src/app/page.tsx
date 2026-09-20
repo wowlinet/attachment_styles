@@ -147,9 +147,9 @@ export default function Home() {
             </div>
 
             <h1 className="max-w-3xl text-balance text-5xl font-medium leading-[1.05] tracking-[-0.045em] text-warm-900 sm:text-6xl lg:text-[4.4rem]">
-              Understand how you{' '}
+              Understand your{' '}
               <span className="relative inline-block text-peach-500">
-                love and connect.
+                Attachment Style.
                 <span className="absolute -bottom-1 left-0 h-2 w-full rounded-full bg-peach-200/60 -z-10" />
               </span>
             </h1>
