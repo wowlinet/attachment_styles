@@ -36,7 +36,7 @@ export default function RefundPolicyPage() {
         <li>You were charged more than once for the same report.</li>
         <li>The report could not be generated or delivered because of our service.</li>
         <li>The delivered report is materially incomplete or technically unusable.</li>
-        <li>The payment was unauthorized, subject to PayPal&apos;s investigation.</li>
+        <li>The payment was unauthorized, subject to Waffo&apos;s investigation.</li>
         <li>Applicable consumer law gives you an additional right to a refund.</li>
       </ul>
 
@@ -47,16 +47,16 @@ export default function RefundPolicyPage() {
           {BUSINESS_DETAILS.supportEmail}
         </a>{' '}
         within 30 days of the transaction. Include the email used at checkout, the
-        PayPal transaction or order ID, the purchase date, and a short description
+        Waffo transaction or order ID, the purchase date, and a short description
         of the issue. We normally respond {BUSINESS_DETAILS.responseTime}. Approved
-        refunds are returned to the original payment method; PayPal and your
+        refunds are returned to the original payment method; Waffo and your
         financial institution control final posting time.
       </p>
 
       <h2>Charge disputes</h2>
       <p>
         Please contact us first so we can investigate promptly. Nothing in this
-        policy limits your rights under PayPal&apos;s buyer protection rules or
+        policy limits your rights under applicable Waffo purchase terms or
         applicable law.
       </p>
     </PolicyShell>
@@ -76,7 +76,7 @@ function PolicyShell({
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <Link
-          href="/relationship-report"
+          href="/pricing"
           className="text-sm font-semibold text-blue-700 hover:underline"
         >
           ← Back to product details

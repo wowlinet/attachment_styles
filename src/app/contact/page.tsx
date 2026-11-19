@@ -20,7 +20,7 @@ export default function ContactPage() {
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-warm-600">
           Questions about a product, delivery, payment, refund, or privacy request?
-          Contact us by email and include your PayPal order ID when the request
+          Contact us by email and include your Waffo order ID when the request
           concerns a purchase.
         </p>
 
@@ -97,12 +97,12 @@ export default function ContactPage() {
         <div className="mt-8 rounded-3xl bg-white p-7 text-sm leading-7 text-warm-600">
           <h2 className="text-xl font-bold text-warm-900">Purchase support</h2>
           <p className="mt-3">
-            For the fastest resolution, include the purchaser email, PayPal order or
+            For the fastest resolution, include the purchaser email, Waffo order or
             transaction ID, purchase date, and a description of the issue. Never send
-            us your password, full card number, or PayPal login credentials.
+            us your password or full card number.
           </p>
           <div className="mt-5 flex flex-wrap gap-4">
-            <Link href="/relationship-report" className="font-semibold text-blue-700 underline">
+            <Link href="/pricing" className="font-semibold text-blue-700 underline">
               Product details
             </Link>
             <Link href="/delivery-policy" className="font-semibold text-blue-700 underline">

@@ -13,7 +13,7 @@ export default function DeliveryPolicyPage() {
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <Link
-          href="/relationship-report"
+          href="/pricing"
           className="text-sm font-semibold text-blue-700 hover:underline"
         >
           ← Back to product details
@@ -31,9 +31,9 @@ export default function DeliveryPolicyPage() {
 
           <h2>Delivery method</h2>
           <p>
-            After PayPal confirms payment, the report is generated from the completed
-            quiz responses and made available in the buyer&apos;s browser. A delivery
-            request is also sent to the email address entered at checkout.
+            After Waffo confirms payment, the report is generated from the completed
+            quiz responses and made available in the buyer&apos;s browser. A private link
+            is also sent to the email address entered at checkout.
           </p>
 
           <h2>Delivery time</h2>
@@ -46,7 +46,7 @@ export default function DeliveryPolicyPage() {
           <h2>If delivery is delayed</h2>
           <ul>
             <li>Check the spam or junk folder for the delivery email.</li>
-            <li>Keep the payment confirmation and PayPal order ID.</li>
+            <li>Keep the payment confirmation and Waffo order ID.</li>
             <li>
               Contact{' '}
               <a href={`mailto:${BUSINESS_DETAILS.supportEmail}`}>

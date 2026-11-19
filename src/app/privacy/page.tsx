@@ -28,11 +28,10 @@ export default function PrivacyPage() {
 
       <h3>Report purchase and delivery information</h3>
       <p>
-        When you purchase a report, we handle the email address you provide, PayPal
+        When you purchase a report, we handle the email address you provide, Waffo
         order and transaction identifiers, payment status, purchase amount, and the
         quiz information needed to create and deliver the report. We do not receive
-        or store your full card number, PayPal password, or complete PayPal wallet
-        credentials.
+        or store your full card number or complete payment credentials.
       </p>
 
       <h3>Technical and analytics data</h3>
@@ -57,7 +56,7 @@ export default function PrivacyPage() {
       <p>We use service providers only for specific operating purposes:</p>
       <ul>
         <li>
-          <strong>PayPal</strong> processes checkout and payment. PayPal handles your
+          <strong>Waffo</strong> processes checkout and payment. Waffo handles your
           payment account and financial data under its own privacy statement.
         </li>
         <li>
@@ -66,8 +65,12 @@ export default function PrivacyPage() {
           your payment credentials in these prompts.
         </li>
         <li>
-          <strong>Google Apps Script</strong> receives the delivery email and report
-          snapshot used for report-request fulfillment.
+          <strong>Supabase</strong> stores purchase records, quiz answers used for
+          fulfillment, and the generated report.
+        </li>
+        <li>
+          <strong>Resend</strong> receives the delivery email address and the private
+          report link to deliver your report.
         </li>
         <li>
           <strong>Hosting and analytics providers</strong> operate, secure, and

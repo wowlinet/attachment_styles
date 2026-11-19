@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { questions } from '@/data/questions';
-import { calculateResult, saveResult, getStoredResult, getStyleDescription } from '@/lib/quiz';
-import { AIInsightsPreview, PremiumReport, QuizResult, QuizSnapshot } from '@/types';
+import { calculateResult, saveResult, getStoredResult, getStyleDescription, isCompleteQuizAnswers } from '@/lib/quiz';
+import { AIInsightsPreview, QuizResult } from '@/types';
 import Link from 'next/link';
+import { formatProductPrice } from '@/lib/product';
 import confetti from 'canvas-confetti';
 import { AlertTriangle, ChevronRight, Leaf, Sparkles, UsersRound } from 'lucide-react';
 
@@ -60,71 +60,7 @@ function waitForRetry(delay: number) {
   });
 }
 
-async function submitReport(email: string, snapshot: QuizSnapshot) {
-  const response = await fetch('/api/submit-report', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      email,
-      snapshot
-    })
-  });
-
-  const result = (await response.json()) as {
-    success?: boolean;
-    error?: string;
-  };
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.error || 'Submit failed');
-  }
-
-  return result;
-}
-
-async function requestPremiumReport(
-  result: QuizResult,
-  answers: Record<number, number>
-) {
-  const response = await fetch('/api/premium_report', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ result, answers })
-  });
-
-  const data = (await response.json()) as {
-    premiumReport?: PremiumReport;
-    error?: string;
-  };
-
-  if (!response.ok || !data.premiumReport) {
-    throw new Error(data.error || 'Failed to generate your premium report.');
-  }
-
-  return data.premiumReport;
-}
-
-function buildQuizSnapshot(
-  result: QuizResult,
-  answers: Record<number, number>
-): QuizSnapshot {
-  return {
-    quizeType: 'attachment_style',
-    version: 'v1',
-    completedAt: new Date().toISOString(),
-    primaryType: result.style,
-    scores: result.scores,
-    answers,
-    traits: ['Deeply Caring', 'Emotionally Aware', 'Relationship Oriented']
-  };
-}
-
 export default function TestPage() {
-  const router = useRouter();
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -139,14 +75,6 @@ export default function TestPage() {
   const [reportEmail, setReportEmail] = useState('');
   const [reportEmailError, setReportEmailError] = useState<string | null>(null);
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [generatingState, setGeneratingState] = useState<
-    | { stage: 'idle' }
-    | { stage: 'generating'; progress: number }
-    | { stage: 'ready' }
-    | { stage: 'error'; message: string }
-  >({ stage: 'idle' });
-  const generatingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [animatedScores, setAnimatedScores] = useState<Record<string, number>>({
@@ -170,7 +98,14 @@ export default function TestPage() {
     const storedAnswers = window.localStorage.getItem(STORED_ANSWERS_KEY);
     if (storedAnswers) {
       try {
-        setAnswers(JSON.parse(storedAnswers) as Record<number, number>);
+        const savedAnswers: unknown = JSON.parse(storedAnswers);
+        if (isCompleteQuizAnswers(savedAnswers)) {
+          setAnswers(savedAnswers);
+          if (stored && new URLSearchParams(window.location.search).get('report') === '1') {
+            setShowResult(true);
+            setShowReportModal(true);
+          }
+        }
       } catch {
         window.localStorage.removeItem(STORED_ANSWERS_KEY);
       }
@@ -188,16 +123,12 @@ export default function TestPage() {
   }, []);
 
   useEffect(() => {
-    if (!toast) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setToast(null);
-    }, 3200);
-
-    return () => window.clearTimeout(timeout);
-  }, [toast]);
+    const resetCheckoutOnBack = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsSubmittingReport(false);
+    };
+    window.addEventListener('pageshow', resetCheckoutOnBack);
+    return () => window.removeEventListener('pageshow', resetCheckoutOnBack);
+  }, []);
 
   // Confetti animation when showing results
   useEffect(() => {
@@ -388,125 +319,27 @@ export default function TestPage() {
     setReportEmailError(null);
   };
 
-  const stopGeneratingProgressTimer = () => {
-    if (generatingTimerRef.current) {
-      clearInterval(generatingTimerRef.current);
-      generatingTimerRef.current = null;
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      stopGeneratingProgressTimer();
-    };
-  }, []);
-
-  const startGeneratingProgressTimer = () => {
-    stopGeneratingProgressTimer();
-    generatingTimerRef.current = setInterval(() => {
-      setGeneratingState((prev) => {
-        if (prev.stage !== 'generating') {
-          return prev;
-        }
-        // Asymptotically approach 90% while waiting for the response.
-        const remaining = 90 - prev.progress;
-        const increment = Math.max(0.6, remaining * 0.04);
-        const nextProgress = Math.min(90, prev.progress + increment);
-        return { stage: 'generating', progress: nextProgress };
-      });
-    }, 350);
-  };
-
-  const generatePremiumReportFlow = async (
-    quizResult: QuizResult,
-    quizAnswers: Record<number, number>,
-    email: string
-  ) => {
-    setGeneratingState({ stage: 'generating', progress: 6 });
-    startGeneratingProgressTimer();
-
-    try {
-      const premiumReport = await requestPremiumReport(quizResult, quizAnswers);
-
-      stopGeneratingProgressTimer();
-
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(
-          STORED_PREMIUM_REPORT_KEY,
-          JSON.stringify(premiumReport)
-        );
-        if (email) {
-          window.localStorage.setItem(STORED_PREMIUM_REPORT_EMAIL_KEY, email);
-        }
-      }
-
-      setGeneratingState({ stage: 'generating', progress: 100 });
-      // Small delay so the user perceives the bar reaching 100% before flipping copy.
-      window.setTimeout(() => {
-        setGeneratingState({ stage: 'ready' });
-      }, 350);
-    } catch (error) {
-      stopGeneratingProgressTimer();
-      setGeneratingState({
-        stage: 'error',
-        message:
-          error instanceof Error
-            ? error.message
-            : 'We could not generate your report. Please try again.'
-      });
-    }
-  };
-
-  const handleCloseGeneratingModal = () => {
-    stopGeneratingProgressTimer();
-    setGeneratingState({ stage: 'idle' });
-  };
-
-  const handleViewFullReport = () => {
-    stopGeneratingProgressTimer();
-    setGeneratingState({ stage: 'idle' });
-    router.push('/report');
-  };
-
-  const handleRetryPremiumReport = () => {
-    if (!result) {
-      return;
-    }
-    void generatePremiumReportFlow(result, answers, reportEmail.trim());
-  };
-
   const handleSubmitEmail = async () => {
-    if (!result) {
-      setToast({
-        type: 'error',
-        message: 'Your quiz result is missing. Please retake the quiz and try again.'
-      });
-      return;
-    }
-
-    const email = reportEmail.trim();
-    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-    if (!isValidEmail) {
-      setReportEmailError('Please enter a valid email address.');
-      return;
-    }
+    if (!result || isSubmittingReport) return;
 
     setReportEmailError(null);
     setIsSubmittingReport(true);
 
     try {
-      await submitReport(email, buildQuizSnapshot(result, answers));
-
-      handleCloseReportModal();
-      void generatePremiumReportFlow(result, answers, email);
-    } catch (error) {
-      setToast({
-        type: 'error',
-        message:
-          error instanceof Error ? error.message : 'Failed to send your report. Please try again.'
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: reportEmail.trim(), answers })
       });
-    } finally {
+      const data = await response.json();
+      if (!response.ok || !data.checkoutUrl) {
+        throw new Error(data.error || 'Unable to start checkout. Please try again.');
+      }
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      setReportEmailError(
+        error instanceof Error ? error.message : 'Unable to start checkout. Please try again.'
+      );
       setIsSubmittingReport(false);
     }
   };
@@ -655,19 +488,7 @@ export default function TestPage() {
 
     return (
       <>
-        {toast && (
-          <div className="fixed inset-x-0 top-5 z-[60] flex justify-center px-4">
-            <div
-              className={`w-full max-w-md rounded-2xl border px-4 py-3 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.3)] backdrop-blur ${
-                toast.type === 'success'
-                  ? 'border-[#cfe9d9] bg-white/95 text-[#1f7a4d]'
-                  : 'border-[#f0d2d2] bg-white/95 text-[#b44949]'
-              }`}
-            >
-              <p className="text-sm font-medium">{toast.message}</p>
-            </div>
-          </div>
-        )}
+
 
         <div className="relative min-h-screen overflow-hidden bg-cream py-10 text-warm-900 sm:py-14">
           <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full bg-mint-200/35 blur-[90px]" />
@@ -909,19 +730,19 @@ export default function TestPage() {
                       </article>
                     </div>
 
-                    <div className="mt-10 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={handleOpenReportModal}
-                        className="group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#ff6a52] via-[#ff7650] to-[#ff8748] px-7 py-4 text-sm font-semibold text-white shadow-[0_18px_34px_-16px_rgba(255,106,82,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-15px_rgba(255,106,82,0.82)] sm:w-auto sm:min-w-[31rem] sm:text-base"
-                      >
-                        <Sparkles className="h-5 w-5 shrink-0 fill-white text-white" strokeWidth={1.6} aria-hidden="true" />
-                        Get My Personalized Relationship Report
-                        <ChevronRight className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
-                      </button>
-                    </div>
                   </>
                 )}
+                <div className="mt-10 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleOpenReportModal}
+                    className="group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#ff6a52] via-[#ff7650] to-[#ff8748] px-7 py-4 text-sm font-semibold text-white shadow-[0_18px_34px_-16px_rgba(255,106,82,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-15px_rgba(255,106,82,0.82)] sm:w-auto sm:min-w-[31rem] sm:text-base"
+                  >
+                    <Sparkles className="h-5 w-5 shrink-0 fill-white text-white" strokeWidth={1.6} aria-hidden="true" />
+                    Unlock My Full Report — {formatProductPrice()}
+                    <ChevronRight className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1092,7 +913,7 @@ export default function TestPage() {
 
               <div className="pr-8">
                 <h3 className="text-[2rem] font-bold tracking-[-0.04em] text-[#16181d] sm:text-[2.2rem]">
-                  Your Report Is Ready
+                  Unlock Your Full Report
                 </h3>
 
                 <div className="mt-6 space-y-3">
@@ -1115,9 +936,11 @@ export default function TestPage() {
                     htmlFor="relationship-report-email"
                     className="mb-3 block text-sm font-medium text-[#5f6675]"
                   >
-                    Enter your email to receive the full report.
+                    Enter your delivery email. You can also view the report here after payment.
                   </label>
                   <input
+                    data-clarity-mask="true"
+                    autoComplete="email"
                     id="relationship-report-email"
                     type="email"
                     value={reportEmail}
@@ -1151,13 +974,16 @@ export default function TestPage() {
                       strokeWidth={1.6}
                       aria-hidden="true"
                     />
-                    <span>{isSubmittingReport ? 'Sending...' : 'Get My Full Report'}</span>
+                    <span>{isSubmittingReport ? 'Opening checkout…' : `Pay ${formatProductPrice()} USD with Waffo`}</span>
                     <ChevronRight
                       className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-disabled:translate-x-0"
                       strokeWidth={2}
                       aria-hidden="true"
                     />
                   </button>
+                  <p className="mt-3 text-center text-sm text-warm-600">
+                    One-time purchase. Waffo shows any applicable tax at checkout. <Link className="underline" href="/refund-policy">Refund policy</Link>
+                  </p>
                 </form>
 
                 <div className="mt-5 flex items-center gap-2 text-sm text-[#8b92a0]">
@@ -1171,109 +997,7 @@ export default function TestPage() {
           </div>
         )}
 
-        {/* Generating / Ready Modal */}
-        {generatingState.stage !== 'idle' && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b2541]/40 p-4 backdrop-blur-[3px]">
-            <div className="relative w-full max-w-md rounded-[28px] bg-white p-8 shadow-[0_28px_80px_-36px_rgba(31,26,61,0.45)] sm:p-10">
-              {generatingState.stage === 'ready' || generatingState.stage === 'error' ? (
-                <button
-                  type="button"
-                  onClick={handleCloseGeneratingModal}
-                  className="absolute right-5 top-5 text-[#a1a1b3] transition-colors hover:text-[#4d4b63]"
-                  aria-label="Close"
-                >
-                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              ) : null}
 
-              {generatingState.stage === 'generating' && (
-                <div className="text-center">
-                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#eaf0ff]">
-                    <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#d8dbe4] border-t-[#3268e8]" />
-                  </div>
-                  <h3 className="text-[1.6rem] font-bold tracking-[-0.02em] text-[#16181d]">
-                    Generating Your Personalized Report...
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-[#7b8190]">
-                    Analyzing your responses and crafting an in-depth attachment-style blueprint just for you.
-                  </p>
-
-                  <div className="mt-7">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#eef0f6]">
-                      <div
-                        className="h-2 rounded-full bg-gradient-to-r from-[#3569ea] to-[#6a8bff] transition-all duration-300 ease-out"
-                        style={{ width: `${generatingState.progress}%` }}
-                      />
-                    </div>
-                    <p className="mt-3 text-xs font-medium text-[#7b8190]">
-                      {Math.round(generatingState.progress)}%
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {generatingState.stage === 'ready' && (
-                <div className="text-center">
-                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#e2f5ea]">
-                    <svg className="h-8 w-8 text-[#1f9d63]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </div>
-                  <h3 className="text-[1.6rem] font-bold tracking-[-0.02em] text-[#16181d]">
-                    Report Ready
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-[#7b8190]">
-                    Your personalized AI Relationship Blueprint is ready. Open it to explore your patterns, strengths, and growth roadmap.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={handleViewFullReport}
-                    className="mt-7 inline-flex w-full cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-4 text-base font-semibold text-white shadow-[0_16px_26px_-18px_rgba(53,105,234,0.85)] transition-colors duration-200 hover:bg-[#2e5ed5]"
-                  >
-                    View Full Report
-                    <svg className="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                </div>
-              )}
-
-              {generatingState.stage === 'error' && (
-                <div className="text-center">
-                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#fff1f1]">
-                    <svg className="h-7 w-7 text-[#d25d5d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m0 3.75h.008v.008H12v-.008zm8.25-3.75a8.25 8.25 0 11-16.5 0 8.25 8.25 0 0116.5 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-[1.4rem] font-bold tracking-[-0.02em] text-[#16181d]">
-                    Couldn&apos;t generate your report
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-[#7b8190]">{generatingState.message}</p>
-
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                    <button
-                      type="button"
-                      onClick={handleRetryPremiumReport}
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-2xl bg-[#3569ea] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#2e5ed5]"
-                    >
-                      Try again
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCloseGeneratingModal}
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-2xl border border-[#d9dde7] bg-white px-6 py-3.5 text-sm font-semibold text-[#5f6675] transition-colors hover:bg-[#f7f8fb]"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Share Modal */}
         {showShareModal && (
