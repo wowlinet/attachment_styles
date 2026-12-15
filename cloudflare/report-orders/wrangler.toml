@@ -1,0 +1,9 @@
+name = "attachment-styles-orders-test"
+main = "worker.mjs"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "attachment-styles-orders-test"
+database_id = "92f43247-b6e8-49d1-949d-30e81739ee44"

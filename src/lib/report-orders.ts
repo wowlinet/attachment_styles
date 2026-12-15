@@ -45,44 +45,72 @@ export function matchesSecret(value: string | undefined | null, expected: string
     && timingSafeEqual(Buffer.from(value), Buffer.from(expected));
 }
 
-async function ordersRequest(query: Record<string, string>, method = 'GET', body?: object) {
-  const url = new URL('/rest/v1/report_orders', requiredEnv('REPORT_SUPABASE_URL'));
-  url.search = new URLSearchParams(query).toString();
-  const key = requiredEnv('REPORT_SUPABASE_SERVICE_ROLE_KEY');
+type OrderRow = Omit<ReportOrder, 'answers' | 'amount' | 'report'> & {
+  answers: string;
+  amount_cents: number;
+  report: string | null;
+};
+
+async function ordersRequest<T>(operation: string, ...params: (string | number)[]) {
+  const url = new URL('/orders', requiredEnv('REPORT_D1_WORKER_URL'));
   const response = await fetch(url, {
-    method,
-    body: body ? JSON.stringify(body) : undefined,
+    method: 'POST',
     headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+      Authorization: `Bearer ${requiredEnv('REPORT_D1_API_SECRET')}`,
       'Content-Type': 'application/json',
-      Prefer: 'return=representation',
     },
+    body: JSON.stringify({ operation, params }),
     signal: AbortSignal.timeout(8000),
     cache: 'no-store',
+    redirect: 'error',
   });
   if (!response.ok) throw new Error(`Order storage failed (${response.status}).`);
-  return await response.json() as ReportOrder[];
+  return await response.json() as T[];
+}
+
+async function readOrder(operation: string, ...params: string[]) {
+  const [row] = await ordersRequest<OrderRow>(operation, ...params);
+  if (!row) return undefined;
+
+  const { answers, amount_cents, report, ...order } = row;
+  return {
+    ...order,
+    amount: amount_cents / 100,
+    answers: JSON.parse(answers) as ReportOrder['answers'],
+    report: report === null ? null : JSON.parse(report) as PremiumReport,
+  };
 }
 
 export async function insertOrder(order: Pick<ReportOrder, 'id' | 'email' | 'answers' | 'amount' | 'currency' | 'store_id' | 'mode'>) {
-  await ordersRequest({}, 'POST', order);
+  await ordersRequest('insertOrder', order.id, order.email, JSON.stringify(order.answers),
+    Math.round(order.amount * 100), order.currency, order.store_id, order.mode);
 }
 
-export async function findOrder(id: string) {
-  return (await ordersRequest({ id: `eq.${id}`, limit: '1' }))[0];
+export function findOrder(id: string) {
+  return readOrder('findOrder', id);
 }
 
-export async function updateOrder(id: string, filters: Record<string, string>, changes: Partial<ReportOrder>) {
-  return (await ordersRequest({ id: `eq.${id}`, ...filters }, 'PATCH', changes))[0];
+export function recordPayment(id: string, providerOrderId: string) {
+  return readOrder('recordPayment', providerOrderId, id);
 }
 
-export async function pendingDeliveries() {
-  return ordersRequest({
-    state: 'in.(paid,ready)',
-    delivered_at: 'is.null',
-    or: `(lease_until.is.null,lease_until.lt.${new Date().toISOString()})`,
-    order: 'created_at.asc',
-    limit: '5',
-  });
+export function claimDelivery(id: string, lease: string, now: string) {
+  return readOrder('claimDelivery', lease, id, now);
+}
+
+export async function saveReport(id: string, lease: string, report: PremiumReport) {
+  const [saved] = await ordersRequest('saveReport', JSON.stringify(report), id, lease);
+  return !!saved;
+}
+
+export async function completeDelivery(id: string, lease: string, deliveredAt: string) {
+  await ordersRequest('completeDelivery', deliveredAt, id, lease);
+}
+
+export async function retryDelivery(id: string, lease: string, retryAt: string) {
+  await ordersRequest('retryDelivery', retryAt, id, lease);
+}
+
+export function pendingDeliveries() {
+  return ordersRequest<Pick<ReportOrder, 'id'>>('pendingDeliveries', new Date().toISOString());
 }

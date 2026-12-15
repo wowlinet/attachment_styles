@@ -65,7 +65,7 @@ export default function PrivacyPage() {
           your payment credentials in these prompts.
         </li>
         <li>
-          <strong>Supabase</strong> stores purchase records, quiz answers used for
+          <strong>Cloudflare D1</strong> stores purchase records, quiz answers used for
           fulfillment, and the generated report.
         </li>
         <li>

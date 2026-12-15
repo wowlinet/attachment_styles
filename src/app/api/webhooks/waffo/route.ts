@@ -1,7 +1,7 @@
 import { after } from 'next/server';
 import { verifyWebhook, type WebhookEventData, WebhookEventType } from '@waffo/pancake-ts';
 import { attemptFulfillment } from '@/lib/report-fulfillment';
-import { findOrder, requiredEnv, updateOrder, validOrderId } from '@/lib/report-orders';
+import { findOrder, recordPayment, requiredEnv, validOrderId } from '@/lib/report-orders';
 import { waffoMode } from '@/lib/waffo';
 
 export const maxDuration = 120;
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     }
 
     const paid = order.state === 'pending'
-      ? await updateOrder(id, { state: 'eq.pending' }, { state: 'paid', provider_order_id: data.orderId })
+      ? await recordPayment(id, data.orderId)
       : order;
     const confirmed = paid ?? await findOrder(id);
     if (confirmed?.provider_order_id !== data.orderId) {

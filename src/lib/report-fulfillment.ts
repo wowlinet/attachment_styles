@@ -1,5 +1,5 @@
 import { generatePaidReport } from '@/lib/generate-paid-report';
-import { orderToken, requiredEnv, siteUrl, updateOrder } from '@/lib/report-orders';
+import { claimDelivery, completeDelivery, orderToken, requiredEnv, retryDelivery, saveReport, siteUrl } from '@/lib/report-orders';
 
 async function sendReportLink(id: string, email: string) {
   const link = siteUrl(`/report/${id}`);
@@ -25,24 +25,19 @@ async function sendReportLink(id: string, email: string) {
 export async function fulfillOrder(id: string) {
   const now = Date.now();
   const lease = new Date(now + 150_000).toISOString();
-  const order = await updateOrder(id, {
-    state: 'in.(paid,ready)',
-    delivered_at: 'is.null',
-    or: `(lease_until.is.null,lease_until.lt.${new Date(now).toISOString()})`,
-  }, { lease_until: lease });
+  const order = await claimDelivery(id, lease, new Date(now).toISOString());
   if (!order) return;
 
-  const ownership = { lease_until: `eq.${lease}` };
   try {
     if (!order.report) {
       const report = await generatePaidReport(order.answers);
-      const saved = await updateOrder(id, ownership, { report, state: 'ready' });
+      const saved = await saveReport(id, lease, report);
       if (!saved) return;
     }
     await sendReportLink(id, order.email);
-    await updateOrder(id, ownership, { delivered_at: new Date().toISOString(), lease_until: null });
+    await completeDelivery(id, lease, new Date().toISOString());
   } catch (error) {
-    await updateOrder(id, ownership, { lease_until: new Date(Date.now() + 60_000).toISOString() });
+    await retryDelivery(id, lease, new Date(Date.now() + 60_000).toISOString());
     throw error;
   }
 }
