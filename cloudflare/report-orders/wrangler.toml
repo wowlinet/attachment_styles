@@ -7,3 +7,12 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "attachment-styles-orders-test"
 database_id = "92f43247-b6e8-49d1-949d-30e81739ee44"
+
+# 正式环境
+[env.production]
+name = "attachment-styles-orders-prod"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "attachment-styles-orders-prod"
+database_id = "ea33dedd-57fd-403e-93d5-2597ceb4b3ed"

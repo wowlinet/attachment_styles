@@ -1,9 +1,12 @@
+import { buildReportEmail } from './report-email';
 import { generatePaidReport } from '@/lib/generate-paid-report';
 import { claimDelivery, completeDelivery, orderToken, requiredEnv, retryDelivery, saveReport, siteUrl } from '@/lib/report-orders';
 
 async function sendReportLink(id: string, email: string) {
   const link = siteUrl(`/report/${id}`);
   link.hash = orderToken(id, 'email');
+  const sender = requiredEnv('REPORT_FROM_EMAIL');
+  const message = buildReportEmail(link);
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -13,10 +16,9 @@ async function sendReportLink(id: string, email: string) {
     },
     signal: AbortSignal.timeout(8000),
     body: JSON.stringify({
-      from: requiredEnv('REPORT_FROM_EMAIL'),
+      from: sender.includes('<') ? sender : `Attachment Styles <${sender}>`,
       to: [email],
-      subject: 'Your personalized relationship report is ready',
-      text: `View your personalized relationship report:\n\n${link.href}\n\nKeep this private link to access your report later.`,
+      ...message,
     }),
   });
   if (!response.ok) throw new Error(`Report email failed (${response.status}).`);
