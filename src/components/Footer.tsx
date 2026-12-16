@@ -37,7 +37,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/relationship-report" className="text-gray-400 hover:text-white text-sm transition-colors">
+                <Link href="/pricing" className="text-gray-400 hover:text-white text-sm transition-colors">
                   Personalized Report
                 </Link>
               </li>

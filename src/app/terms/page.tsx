@@ -61,7 +61,7 @@ export default function TermsPage() {
 
           <h2>Order and payment</h2>
           <p>
-            PayPal processes payment. An order is accepted only after PayPal confirms
+            Waffo processes payment. An order is accepted only after Waffo confirms
             completed payment. We may reject or refund an order when payment cannot
             be verified, the quiz is incomplete, fraud is suspected, or fulfillment
             is not reasonably possible.

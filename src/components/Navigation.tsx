@@ -13,7 +13,7 @@ export default function Navigation() {
     { href: '/', label: 'Home' },
     { href: '/test', label: 'Test' },
     { href: '/articles', label: 'Learning Center' },
-    { href: '/relationship-report', label: 'Pricing' }
+    { href: '/pricing', label: 'Pricing' }
   ];
 
   return (

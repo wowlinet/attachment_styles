@@ -7,7 +7,7 @@ export const RELATIONSHIP_REPORT_PRODUCT = {
     'A personalized digital report generated from your Attachment Styles Quiz responses, including relationship patterns, emotional triggers, compatibility insights, and a practical growth roadmap.',
   checkoutDescription:
     'Personalized digital attachment report with relationship insights and a practical growth plan.',
-  price: '3.99',
+  price: '5.99',
   currency: 'USD',
   delivery: 'Digital delivery on screen and by email after successful payment.',
 } as const;

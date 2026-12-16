@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import StructuredData from "@/components/StructuredData";
 
 export const metadata: Metadata = {
@@ -68,22 +67,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        {gaId && <GoogleAnalytics gaId={gaId} />}
-        {clarityId && (
-          <Script
-            id="microsoft-clarity"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-                (function(c,l,a,r,i,t,y){
-                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-                })(window, document, "clarity", "script", "${clarityId}");
-              `,
-            }}
-          />
-        )}
+        <SiteAnalytics gaId={gaId} clarityId={clarityId} />
       </body>
     </html>
   );
