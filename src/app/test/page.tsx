@@ -4,10 +4,11 @@ import { useState, useEffect, useRef } from 'react';
 import { questions } from '@/data/questions';
 import { calculateResult, saveResult, getStoredResult, isCompleteQuizAnswers } from '@/lib/quiz';
 import { AIInsightsPreview, QuizResult } from '@/types';
+import Image from 'next/image';
 import Link from 'next/link';
 import { formatProductPrice } from '@/lib/product';
 import QuizResults from './QuizResults';
-import { ChevronRight } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
 
 const STORED_ANSWERS_KEY = 'attachmentStyleAnswers';
 const STORED_AI_INSIGHTS_KEY = 'attachmentStyleAIInsights';
@@ -481,126 +482,107 @@ export default function TestPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-6 sm:py-12">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-6 text-center sm:mb-10">
-          <h1 className="mb-2 text-3xl font-bold text-gray-900 sm:mb-4 sm:text-5xl">
-            Attachment Styles Quiz
+    <div className="quiz-page min-h-[calc(100svh-4.5rem)] overflow-hidden bg-[radial-gradient(ellipse_at_15%_15%,#ffeadb,transparent_50%),radial-gradient(ellipse_at_95%_65%,#eee6fa,transparent_54%),linear-gradient(150deg,#fff8f2,#fdf9f6)] px-4 py-6 text-[#252331] sm:px-8 sm:py-10">
+      <div className="mx-auto max-w-[49rem]">
+        <header className="relative pb-5 sm:pb-7 sm:pt-3">
+          <h1 className="relative z-10 font-serif text-[clamp(1.8rem,6vw,3.2rem)] leading-[1.08] tracking-[-0.045em]">
+            Attachment <span className="text-[#ac431e]">Styles Quiz</span>
           </h1>
-          <p className="mx-auto max-w-2xl text-base leading-6 text-gray-600 sm:text-lg">
-            Discover your attachment style and gain insights into your relationship patterns.
-            Answer honestly for the most accurate results.
+          <p className="relative z-10 mt-2 max-w-[80%] text-sm leading-relaxed text-[#645d68] sm:text-base">
+            Choose the answer that feels most like you.
           </p>
-        </div>
+          <Image
+            src="/attachment-profiles.webp"
+            alt=""
+            width={160}
+            height={160}
+            className="absolute -right-2 -bottom-3 hidden w-28 mask-b-from-55% min-[480px]:block sm:right-2 sm:-bottom-5 sm:w-40"
+          />
+        </header>
 
-        {/* Show View Results Button if there's a saved result */}
-        {result && !showResult && !isSavedResultNoticeDismissed && (
-          <div className="relative bg-blue-50 border-2 border-blue-200 rounded-xl p-6 mb-8 text-center shadow-md">
+        {result && !isSavedResultNoticeDismissed && (
+          <aside className="mb-4 flex items-center gap-2 rounded-2xl border border-[#e7dcef] bg-[#faf7ff]/90 py-1 pr-1 pl-4 text-sm text-[#584a69] sm:pl-6">
+            <p className="hidden sm:block">You have a saved result.</p>
+            <button
+              type="button"
+              onClick={handleViewResults}
+              className="min-h-11 cursor-pointer font-semibold underline underline-offset-4 hover:text-[#823a28] sm:ml-auto"
+            >
+              View Previous Results
+            </button>
             <button
               type="button"
               onClick={() => setIsSavedResultNoticeDismissed(true)}
-              className="absolute right-2 top-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-2xl leading-none text-blue-700 transition-colors hover:bg-blue-100 hover:text-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="ml-auto size-11 cursor-pointer rounded-full text-2xl hover:bg-[#eee6fa] sm:ml-0"
               aria-label="Dismiss previous result notice"
             >
               ×
             </button>
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 mb-3">
-              <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <p className="text-blue-900 font-medium mb-4">
-              You have a previous result saved. Would you like to view it?
-            </p>
-            <button
-              onClick={handleViewResults}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors shadow-md"
-            >
-              View Previous Results
-            </button>
-          </div>
+          </aside>
         )}
 
-        {/* Progress Bar */}
-        <div className="mb-5 sm:mb-8">
-          <div className="mb-2 flex justify-between text-sm font-medium text-gray-700 sm:mb-3">
-            <span>Question {currentQuestion + 1} of {questions.length}</span>
-            <span>{Math.round(progress)}% Complete</span>
+        <section aria-labelledby="quiz-question" className="relative rounded-3xl border border-white bg-white/85 p-4 shadow-[0_18px_60px_-28px_#87493745] ring-1 ring-[#904f37]/5 sm:rounded-[2rem] sm:px-10 sm:py-8">
+          <div className="flex items-center justify-between text-xs font-semibold sm:text-sm">
+            <span className="text-[#a34126]">Question {currentQuestion + 1} of {questions.length}</span>
+            <span className="font-medium tabular-nums text-[#645d68]">{Math.round(progress)}% complete</span>
           </div>
-          <div className="h-2 w-full rounded-full bg-warm-200 shadow-inner sm:h-3">
+          <div
+            role="progressbar"
+            aria-label="Quiz progress"
+            aria-valuenow={currentQuestion + 1}
+            aria-valuemax={questions.length}
+            className="mt-3 h-1.5 rounded-full bg-[#f2e9e6]"
+          >
             <div
-              className="h-2 rounded-full bg-peach-500 shadow-[0_3px_8px_-3px_rgba(212,128,74,0.7)] transition-all duration-500 sm:h-3"
+              className="h-full rounded-full bg-linear-to-r from-[#f58b54] to-[#e85b34] motion-safe:transition-[width] motion-safe:duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
-        </div>
 
-        {/* Question Card */}
-        <div className="mb-5 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl sm:mb-8 sm:p-10">
-          <div className="mb-4 sm:mb-6">
-            <h2 className="text-xl font-bold leading-7 text-gray-900 sm:text-3xl">
-              {currentQ.text}
-            </h2>
-          </div>
+          <h2 id="quiz-question" aria-live="polite" aria-atomic="true" className="my-6 text-balance font-serif text-[1.65rem] leading-[1.15] tracking-[-0.03em] sm:my-8 sm:text-[2.15rem]">
+            {currentQ.text}
+          </h2>
 
-          <div className="space-y-2.5 sm:space-y-4">
+          <div className="space-y-3">
             {currentQ.options.map((option, index) => {
               const isSelected = answers[currentQ.id] === index;
               return (
                 <button
                   key={index}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleAnswer(index)}
-                  className={`w-full cursor-pointer rounded-xl border-2 px-3.5 py-3 text-left transition-all sm:p-5 sm:hover:scale-[1.02] ${
-                    isSelected
-                      ? 'border-blue-500 bg-blue-50 shadow-md'
-                      : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50 shadow-sm'
+                  className={`group flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left text-[0.95rem] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad4924] sm:gap-4 sm:px-5 sm:py-3.5 sm:text-base ${isSelected
+                    ? 'border-[#e97445] bg-[#fff0e6] font-medium text-[#75331f]'
+                    : 'border-[#eadfd9] bg-white/80 text-[#403945] hover:border-[#ef996f] hover:bg-[#fff7f1] active:bg-[#ffecdf]'
                   }`}
                 >
-                  <div className="flex items-center">
-                    <div className={`mr-3 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 sm:mr-4 sm:h-6 sm:w-6 ${
-                      isSelected ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
-                    }`}>
-                      {isSelected && (
-                        <svg className="h-3.5 w-3.5 text-white sm:h-4 sm:w-4" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      )}
-                    </div>
-                    <span className={`text-[15px] leading-5 sm:text-base sm:leading-6 ${isSelected ? 'text-gray-900 font-medium' : 'text-gray-700'}`}>
-                      {option.text}
-                    </span>
-                  </div>
+                  <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold transition-colors sm:size-9 ${isSelected
+                    ? 'bg-[#df592d] text-white'
+                    : 'bg-[#fff0e6] text-[#a34126] group-hover:bg-[#ffdfca]'
+                  }`}>
+                    {isSelected ? <Check size={18} /> : String.fromCharCode(65 + index)}
+                  </span>
+                  {option.text}
                 </button>
               );
             })}
           </div>
-        </div>
 
-        {/* Navigation */}
-        <div className="flex justify-between items-center">
-          <button
-            onClick={handlePrevious}
-            disabled={currentQuestion === 0}
-            className={`px-6 py-3 rounded-lg font-semibold transition-all inline-flex items-center ${
-              currentQuestion === 0
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-white text-gray-700 hover:bg-gray-50 shadow-md hover:shadow-lg border border-gray-200'
-            }`}
-          >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Previous
-          </button>
-
-          <Link
-            href="/"
-            className="px-6 py-3 rounded-lg font-semibold bg-white hover:bg-gray-50 text-gray-700 transition-all shadow-md hover:shadow-lg border border-gray-200 inline-flex items-center"
-          >
-            Cancel
-          </Link>
-        </div>
+          <div className="mt-5 flex items-center justify-between border-t border-[#f0e5df] pt-4 text-sm font-medium sm:mt-7">
+            <button
+              type="button"
+              onClick={handlePrevious}
+              disabled={currentQuestion === 0}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#ebd6cb] px-5 text-[#963e21] enabled:hover:bg-[#fff0e6] disabled:cursor-not-allowed disabled:border-[#ece6e3] disabled:text-[#948b91]"
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> Previous
+            </button>
+            <Link href="/" className="inline-flex min-h-11 items-center px-3 text-[#645d68] hover:text-[#ac431e] hover:underline">
+              Cancel
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

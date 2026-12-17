@@ -582,17 +582,17 @@ body {
   }
 }
 
-/* Keep the landing page palette local to its navigation and footer. */
-body:has(.home-page) > nav {
+/* Share the navigation and footer palette on the landing and quiz pages. */
+body:has(.home-page, .quiz-page) > nav {
   background-color: rgb(253 249 245 / 94%);
   border-color: #f3e9e1;
 }
 
-body:has(.home-page) > nav a {
+body:has(.home-page, .quiz-page) > nav a {
   color: #393341;
 }
 
-main:has(.home-page) + footer {
+main:has(.home-page, .quiz-page) + footer {
   background: linear-gradient(115deg, #fff0e6, #faf2f2 57%, #eee9f8);
   border-top: 1px solid #f1e2dc;
   color: #252331;
