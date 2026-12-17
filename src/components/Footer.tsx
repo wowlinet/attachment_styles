@@ -79,7 +79,7 @@ export default function Footer() {
             </p>
             <a
               href={`mailto:${BUSINESS_DETAILS.supportEmail}`}
-              className="text-sm font-medium text-blue-300 hover:text-blue-200"
+              className="[overflow-wrap:anywhere] text-sm font-medium text-blue-300 hover:text-blue-200"
             >
               {BUSINESS_DETAILS.supportEmail}
             </a>
