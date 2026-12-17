@@ -581,3 +581,41 @@ body {
     animation: none;
   }
 }
+
+/* Keep the landing page palette local to its navigation and footer. */
+body:has(.home-page) > nav {
+  background-color: rgb(253 249 245 / 94%);
+  border-color: #f3e9e1;
+}
+
+body:has(.home-page) > nav a {
+  color: #393341;
+}
+
+main:has(.home-page) + footer {
+  background: linear-gradient(115deg, #fff0e6, #faf2f2 57%, #eee9f8);
+  border-top: 1px solid #f1e2dc;
+  color: #252331;
+
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.4rem;
+    letter-spacing: -0.025em;
+  }
+
+  p, a, span {
+    color: #5f5663;
+    line-height: 1.65;
+  }
+
+  a:hover, a[href^="mailto:"] {
+    color: #a34020;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .border-t {
+    border-color: #e3d6d5;
+  }
+}
