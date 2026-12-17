@@ -47,40 +47,50 @@ body {
 
 /* Markdown content styles */
 .markdown-content {
+  overflow-wrap: anywhere;
   line-height: 1.85;
-  color: #4A3F32;
+  color: #494350;
   font-size: 1.0625rem;
   font-weight: 400;
 }
+
+.markdown-content :is(h1, h2, h3) {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.markdown-content ul { list-style: disc; }
+.markdown-content ol { list-style: decimal; }
 
 .markdown-content h1 {
   font-size: 2rem;
   font-weight: 600;
   margin-top: 2.75rem;
   margin-bottom: 1.125rem;
-  color: #1A1715;
+  color: #252331;
   line-height: 1.18;
   letter-spacing: -0.03em;
 }
 
 .markdown-content h2 {
-  font-size: 1.65rem;
+  font-size: 2rem;
   font-weight: 600;
   margin-top: 3rem;
   margin-bottom: 1.125rem;
-  color: #1A1715;
+  color: #252331;
   line-height: 1.28;
   letter-spacing: -0.025em;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #E8DDD2;
+  border-bottom: 1px solid #efe3dd;
 }
 
 .markdown-content h3 {
-  font-size: 1.3rem;
+  font-size: 1.55rem;
   font-weight: 600;
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
-  color: #2C2926;
+  color: #302937;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
@@ -90,7 +100,7 @@ body {
   font-weight: 600;
   margin-top: 1.75rem;
   margin-bottom: 0.625rem;
-  color: #2C2926;
+  color: #302937;
 }
 
 .markdown-content p {
@@ -109,7 +119,7 @@ body {
 }
 
 .markdown-content li::marker {
-  color: #D4804A;
+  color: #ab4221;
   font-weight: 600;
 }
 
@@ -120,7 +130,7 @@ body {
 }
 
 .markdown-content a {
-  color: #D4804A;
+  color: #ab4221;
   text-decoration: underline;
   text-decoration-color: #F5C49A;
   text-decoration-thickness: 0.08em;
@@ -130,17 +140,17 @@ body {
 }
 
 .markdown-content a:hover {
-  color: #E8915A;
-  text-decoration-color: #E8915A;
+  color: #d55a30;
+  text-decoration-color: #d55a30;
 }
 
 .markdown-content strong {
   font-weight: 600;
-  color: #2C2926;
+  color: #302937;
 }
 
 .markdown-content code {
-  background-color: #F5EDE4;
+  background-color: #f6effa;
   padding: 0.18rem 0.4rem;
   border-radius: 0.375rem;
   font-size: 0.875em;
@@ -148,7 +158,7 @@ body {
 }
 
 .markdown-content pre {
-  background-color: #2C2926;
+  background-color: #302937;
   color: #FDF8F4;
   padding: 1.35rem;
   border-radius: 1rem;
@@ -166,7 +176,7 @@ body {
 }
 
 .markdown-content blockquote {
-  border-left: 4px solid #E8915A;
+  border-left: 4px solid #d55a30;
   padding: 1.1rem 1.35rem;
   margin: 1.75rem 0;
   background-color: #FFF0E6;
@@ -180,7 +190,7 @@ body {
 
 .markdown-content hr {
   border: 0;
-  border-top: 1px solid #E8DDD2;
+  border-top: 1px solid #efe3dd;
   margin: 3rem 0;
 }
 
@@ -190,20 +200,22 @@ body {
   margin: 1.75rem 0;
   font-size: 0.9375rem;
   border-radius: 0.75rem;
-  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+  overflow-wrap: normal;
 }
 
 .markdown-content th,
 .markdown-content td {
   padding: 0.75rem 1rem;
-  border: 1px solid #E8DDD2;
+  border: 1px solid #efe3dd;
   text-align: left;
 }
 
 .markdown-content th {
-  background-color: #F5EDE4;
+  background-color: #f6effa;
   font-weight: 600;
-  color: #2C2926;
+  color: #302937;
 }
 
 .markdown-content tr:nth-child(even) {
@@ -538,34 +550,34 @@ body {
 }
 
 /* Homepage visual system */
-.home-hero-gradient {
+.content-page {
+  color: #252331;
+  background: #fcf9f6;
+}
+
+.content-hero {
   background:
-    radial-gradient(circle at 12% 22%, rgba(197, 230, 211, 0.4), transparent 32%),
-    radial-gradient(circle at 88% 76%, rgba(255, 220, 196, 0.42), transparent 30%),
-    linear-gradient(145deg, #FAFAF7 0%, #F7F1E9 46%, #EEF6F1 100%);
+    radial-gradient(ellipse at 70% 30%, #ffe6d3, transparent 45%),
+    linear-gradient(118deg, #fdf9f5 15%, #fff1e9 56%, #f0e9fb);
 }
 
-.home-grid-pattern {
-  background-image:
-    linear-gradient(rgba(184, 164, 138, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(184, 164, 138, 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, black, transparent 88%);
+.coral-action {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.875rem 1.75rem;
+  background: linear-gradient(100deg, #e96b37, #df4d2d);
+  color: white;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 12px 28px -12px #df703888;
+  transition: filter 150ms;
 }
 
-.home-card {
-  position: relative;
-  isolation: isolate;
-}
-
-.home-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), transparent 45%);
+.coral-action:hover {
+  filter: brightness(0.92);
 }
 
 .home-faq[open] summary {
@@ -582,17 +594,17 @@ body {
   }
 }
 
-/* Share the navigation and footer palette on the landing and quiz pages. */
-body:has(.home-page, .quiz-page) > nav {
+/* Share the navigation and footer palette on public content and quiz pages. */
+body:has(.home-page, .quiz-page, .content-page) > nav {
   background-color: rgb(253 249 245 / 94%);
   border-color: #f3e9e1;
 }
 
-body:has(.home-page, .quiz-page) > nav a {
+body:has(.home-page, .quiz-page, .content-page) > nav a {
   color: #393341;
 }
 
-main:has(.home-page, .quiz-page) + footer {
+main:has(.home-page, .quiz-page, .content-page) + footer {
   background: linear-gradient(115deg, #fff0e6, #faf2f2 57%, #eee9f8);
   border-top: 1px solid #f1e2dc;
   color: #252331;
