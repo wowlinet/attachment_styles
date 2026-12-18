@@ -21,24 +21,16 @@ export function useInsights(result: QuizResult | null, answers: Record<number, n
   const key = JSON.stringify([result?.date, answers]);
   const current = snapshot?.key === key ? snapshot : undefined;
   const insights = current?.preview ?? null;
-  const [loading, setLoading] = useState(true);
-  const [attempt, setAttempt] = useState(0);
   const eligible = isCompleteQuizAnswers(answers) && quizResultMatchesAnswers(result, answers);
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !eligible) {
       setSnapshot(undefined);
-      setLoading(true);
-      return;
-    }
-    if (!eligible) {
-      setLoading(false);
       return;
     }
     const cached = cachedPreview(key);
     if (cached) {
       setSnapshot({ key, ...cached });
-      setLoading(false);
       return;
     }
 
@@ -46,7 +38,6 @@ export function useInsights(result: QuizResult | null, answers: Record<number, n
     const { signal } = controller;
     async function load() {
       if (signal.aborted) return;
-      setLoading(true);
       try {
         const response = await fetch('/api/ai-insights', {
           method: 'POST', signal,
@@ -63,18 +54,12 @@ export function useInsights(result: QuizResult | null, answers: Record<number, n
         }
       } catch {
         // Templates stay usable on network errors. Storage errors do not discard live insights.
-      } finally {
-        if (!signal.aborted) setLoading(false);
       }
     }
     // Let a discarded Strict Mode mount cancel before starting a paid request.
     void Promise.resolve().then(load);
     return () => controller.abort();
-  }, [result, answers, eligible, attempt, enabled, key]);
+  }, [result, answers, eligible, enabled, key]);
 
-  return {
-    insights, loading, eligible, signature: current?.signature,
-    incomplete: !isCompletePreview(insights),
-    retry: () => setAttempt(n => n + 1),
-  };
+  return { insights, signature: current?.signature };
 }

@@ -164,7 +164,7 @@ export function createReportPdf(data: ReportData) {
             {[30, 42, 54, 66].map(r => <Circle key={r} cx={120} cy={75} r={r} stroke={gold} strokeWidth={1} />)}
           </Svg>
           <Text style={[styles.label, { color: gold, marginTop: 32 }]}>{RELATIONSHIP_REPORT_PRODUCT.name}</Text>
-          <Text style={[styles.title, { fontSize: data.title.length > 72 ? 29 : 41 }]}>{data.title}</Text>
+          <Text hyphenationCallback={word => [word]} style={[styles.title, { fontSize: data.title.length > 72 ? 29 : 41 }]}>{data.title}</Text>
           <Text style={{ marginTop: 22, color: gold, fontSize: 15 }}>{data.primary}</Text>
           <View style={{ marginTop: 32, paddingTop: 18, borderTop: '0.6 solid #82a596' }}>
             <Text style={[styles.label, { color: gold }]}>Your practice focus</Text>
