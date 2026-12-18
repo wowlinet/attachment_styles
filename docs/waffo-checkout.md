@@ -57,3 +57,11 @@ npx wrangler secret put REPORT_D1_API_SECRET
 如果原数据库已有订单，切换前暂停新订单和交付写入，等待进行中的任务结束，并备份原表。迁移时保留订单 UUID、Waffo 订单 ID、状态、邮箱、答案、报告和交付记录。将金额转为整数分写入 `amount_cents`，将 JSON 字段存为文本，将时间统一为 UTC ISO 8601 毫秒格式（如 `2026-12-15T12:00:00.000Z`）。核对订单数量与状态，沿用原 `REPORT_ACCESS_SECRET`，切换后在 Waffo 确认迁移期间的付款通知均已处理，再恢复购买和交付任务。
 
 参考资料：[Cloudflare D1 迁移](https://developers.cloudflare.com/d1/reference/migrations/) · [Cloudflare D1 代理 Worker](https://developers.cloudflare.com/d1/tutorials/build-an-api-to-access-d1/) · [Waffo Pancake 接入指南](https://pancake.waffo.ai/api/skill/waffo-pancake)
+
+## 生产交付定时任务
+
+独立的 [Cloudflare Worker](../cloudflare/report-delivery/wrangler.toml) 每分钟向生产站发送一次鉴权 POST。它没有公共访问地址，也无需 D1、邮件或支付凭据。不要再为同一站点添加第二个定时任务。
+
+用 Wrangler 登录后进入 `cloudflare/report-delivery`。首次部署先运行 `npx wrangler secret put REPORT_CRON_SECRET` 并在提示中输入与当前 Vercel Production 部署一致的密钥，再运行 `npx wrangler deploy`。轮换密钥时需要同步更新两端并确认 Vercel 部署已生效。
+
+在 Cloudflare 的 Worker 日志中检查连续两分钟的 `report_delivery`。空队列应为 `checked=0, failed=0`。401 表示密钥不匹配。503 表示交付或依赖服务异常，结合 Vercel 日志排查。失败订单等待 60 秒后才可再次领取，实际重试通常在失败后的 1–2 分钟内。报告已保存时只重试发送链接。邮件服务接受请求后订单标为已交付，退信需要单独在 Resend 排查。
