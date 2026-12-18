@@ -18,7 +18,22 @@ export function buildAIInsightsPayload(result: QuizResult, answers: Record<numbe
 }
 
 export function buildAIInsightsUserPrompt(payload: ReturnType<typeof buildAIInsightsPayload>): string {
-  return `Read all responses and return these six fields in a single JSON object.
+  return `Read all responses and fill this exact JSON structure. Replace all example values. Use double quotes and commas between fields. Both inner_conflict and relationship_cycle are top-level fields.
+
+{
+  "answer_analysis": {
+    "question_ids": [1, 2, 3],
+    "summary": "Explain the connection between three answers."
+  },
+  "inner_conflict": "Describe two needs in one string.",
+  "relationship_cycle": {
+    "steps": ["Cue", "Feeling", "Response", "Effect"],
+    "tip": "Suggest one action."
+  },
+  "emotional_triggers": ["First trigger", "Second trigger", "Third trigger"],
+  "relationship_pattern": "Explain how the pattern can affect communication.",
+  "growth_focus": "Suggest a practical exercise."
+}
 
 - answer_analysis: an object with "question_ids" (exactly three distinct integer IDs from responses) and "summary" (up to 45 words). Choose the most revealing combination across situations. Explain how those specific answers fit together or differ. Do not quote, print IDs, or simply restate the type.
 - inner_conflict: up to 35 words about two needs suggested by those answers and how they coexist. If they are aligned, explain that balance without implying conflict.

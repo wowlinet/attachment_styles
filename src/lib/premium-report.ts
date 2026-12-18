@@ -159,6 +159,7 @@ Writing Style:
 
 Return valid JSON only.
 Use the exact structure below. Arrays show item shapes. Follow the requested item counts.
+Use plain English strings for every text field and every item in the empty arrays. No markdown or code fences. Escape double quotes inside string values. Separate sibling fields with commas.
 
 ${PREMIUM_REPORT_SCHEMA}`;
 
@@ -338,7 +339,7 @@ ${payload.attachment_style}
 Secondary Attachment Style:
 ${secondaryLabel}
 
-Style distribution (equal points per answer, acknowledge any ties):
+Style distribution (equal points per answer, the score chart is rendered separately):
 - Secure: ${payload.style_distribution.secure.toFixed(2)}
 - Anxious: ${payload.style_distribution.anxious.toFixed(2)}
 - Avoidant: ${payload.style_distribution.avoidant.toFixed(2)}
@@ -395,7 +396,8 @@ Requirements:
 - Strengths should contain 3-5 positive traits.
 - Emotional triggers should contain 3-5 concise triggers.
 - Blind spots should contain 3-5 growth-aware observations.
-- Protest behaviors should describe likely attachment activation behaviors without shaming.
+- Include at least two possible stress reactions in protest_behaviors and two observable relationship_red_flags. Avoid shaming.
+- Include a communication description, needs and challenges. Include a compatibility summary and at least one example in each compatibility array. Frame these as possible dynamics, never verdicts.
 - Growth roadmap should contain 5 clear stages.
 - Secure attachment plan should contain 5 practical actions.
 - Final reflection should be warm, hopeful, and non-deterministic.
@@ -458,15 +460,22 @@ export function normalizePremiumReport(value: unknown): PremiumReport | null {
   const hasRequiredContent =
     report.relationship_blueprint.title &&
     report.relationship_blueprint.summary &&
-    report.core_attachment_analysis.primary_style &&
     report.core_attachment_analysis.overview &&
-    report.key_patterns.length > 0 &&
-    report.strengths.length > 0 &&
-    report.emotional_triggers.length > 0 &&
+    report.key_patterns.length >= 5 &&
+    report.strengths.length >= 3 &&
+    report.emotional_triggers.length >= 3 &&
+    report.blind_spots.length >= 3 &&
+    report.protest_behaviors.length > 0 &&
+    report.relationship_red_flags.length > 0 &&
     report.communication_style.description &&
+    report.communication_style.needs.length > 0 &&
+    report.communication_style.challenges.length > 0 &&
+    report.compatibility_analysis.best_matches.length > 0 &&
+    report.compatibility_analysis.growth_matches.length > 0 &&
+    report.compatibility_analysis.challenging_matches.length > 0 &&
     report.compatibility_analysis.summary &&
-    report.growth_roadmap.length > 0 &&
-    report.secure_attachment_plan.length > 0 &&
+    report.growth_roadmap.length === 5 &&
+    report.secure_attachment_plan.length === 5 &&
     report.final_reflection;
 
   return hasRequiredContent ? report : null;

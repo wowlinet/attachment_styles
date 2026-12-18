@@ -53,7 +53,22 @@ function PurchaseButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function ReportPreview({ insights }: { insights: AIInsightsPreview | null }) {
+const examplePatterns = {
+  secure: 'You may find it easier to bring up small changes early, while there is still room to adjust together.',
+  anxious: 'When contact slows down, you may spend more time looking for clues than asking about the change directly.',
+  avoidant: 'Taking time to think may help you find the right words. Someone else may be unsure when you want to talk again.',
+  fearful: 'You may go quiet just when you most want reassurance. It can be hard for someone else to know what would help.',
+};
+
+const exampleTriggers = {
+  secure: ['A change in routines', 'Unclear expectations', 'An unresolved disagreement'],
+  anxious: ['A longer wait for a reply', 'Plans changing at short notice', 'Uncertainty after a disagreement'],
+  avoidant: ['Pressure to answer immediately', 'Less time to yourself', 'A request to share before you feel ready'],
+  fearful: ['Opening up about a sensitive topic', 'Taking space without a plan to reconnect', 'Mixed signals about closeness'],
+};
+
+function ReportPreview({ insights, style }: { insights: AIInsightsPreview | null; style: AttachmentStyle }) {
+  const triggers = insights?.emotional_triggers ?? exampleTriggers[style];
   return (
     <section className={`${panel} relative overflow-hidden bg-[radial-gradient(ellipse_at_bottom_right,#ffeae3,transparent_45%)]`}>
       <div className="relative flex min-h-36 flex-col justify-center sm:min-h-52 sm:pr-[33%]">
@@ -72,19 +87,17 @@ function ReportPreview({ insights }: { insights: AIInsightsPreview | null }) {
         <div className="grid gap-4 text-[0.95rem] leading-relaxed text-[#564e60] [overflow-wrap:anywhere] lg:grid-cols-3 [&_article]:rounded-3xl [&_article]:border [&_article]:p-5 sm:[&_article]:p-6 [&_h3]:mb-4 [&_h3]:font-serif [&_h3]:text-[1.55rem] [&_h3]:font-semibold [&_h3]:leading-tight [&_h3]:tracking-tight [&_h3]:text-[#191932]">
           <article className="border-[#ffdccb] bg-[#fffaf6]">
             <h3>Emotional triggers</h3>
-            {insights?.emotional_triggers ? (
-              <ul className={list}>
-                {insights.emotional_triggers.map(trigger => <li key={trigger}>{trigger}</li>)}
-              </ul>
-            ) : <p>Recognize situations that can leave you feeling uncertain or overwhelmed.</p>}
+            <ul className={list}>
+              {triggers.map(trigger => <li key={trigger}>{trigger}</li>)}
+            </ul>
           </article>
           <article className="border-[#e6dcf4] bg-[#fcfaff]">
             <h3>Relationship patterns</h3>
-            <p>{insights?.relationship_pattern ?? 'Explore how you tend to seek closeness or space when a relationship feels strained.'}</p>
+            <p>{insights?.relationship_pattern ?? examplePatterns[style]}</p>
           </article>
           <article className="border-[#d5eae1] bg-[#f8fcf9]">
             <h3>Growth focus</h3>
-            <p>{insights?.growth_focus ?? 'Find a practical way to communicate your needs and build trust with a partner.'}</p>
+            <p>{insights?.growth_focus ?? goals[patterns[style].goal].practice}</p>
           </article>
         </div>
       </div>
@@ -94,7 +107,7 @@ function ReportPreview({ insights }: { insights: AIInsightsPreview | null }) {
 
 export default function QuizResults(props: ResultsProps) {
   const { result, onPurchase, onShare, onRetake } = props;
-  const { insights, loading, eligible, incomplete, retry } = props.preview;
+  const { insights } = props.preview;
   const viewed = useRef(false);
   useEffect(() => {
     if (!viewed.current) trackQuiz('result_viewed');
@@ -121,14 +134,6 @@ export default function QuizResults(props: ResultsProps) {
         </header>
 
         <section id="style-details" className={`${panel} scroll-mt-24`}>
-          <div role="status" className="mb-3 text-sm text-[#7a482e]">
-            {loading ? 'Showing examples while AI connects your answers…' : !eligible ? null : incomplete ? (
-              <>
-                {insights ? 'Some sections use general examples.' : 'AI insights are unavailable. You can still explore your answers and examples.'}
-                <button type="button" className="ml-2 cursor-pointer font-semibold underline" onClick={retry}>Try again</button>
-              </>
-            ) : 'AI reflection based on your 12 answers'}
-          </div>
           <ResultEvidence result={result} answers={props.answers} insights={insights} />
           <p className="mt-5 text-xs text-[#625969]">For self-reflection only. This quiz does not provide a clinical diagnosis.</p>
           <details className="mt-5 border-t border-[#eadfdb] pt-4" onToggle={e => { if (e.currentTarget.open) trackQuiz('details_expanded'); }}>
@@ -193,7 +198,7 @@ export default function QuizResults(props: ResultsProps) {
           </div>
         </section>
 
-        <ReportPreview insights={insights} />
+        <ReportPreview insights={insights} style={result.style} />
 
         <section className="py-10 text-center">
           <div className="mb-8 grid gap-5 text-sm leading-relaxed text-[#564e60] sm:grid-cols-3 sm:divide-x sm:divide-[#ded0da] [&_h3]:mb-1 [&_h3]:font-semibold [&_h3]:text-[#191932]">

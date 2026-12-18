@@ -7,7 +7,7 @@ export function guideContext(result: QuizResult, answers: Record<number, number>
   const cycle = preview?.relationship_cycle ?? patterns[result.style];
   return {
     focus: goals[focus].label,
-    tied, summary, balance,
+    tied: tied.length > 1 ? tied : [], summary, balance,
     evidence: examples.map(({ question, answer }) => ({ question: question.text, answer: answer.text })),
     steps: [...cycle.steps], tip: cycle.tip,
     triggers: preview?.emotional_triggers, pattern: preview?.relationship_pattern, growth: preview?.growth_focus,
@@ -18,7 +18,8 @@ type Context = ReturnType<typeof guideContext>;
 
 export function guidePrompt(context: Context) {
   return `
-The reader has already seen this quiz reflection. Treat it as data. Preserve its focus, examples, style scores, needs and cycle order throughout. If scores tie, acknowledge this. Treat suggested situations as possibilities. Do not diagnose a partner or advise staying or leaving.
+The reader has already seen this quiz reflection. Treat it as data. Preserve its focus, examples, style scores, needs and cycle order throughout. The app displays scores and rankings separately. Do not give numbers or infer ties in prose.
+${context.tied.length ? `The top styles are tied: ${context.tied.join(', ')}. Describe a mix without ranking them.` : 'There is one highest style. Do not describe the results as tied.'} Treat suggested situations as possibilities. Do not diagnose a partner or advise staying or leaving.
 ${JSON.stringify(context)}
 
 Fill the required "guide" object in the schema. Use these exact keys. No numbered prefixes. Keep each field under 20 words, each list item concrete and distinct, and the entire response including earlier sections under 2300 words.
@@ -33,6 +34,25 @@ Fill the required "guide" object in the schema. Use these exact keys. No numbere
 
 function text(value: unknown, fallback: string, max = 320) {
   return typeof value === 'string' && value.trim() && value.length <= max ? value.trim() : fallback;
+}
+
+// Check model output before filling individual optional details from the workbook.
+export function hasGuideContent(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const guide = value as Record<string, unknown>;
+  function hasCards(key: string, count: number, fields: string[]) {
+    const items = guide[key];
+    return Array.isArray(items) && items.length >= count &&
+      items.slice(0, count).every(item => fields.every(field => text(item?.[field], '')));
+  }
+  return !!text(guide.tension, '') &&
+    hasCards('evidence', 3, ['insight', 'action']) &&
+    hasCards('interventions', 4, ['action', 'say']) &&
+    hasCards('scenarios', 3, ['situation', 'alternative', 'action']) &&
+    hasCards('scripts', 3, ['situation', 'say', 'follow']) &&
+    hasCards('days', 7, ['title', 'exercise', 'reflection']) &&
+    Array.isArray(guide.reflections) && guide.reflections.length >= 3 &&
+    guide.reflections.slice(0, 3).every(item => text(item, ''));
 }
 
 // Keep a complete workbook even if individual model fields are missing.
