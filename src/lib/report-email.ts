@@ -15,15 +15,15 @@ export function buildReportEmail(link: URL) {
   const { supportEmail } = BUSINESS_DETAILS;
   const support = escapeHtml(supportEmail);
   const href = escapeHtml(link.href);
-  const subject = 'Your relationship report is ready';
-  const preview = 'Open your private report and save a PDF for later. No sign-in needed.';
+  const subject = 'Your personal attachment & relationship guide is ready';
+  const preview = 'Open your private guide and save a PDF for later. No sign-in needed.';
   const welcome = 'Thank you for taking the time to reflect on your relationships. We’ve used your quiz responses to prepare a personal guide to how you connect, communicate, and build trust.';
-  const save = 'To keep a copy, select “Download PDF” on the report cover.';
-  const privacy = 'Anyone with this link can open your report. Save this email for later and avoid forwarding it.';
+  const save = 'To keep a copy, select “Download PDF” on the guide cover.';
+  const privacy = 'Anyone with this link can open your guide. Save this email for later and avoid forwarding it.';
 
   const text = [
     'Attachment Styles', subject, welcome,
-    'Open my report', link.href, 'No sign-in needed. ' + save,
+    'Open my guide', link.href, 'No sign-in needed. ' + save,
     'Where to begin',
     ...guide.map(([title, body], i) => `${i + 1}. ${title}\n${body}`),
     privacy, `Need help opening your report? Contact ${supportEmail}.`,
@@ -56,11 +56,11 @@ export function buildReportEmail(link: URL) {
         </td></tr>
         <tr><td class="body" align="center" style="padding:36px 32px 32px">
           <p style="margin:0 0 14px;color:#88592f;font:bold 11px/16px Arial,sans-serif;letter-spacing:2px">PRIVATE ASSESSMENT</p>
-          <h1 class="title" style="margin:0;color:#193e32;font:normal 40px/45px Georgia,serif">Your relationship<br>report is ready</h1>
+          <h1 class="title" style="margin:0;color:#193e32;font:normal 40px/45px Georgia,serif">Your relationship<br>guide is ready</h1>
           <p style="margin:18px 0 24px;color:#465c53;font:16px/25px Arial,sans-serif">${welcome}</p>
           <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0">
             <tr><td align="center" bgcolor="#235443" style="border-radius:30px;mso-padding-alt:16px 32px">
-              <a href="${href}" style="display:inline-block;padding:16px 32px;color:#ffffff;text-decoration:none;font:bold 16px/20px Arial,sans-serif">Open my report &nbsp; &#8594;</a>
+              <a href="${href}" style="display:inline-block;padding:16px 32px;color:#ffffff;text-decoration:none;font:bold 16px/20px Arial,sans-serif">Open my guide &nbsp; &#8594;</a>
             </td></tr>
           </table>
           <p style="margin:18px 0 0;font:14px/22px Arial,sans-serif;color:#51655b">No sign-in needed. ${save}</p>

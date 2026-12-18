@@ -40,11 +40,11 @@ export default function PurchasedReport({ id }: { id: string }) {
   }, [id]);
 
   if (purchase) {
-    return <div data-clarity-mask="true"><ReportView purchased={purchase} /></div>;
+    return <div data-clarity-mask="true"><ReportView purchased={{ ...purchase, progressId: id }} /></div>;
   }
   return (
     <div className="mx-auto min-h-[55vh] max-w-xl px-6 py-24 text-center">
-      <h1 className="text-3xl font-semibold text-warm-900">Your relationship report</h1>
+      <h1 className="text-3xl font-semibold text-warm-900">Your relationship guide</h1>
       <p role="status" className="mt-4 text-warm-700">{error || 'Opening your report…'}</p>
       {error && <Link className="mt-5 inline-block underline" href="/contact">Contact support</Link>}
     </div>

@@ -2,75 +2,28 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { questions } from '@/data/questions';
-import { calculateResult, saveResult, getStoredResult, isCompleteQuizAnswers } from '@/lib/quiz';
-import { AIInsightsPreview, QuizResult } from '@/types';
+import { calculateResult, saveResult, getStoredResult, isCompleteQuizAnswers, quizResultMatchesAnswers } from '@/lib/quiz';
+import { STORED_AI_INSIGHTS_KEY, useInsights } from './useInsights';
+import { QuizResult } from '@/types';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatProductPrice } from '@/lib/product';
+import { formatProductPrice, RELATIONSHIP_REPORT_PRODUCT } from '@/lib/product';
+import { trackQuiz } from '@/lib/quiz-events';
+import type { Goal } from '@/lib/relationship-guide';
 import QuizResults from './QuizResults';
 import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
 
 const STORED_ANSWERS_KEY = 'attachmentStyleAnswers';
-const STORED_AI_INSIGHTS_KEY = 'attachmentStyleAIInsights';
 const STORED_PREMIUM_REPORT_KEY = 'attachmentStylePremiumReport';
 const STORED_PREMIUM_REPORT_EMAIL_KEY = 'attachmentStylePremiumReportEmail';
-const AI_INSIGHTS_MAX_ATTEMPTS = 2;
-const AI_INSIGHTS_RETRY_DELAY_MS = 500;
-
-async function fetchAIInsightsPreview(
-  result: QuizResult,
-  answers: Record<number, number>
-): Promise<AIInsightsPreview> {
-  const response = await fetch('/api/ai-insights', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ result, answers })
-  });
-
-  let data: {
-    aiInsights?: AIInsightsPreview;
-    error?: string;
-  };
-
-  try {
-    data = (await response.json()) as {
-      aiInsights?: AIInsightsPreview;
-      error?: string;
-    };
-  } catch {
-    throw new Error('The insights service returned an unreadable response.');
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Failed to load AI insights preview.');
-  }
-
-  if (!data.aiInsights) {
-    throw new Error('AI insights preview payload is missing.');
-  }
-
-  return data.aiInsights;
-}
-
-function waitForRetry(delay: number) {
-  return new Promise<void>((resolve) => {
-    window.setTimeout(resolve, delay);
-  });
-}
-
 export default function TestPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
-  const [aiInsights, setAIInsights] = useState<AIInsightsPreview | null>(null);
-  const [aiInsightsLoading, setAIInsightsLoading] = useState(false);
-  const [aiInsightsRetrying, setAIInsightsRetrying] = useState(false);
-  const [aiInsightsError, setAIInsightsError] = useState<string | null>(null);
-  const aiInsightsRequestInFlight = useRef(false);
   const [showResult, setShowResult] = useState(false);
   const [isSavedResultNoticeDismissed, setIsSavedResultNoticeDismissed] = useState(false);
+  const preview = useInsights(result, answers, showResult);
+  const [goal, setGoal] = useState<Goal>();
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportEmail, setReportEmail] = useState('');
   const [reportEmailError, setReportEmailError] = useState<string | null>(null);
@@ -93,7 +46,7 @@ export default function TestPage() {
     if (storedAnswers) {
       try {
         const savedAnswers: unknown = JSON.parse(storedAnswers);
-        if (isCompleteQuizAnswers(savedAnswers)) {
+        if (isCompleteQuizAnswers(savedAnswers) && (!stored || quizResultMatchesAnswers(stored, savedAnswers))) {
           setAnswers(savedAnswers);
           if (stored && new URLSearchParams(window.location.search).get('report') === '1') {
             setShowResult(true);
@@ -104,16 +57,6 @@ export default function TestPage() {
         window.localStorage.removeItem(STORED_ANSWERS_KEY);
       }
     }
-
-    const storedInsights = window.localStorage.getItem(STORED_AI_INSIGHTS_KEY);
-    if (storedInsights) {
-      try {
-        setAIInsights(JSON.parse(storedInsights) as AIInsightsPreview);
-      } catch {
-        window.localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
-      }
-    }
-
   }, []);
 
   useEffect(() => {
@@ -127,58 +70,6 @@ export default function TestPage() {
   useEffect(() => {
     if (showResult) window.scrollTo(0, 0);
   }, [showResult]);
-
-  const requestAIInsights = async (
-    nextResult: QuizResult,
-    nextAnswers: Record<number, number>
-  ) => {
-    if (aiInsightsRequestInFlight.current || aiInsights) {
-      return;
-    }
-
-    if (Object.keys(nextAnswers).length === 0) {
-      setAIInsightsError('AI Insights preview is unavailable because the saved answer history was not found.');
-      return;
-    }
-
-    let lastError: unknown;
-
-    try {
-      aiInsightsRequestInFlight.current = true;
-      setAIInsightsLoading(true);
-      setAIInsightsRetrying(false);
-      setAIInsightsError(null);
-
-      for (let attempt = 0; attempt < AI_INSIGHTS_MAX_ATTEMPTS; attempt += 1) {
-        try {
-          if (attempt > 0) {
-            setAIInsightsRetrying(true);
-          }
-
-          const nextInsights = await fetchAIInsightsPreview(nextResult, nextAnswers);
-          setAIInsights(nextInsights);
-          if (typeof window !== 'undefined') {
-            window.localStorage.setItem(STORED_AI_INSIGHTS_KEY, JSON.stringify(nextInsights));
-          }
-          return;
-        } catch (error) {
-          lastError = error;
-
-          if (attempt < AI_INSIGHTS_MAX_ATTEMPTS - 1) {
-            await waitForRetry(AI_INSIGHTS_RETRY_DELAY_MS);
-          }
-        }
-      }
-
-      setAIInsightsError(
-        lastError instanceof Error ? lastError.message : 'Failed to load AI insights preview.'
-      );
-    } finally {
-      aiInsightsRequestInFlight.current = false;
-      setAIInsightsLoading(false);
-      setAIInsightsRetrying(false);
-    }
-  };
 
   const handleAnswer = (optionIndex: number) => {
     const newAnswers = {
@@ -197,12 +88,10 @@ export default function TestPage() {
         window.localStorage.setItem(STORED_ANSWERS_KEY, JSON.stringify(newAnswers));
         window.localStorage.removeItem(STORED_AI_INSIGHTS_KEY);
       }
-      setAIInsights(null);
-      setAIInsightsError(null);
+      trackQuiz('quiz_completed');
       saveResult(quizResult);
       setResult(quizResult);
       setShowResult(true);
-      void requestAIInsights(quizResult, newAnswers);
     }
   };
 
@@ -213,14 +102,10 @@ export default function TestPage() {
   };
 
   const handleRetake = () => {
+    setGoal(undefined);
     setCurrentQuestion(0);
     setAnswers({});
     setResult(null);
-    setAIInsights(null);
-    setAIInsightsError(null);
-    setAIInsightsLoading(false);
-    setAIInsightsRetrying(false);
-    aiInsightsRequestInFlight.current = false;
     setShowResult(false);
     if (typeof window !== 'undefined') {
       localStorage.removeItem('attachmentStyleResult');
@@ -233,14 +118,17 @@ export default function TestPage() {
 
   const handleViewResults = () => {
     setShowResult(true);
-    if (result && !aiInsights) {
-      void requestAIInsights(result, answers);
-    }
   };
 
   const handleShare = () => {
     setShowShareModal(true);
   };
+
+  const modalTracked = useRef(false);
+  useEffect(() => {
+    if (showReportModal && !modalTracked.current) trackQuiz('email_modal_opened');
+    modalTracked.current = showReportModal;
+  }, [showReportModal]);
 
   const handleOpenReportModal = () => {
     setReportEmailError(null);
@@ -248,6 +136,7 @@ export default function TestPage() {
   };
 
   const handleCloseReportModal = () => {
+    trackQuiz('email_modal_closed');
     setShowReportModal(false);
     setReportEmail('');
     setReportEmailError(null);
@@ -263,14 +152,16 @@ export default function TestPage() {
       const response = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: reportEmail.trim(), answers })
+        body: JSON.stringify({ email: reportEmail.trim(), answers, goal, preview: preview.insights, signature: preview.signature })
       });
       const data = await response.json();
       if (!response.ok || !data.checkoutUrl) {
         throw new Error(data.error || 'Unable to start checkout. Please try again.');
       }
+      trackQuiz('checkout_started');
       window.location.assign(data.checkoutUrl);
     } catch (error) {
+      trackQuiz('checkout_failed');
       setReportEmailError(
         error instanceof Error ? error.message : 'Unable to start checkout. Please try again.'
       );
@@ -306,12 +197,11 @@ export default function TestPage() {
     return (
       <>
         <QuizResults
+          preview={preview}
+          goal={goal}
+          onGoal={setGoal}
+          answers={answers}
           result={result}
-          insights={aiInsights}
-          loading={aiInsightsLoading}
-          retrying={aiInsightsRetrying}
-          error={aiInsightsError}
-          onRetry={() => void requestAIInsights(result, answers)}
           onPurchase={handleOpenReportModal}
           onShare={handleShare}
           onRetake={handleRetake}
@@ -340,16 +230,16 @@ export default function TestPage() {
 
               <div className="pr-8">
                 <h3 className="font-serif text-[2rem] tracking-[-0.04em] text-[#221933] sm:text-[2.2rem]">
-                  Unlock Your Full Report
+                  {RELATIONSHIP_REPORT_PRODUCT.name}
                 </h3>
 
                 <div className="mt-6 space-y-3">
                   {[
-                    'Relationship Patterns',
-                    'Emotional Triggers',
-                    'Compatibility Analysis',
-                    'Growth Roadmap',
-                    'Personalized Advice'
+                    'Your answers and the needs behind them',
+                    'Four points to practice in your relationship cycle',
+                    'Trigger scenarios and relationship check-in',
+                    'Three conversation scripts with follow-ups',
+                    'Seven-day plan and printable PDF'
                   ].map((item) => (
                     <div key={item} className="flex items-center gap-3 text-[1.02rem] text-[#5f6675]">
                       <span className="text-[#25a56a]">✓</span>
@@ -363,7 +253,7 @@ export default function TestPage() {
                     htmlFor="relationship-report-email"
                     className="mb-3 block text-sm font-medium text-[#5f6675]"
                   >
-                    Enter your delivery email. You can also view the report here after payment.
+                    Enter your delivery email. You can also view the guide here after payment.
                   </label>
                   <input
                     data-clarity-mask="true"
@@ -394,7 +284,7 @@ export default function TestPage() {
                     disabled={isSubmittingReport}
                     className="group mt-5 inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-4 rounded-full bg-[#da4928] px-5 py-4 text-base font-semibold text-white transition-colors hover:bg-[#bc3619] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
                   >
-                    <span>{isSubmittingReport ? 'Opening checkout…' : `Get My In-Depth Report — ${formatProductPrice()}`}</span>
+                    <span>{isSubmittingReport ? 'Opening checkout…' : `Get My Guide — ${formatProductPrice()}`}</span>
                     <ChevronRight
                       className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-disabled:translate-x-0"
                       strokeWidth={2}
@@ -410,7 +300,7 @@ export default function TestPage() {
                   <svg className="h-4 w-4 shrink-0 text-[#8b92a0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.5 10.5V7.875a4.125 4.125 0 10-8.25 0V10.5m-.75 0h9.75A2.25 2.25 0 0119.5 12.75v5.625a2.25 2.25 0 01-2.25 2.25h-9.75a2.25 2.25 0 01-2.25-2.25V12.75A2.25 2.25 0 017.5 10.5z" />
                   </svg>
-                  <p>No spam. No newsletter. One report only.</p>
+                  <p>No spam. No newsletter. One guide only.</p>
                 </div>
               </div>
             </div>

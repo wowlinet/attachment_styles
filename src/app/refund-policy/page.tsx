@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BUSINESS_DETAILS, formatProductPrice } from '@/lib/product';
+import { BUSINESS_DETAILS, RELATIONSHIP_REPORT_PRODUCT, formatProductPrice } from '@/lib/product';
 
 export const metadata: Metadata = {
   title: 'Refund Policy',
@@ -12,8 +12,7 @@ export default function RefundPolicyPage() {
   return (
     <PolicyShell title="Refund Policy" updated="July 24, 2026">
       <p>
-        This policy applies to the {formatProductPrice()} USD Personalized
-        Attachment Relationship Report sold by {BUSINESS_DETAILS.tradingName}.
+        This policy applies to the {formatProductPrice()} USD {RELATIONSHIP_REPORT_PRODUCT.name} (formerly the Personalized Attachment Relationship Report) sold by {BUSINESS_DETAILS.tradingName}.
         The report is a personalized digital product and no physical goods are
         shipped.
       </p>

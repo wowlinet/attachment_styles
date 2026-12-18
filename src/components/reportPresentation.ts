@@ -1,3 +1,4 @@
+import { presentGuide } from './guidePresentation';
 import type { PremiumReport, QuizResult } from '@/types';
 
 const attachmentStyles = [
@@ -15,7 +16,17 @@ export const chapters = [
   { id: 'growth', title: 'Growth plan' },
 ] as const;
 
-export type SavedReport = { report: PremiumReport; quizResult?: QuizResult | null };
+export const answersChapter = { id: 'answers', title: 'What your answers reveal' };
+export const cycleChapter = { id: 'cycle', title: 'Your relationship cycle' };
+export const guideChapters = [
+  chapters[0], answersChapter, cycleChapter,
+  { id: 'patterns', title: 'Triggers and blind spots' },
+  { id: 'communication', title: 'Your communication guide' },
+  { id: 'compatibility', title: 'Understanding your relationships' },
+  { id: 'growth', title: 'Seven days of practice' },
+];
+
+export type SavedReport = { progressId?: string; report: PremiumReport; quizResult?: QuizResult | null };
 
 export function paragraphsFor(text: string) {
   return text.trim().split(/\n\s*\n/).flatMap(paragraph => {
@@ -53,6 +64,9 @@ export function presentReport({ report, quizResult }: SavedReport) {
   const compatibility = report.compatibility_analysis;
 
   return {
+    guide: report.guide ? presentGuide(report.guide) : null,
+    chapters: report.guide ? guideChapters : chapters,
+    tied: scores && total > 0 ? attachmentStyles.filter(s => scores[s.key] === Math.max(...Object.values(scores))).map(s => s.label) : [],
     title: blueprint.title || 'Your Relationship Blueprint',
     primary,
     secondary: secondary || 'None identified',
@@ -73,6 +87,7 @@ export function presentReport({ report, quizResult }: SavedReport) {
       { title: 'Relationship red flags', entries: report.relationship_red_flags, tone: 'rose' },
     ],
     needs: [
+      ...(report.practice ? [{ title: 'Conversations to try', entries: report.practice.scripts, tone: 'green' as const }] : []),
       { title: 'What you need', entries: communication.needs, tone: 'green' },
       { title: 'Where you can grow', entries: communication.challenges, tone: 'amber' },
     ],
@@ -82,6 +97,7 @@ export function presentReport({ report, quizResult }: SavedReport) {
       { title: 'Dynamics that may take more effort', entries: compatibility.challenging_matches, tone: 'rose' },
     ],
     plan: [
+      ...(report.practice ? [{ title: `Seven-day practice · ${report.practice.focus}`, entries: report.practice.days, tone: 'green' as const }] : []),
       { title: 'Growth roadmap', entries: report.growth_roadmap, ordered: true },
       { title: 'Secure attachment practices', entries: report.secure_attachment_plan, tone: 'green' },
     ],

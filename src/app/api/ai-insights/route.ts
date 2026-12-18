@@ -1,10 +1,12 @@
+import { signPreview } from '@/lib/preview-signature';
 import { NextResponse } from 'next/server';
 import {
   AI_INSIGHTS_SYSTEM_PROMPT,
   buildAIInsightsPayload,
-  buildAIInsightsUserPrompt,
-  normalizeAIInsights
+  buildAIInsightsUserPrompt
 } from '@/lib/ai-insights';
+import { isCompleteQuizAnswers, quizResultMatchesAnswers, calculateResult } from '@/lib/quiz';
+import { normalizeAIInsights } from '@/lib/insights-preview';
 import { QuizResult } from '@/types';
 
 interface AIInsightsRouteBody {
@@ -45,20 +47,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
-  const result = body.result;
-  const answers = body.answers;
+  const result = body?.result;
+  const answers = body?.answers;
 
-  if (!result || !answers || Object.keys(answers).length === 0) {
+  if (!isCompleteQuizAnswers(answers) || !quizResultMatchesAnswers(result, answers)) {
     return NextResponse.json(
-      { error: 'Both quiz result and answers are required.' },
+      { error: 'A complete quiz and matching result are required.' },
       { status: 400 }
     );
   }
 
   try {
-    const promptPayload = buildAIInsightsPayload(result, answers);
+    const promptPayload = buildAIInsightsPayload(calculateResult(answers), answers);
     const response = await fetch(DEEPSEEK_ENDPOINT, {
       method: 'POST',
+      signal: AbortSignal.timeout(30_000),
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`
@@ -72,7 +75,7 @@ export async function POST(request: Request) {
         ],
         response_format: { type: 'json_object' },
         temperature: 0.7,
-        max_tokens: 800
+        max_tokens: 1100
       })
     });
 
@@ -133,7 +136,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ aiInsights });
+    return NextResponse.json({ aiInsights, signature: signPreview(answers, aiInsights) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Failed to generate AI insights.';

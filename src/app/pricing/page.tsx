@@ -1,3 +1,4 @@
+import GuideSample from '@/components/GuideSample';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,14 +10,14 @@ import {
 } from '@/lib/product';
 
 export const metadata: Metadata = {
-  title: 'Pricing | Personalized Attachment Report',
+  title: `Pricing | ${RELATIONSHIP_REPORT_PRODUCT.name}`,
   description:
     'See what is included in the personalized AttachmentStyles.io relationship report, its price, digital delivery details, and refund terms.',
   alternates: {
     canonical: '/pricing',
   },
   openGraph: {
-    title: `Personalized Attachment Relationship Report — ${formatProductPrice()} ${RELATIONSHIP_REPORT_PRODUCT.currency}`,
+    title: `${RELATIONSHIP_REPORT_PRODUCT.name} — ${formatProductPrice()} ${RELATIONSHIP_REPORT_PRODUCT.currency}`,
     description:
       'One-time personalized digital report with attachment patterns, triggers, compatibility insights, and a practical growth roadmap.',
     url: '/pricing',
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: `Personalized Attachment Relationship Report — ${formatProductPrice()} ${RELATIONSHIP_REPORT_PRODUCT.currency}`,
+    title: `${RELATIONSHIP_REPORT_PRODUCT.name} — ${formatProductPrice()} ${RELATIONSHIP_REPORT_PRODUCT.currency}`,
     description:
       'A one-time personalized digital report generated from your completed attachment-style quiz.',
     images: ['/og.png'],
@@ -48,10 +49,10 @@ const freeFeatures = [
 ];
 
 const reportFeatures = [
-  'Primary and secondary attachment patterns',
-  'Relationship strengths, triggers, and blind spots',
-  'Communication needs and compatibility insights',
-  'A practical roadmap for more secure connection',
+  'Your answers, needs and four-step relationship cycle',
+  'What to try at each step, with three trigger scenarios',
+  'Three conversations with follow-up messages',
+  'Seven daily exercises and a printable PDF workbook',
 ];
 
 const reportSections = [
@@ -63,13 +64,13 @@ const reportSections = [
   },
   {
     title: 'Communication & compatibility',
-    description: 'Explore how you express your needs and where different attachment styles may complement or challenge yours.',
+    description: 'Practice three conversations, then use the check-in questions to see how your needs are being met.',
     icon: MessageCircle,
     tone: 'bg-[#f0eafa] text-[#685899]',
   },
   {
     title: 'Your growth roadmap',
-    description: 'Find reflection prompts and small practices for building more secure habits in everyday relationships.',
+    description: 'Track seven days of practice on this device or print the workbook to write your reflections by hand.',
     icon: Sprout,
     tone: 'bg-[#e9f2eb] text-[#347259]',
   },
@@ -81,11 +82,11 @@ const purchaseSteps = [
     description: 'Complete the 12 questions and review your results.',
   },
   {
-    title: 'Unlock the full report',
+    title: 'Get the full guide',
     description: 'Enter your delivery email and make a one-time payment.',
   },
   {
-    title: 'Open your report',
+    title: 'Open your guide',
     description: 'Read it online when it’s ready or return to it through the private link in your email.',
   },
 ];
@@ -125,13 +126,13 @@ export default function PricingPage() {
               Discover your <span className="text-[#ac431e]">attachment style</span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-balance leading-relaxed text-[#645d68] sm:text-lg">
-              Start with the free quiz. Go deeper with a personalized relationship report based on your answers.
+              Start with the free quiz. Go deeper with a personal guide based on your answers and practice focus.
             </p>
           </div>
           <div className="mx-auto mt-9 grid max-w-lg gap-6 md:max-w-none md:grid-cols-2">
             {[
               { title: 'Attachment Styles Quiz', features: freeFeatures, paid: false },
-              { title: 'Personalized Relationship Report', features: reportFeatures, paid: true },
+              { title: RELATIONSHIP_REPORT_PRODUCT.name, features: reportFeatures, paid: true },
             ].map(({ title, features, paid }) => (
               <article key={title} className={`flex flex-col rounded-[1.75rem] border p-6 sm:p-8 lg:p-10 ${paid
                 ? 'border-[#f0aa84] bg-linear-to-br from-white via-[#fff9f4] to-[#ffebdf] shadow-[0_18px_48px_-24px_#cc633952]'
@@ -149,7 +150,7 @@ export default function PricingPage() {
                   {features.map(feature => <li key={feature} className="pl-1">{feature}</li>)}
                 </ul>
                 {paid ? (
-                  <Link href="/test?report=1" className="coral-action">Get My In-Depth Report</Link>
+                  <Link href="/test?report=1" className="coral-action">Get My Guide</Link>
                 ) : (
                   <Link href="/test" className="inline-flex min-h-14 items-center justify-center rounded-full border border-[#dc8762] bg-white font-semibold text-[#aa421f] hover:bg-[#fff4ec]">
                     Take the Free Quiz
@@ -161,7 +162,7 @@ export default function PricingPage() {
           <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-[#645d68]">
             <span>Secure checkout</span>
             <span>No account needed</span>
-            <a href="#sample" className="font-medium text-[#a34126] underline underline-offset-4">Explore the report</a>
+            <a href="#sample" className="font-medium text-[#a34126] underline underline-offset-4">Explore the guide</a>
           </div>
         </div>
       </section>
@@ -169,7 +170,7 @@ export default function PricingPage() {
       <section id="sample" className="mx-auto max-w-[73rem] scroll-mt-20 px-5 py-12 sm:px-10 sm:py-16">
         <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
           <div className="max-w-xl">
-            <h2 className="text-balance font-serif text-4xl leading-[1.08] tracking-[-0.04em] lg:text-5xl">Inside your relationship report</h2>
+            <h2 className="text-balance font-serif text-4xl leading-[1.08] tracking-[-0.04em] lg:text-5xl">Inside your relationship guide</h2>
             <p className="mt-4 text-pretty leading-7 text-[#645d68] sm:text-lg">
               Explore what your answers reveal about connection, communication, and the changes you want to make.
             </p>
@@ -187,6 +188,10 @@ export default function PricingPage() {
             </article>
           ))}
         </div>
+        <details className="mx-auto mt-8 max-w-2xl">
+          <summary className="cursor-pointer text-center font-semibold text-[#973c23]">Preview sample guide pages</summary>
+          <GuideSample />
+        </details>
       </section>
 
       <section className="border-t border-[#eee1dc] bg-linear-to-br from-[#fff4eb] to-[#f6f1fc] px-5 py-14 sm:py-20">

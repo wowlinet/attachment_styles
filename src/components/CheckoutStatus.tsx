@@ -5,8 +5,8 @@ import Link from 'next/link';
 
 const messages = {
   pending: ['Confirming your payment', 'This page updates when Waffo confirms your payment. If you left checkout before paying, you can return to your saved quiz result.'],
-  paid: ['Preparing your report', 'Payment confirmed. You can leave this page and open your report from the delivery email when it is ready.'],
-  ready: ['Your report is ready', 'Open your full report to see your relationship patterns and personalized growth roadmap.'],
+  paid: ['Preparing your guide', 'Payment confirmed. You can leave this page and open your guide from the delivery email when it is ready.'],
+  ready: ['Your guide is ready', 'Open your guide to see your relationship patterns and personalized growth roadmap.'],
   unavailable: ['Order status unavailable', 'Open the private link in your delivery email, or contact support with the reference from your receipt.'],
 } as const;
 
@@ -54,7 +54,7 @@ export default function CheckoutStatus({ order }: { order: string }) {
         </div>
         {state === 'ready' && (
           <Link className="mt-6 inline-block rounded-full bg-peach-500 px-6 py-3 font-semibold text-white" href={`/report/${encodeURIComponent(order)}`}>
-            View my full report
+            View my guide
           </Link>
         )}
         {state === 'pending' && <Link className="mt-6 inline-block underline" href="/test">Back to your result</Link>}

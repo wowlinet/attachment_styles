@@ -13,7 +13,7 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">AttachmentStyles.io</h3>
             <p className="text-gray-400 text-sm">
               Free educational quizzes and an optional paid personalized digital
-              relationship report. Content is for self-reflection, not diagnosis.
+              relationship guide. Content is for self-reflection, not diagnosis.
             </p>
           </div>
 

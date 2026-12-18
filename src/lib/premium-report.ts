@@ -75,7 +75,7 @@ export interface PremiumReportRequestPayload {
   }>;
 }
 
-const STYLE_LABELS: Record<AttachmentStyle, string> = {
+export const STYLE_LABELS: Record<AttachmentStyle, string> = {
   secure: 'Secure',
   anxious: 'Anxious',
   avoidant: 'Avoidant',
@@ -111,7 +111,16 @@ const PREMIUM_REPORT_SCHEMA = `{
   "relationship_red_flags": [],
   "growth_roadmap": [],
   "secure_attachment_plan": [],
-  "final_reflection": ""
+  "final_reflection": "",
+  "guide": {
+    "tension": "",
+    "evidence": [{ "insight": "", "action": "" }],
+    "interventions": [{ "sign": "", "need": "", "action": "", "say": "" }],
+    "scenarios": [{ "situation": "", "interpretation": "", "reaction": "", "alternative": "", "action": "" }],
+    "scripts": [{ "situation": "", "reaction": "", "need": "", "avoid": "", "say": "", "follow": "" }],
+    "reflections": [],
+    "days": [{ "title": "", "exercise": "", "reflection": "", "minutes": "" }]
+  }
 }`;
 
 export const PREMIUM_REPORT_SYSTEM_PROMPT = `You are a world-class attachment theory expert.
@@ -149,7 +158,7 @@ Writing Style:
 - Easy to read
 
 Return valid JSON only.
-Use the exact structure below.
+Use the exact structure below. Arrays show item shapes. Follow the requested item counts.
 
 ${PREMIUM_REPORT_SCHEMA}`;
 
@@ -187,13 +196,8 @@ function aggregateProfile(
   result: QuizResult,
   selectedAnswers: PremiumReportRequestPayload['full_user_answers']
 ): PremiumReportProfile {
-  const styleDistribution: Record<AttachmentStyle, number> = {
-    secure: 0,
-    anxious: 0,
-    avoidant: 0,
-    fearful: 0
-  };
-
+  // Only behavioral signals are weighted. Style scores match the free quiz.
+  const styleDistribution = result.scores;
   const traitActivation: Record<string, number> = {};
   const categoryScores: Record<TraitCategory, Record<string, number>> = {
     triggers: {},
@@ -220,7 +224,6 @@ function aggregateProfile(
     const combinedWeight =
       definition.trait_weight * (answer.question_trait_weight || 1);
 
-    styleDistribution[answer.selected_style] += combinedWeight;
     traitActivation[answer.primary_trait] =
       (traitActivation[answer.primary_trait] || 0) + combinedWeight;
 
@@ -243,7 +246,7 @@ function aggregateProfile(
     [AttachmentStyle, number]
   >).sort((a, b) => b[1] - a[1]);
 
-  const primaryStyle: AttachmentStyle = sortedStyles[0]?.[0] ?? result.style;
+  const primaryStyle: AttachmentStyle = result.style;
   const secondaryStyle: AttachmentStyle | null =
     sortedStyles.find(([style, value]) => style !== primaryStyle && value > 0)?.[0] ?? null;
 
@@ -335,7 +338,7 @@ ${payload.attachment_style}
 Secondary Attachment Style:
 ${secondaryLabel}
 
-Style Distribution (weighted):
+Style distribution (equal points per answer, acknowledge any ties):
 - Secure: ${payload.style_distribution.secure.toFixed(2)}
 - Anxious: ${payload.style_distribution.anxious.toFixed(2)}
 - Avoidant: ${payload.style_distribution.avoidant.toFixed(2)}
@@ -387,8 +390,8 @@ ${PREMIUM_REPORT_SCHEMA}
 
 Requirements:
 
-- Relationship blueprint must include a brand-like title and a personalized summary.
-- Key patterns should contain 4-6 attachment-based insights.
+- Relationship blueprint must include a personal title under 70 characters and a summary focused on the selected goal.
+- Key patterns should contain five concise observations, one each on intimacy, trust and support, conflict, independence and commitment, and vulnerability. Connect each to a specific answer.
 - Strengths should contain 3-5 positive traits.
 - Emotional triggers should contain 3-5 concise triggers.
 - Blind spots should contain 3-5 growth-aware observations.
@@ -396,7 +399,7 @@ Requirements:
 - Growth roadmap should contain 5 clear stages.
 - Secure attachment plan should contain 5 practical actions.
 - Final reflection should be warm, hopeful, and non-deterministic.
-- Avoid clinical diagnosis and deterministic language.`;
+- Avoid clinical diagnosis and deterministic language. Do not infer trauma, childhood experiences or the causes of a pattern.`;
 }
 
 export function normalizePremiumReport(value: unknown): PremiumReport | null {

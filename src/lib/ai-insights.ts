@@ -1,141 +1,32 @@
 import { questions } from '@/data/questions';
-import { AIInsightsPreview, AttachmentStyle, QuizResult } from '@/types';
+import type { QuizResult } from '@/types';
 
-export interface AIInsightsRequestPayload {
-  attachment_style: string;
-  anxiety_score: number;
-  avoidance_score: number;
-  secure_score: number;
-  top_selected_signals: string[];
-}
+export const AI_INSIGHTS_SYSTEM_PROMPT = `Write a short, compassionate, English-language reflection on a 12-question attachment quiz.
+Use attachment concepts from Attached by Amir Levine and Rachel Heller as a framework. Ground every observation in the selected responses. Scores count choices, not clinical measurements. Respect tied scores and mixed responses.
+Address the reader as "you". Describe possibilities, never diagnoses or fixed traits. Do not infer trauma, childhood experiences, motives, a partner's behavior, or events that were not reported. Do not invent a problem for someone with consistent answers.
+Return one JSON object only, with plain text values and no markdown.`;
 
-export const AI_INSIGHTS_SYSTEM_PROMPT = `You are an attachment theory relationship expert.
-
-Your analysis must be based on the attachment theory framework described in the book "Attached" by Amir Levine and Rachel Heller.
-
-You are NOT a therapist.
-You are NOT diagnosing mental health conditions.
-
-Your role is to generate a concise, supportive, evidence-informed relationship insight preview based on a user's attachment style quiz results.
-
-The output should:
-
-1. Be psychologically accurate.
-2. Be supportive and non-judgmental.
-3. Avoid deterministic language.
-4. Use "may", "often", "tend to" instead of absolute statements.
-5. Focus on attachment dynamics rather than personality flaws.
-6. Provide actionable growth-oriented insights.
-
-Generate exactly three sections:
-
-- Emotional Triggers
-- Relationship Pattern
-- Growth Focus
-
-Keep each section concise and easy to read.
-
-Return JSON only.`;
-
-const STYLE_LABELS: Record<AttachmentStyle, string> = {
-  secure: 'Secure',
-  anxious: 'Anxious',
-  avoidant: 'Avoidant',
-  fearful: 'Fearful-Avoidant'
-};
-
-export function buildAIInsightsPayload(
-  result: QuizResult,
-  answers: Record<number, number>
-): AIInsightsRequestPayload {
-  const selectedOptions = questions
-    .map((question) => {
-      const optionIndex = answers[question.id];
-      const option = typeof optionIndex === 'number' ? question.options[optionIndex] : undefined;
-      return option ? { questionId: question.id, option } : null;
-    })
-    .filter((value): value is { questionId: number; option: (typeof questions)[number]['options'][number] } => Boolean(value));
-
-  const dominantSignals = selectedOptions
-    .filter(({ option }) => option.style === result.style)
-    .map(({ option }) => option.text);
-
-  const fallbackSignals = selectedOptions
-    .filter(({ option }) => option.style !== result.style)
-    .map(({ option }) => option.text);
-
-  const topSignals = [...dominantSignals, ...fallbackSignals].slice(0, 4);
-
+export function buildAIInsightsPayload(result: QuizResult, answers: Record<number, number>) {
   return {
-    attachment_style: STYLE_LABELS[result.style],
-    anxiety_score: result.scores.anxious,
-    avoidance_score: result.scores.avoidant,
-    secure_score: result.scores.secure,
-    top_selected_signals: topSignals
+    primary_style: result.style,
+    scores: result.scores,
+    responses: questions.map(({ id, text, options }) => {
+      const selected = options[answers[id]];
+      return { id, question: text, answer: selected.text, style: selected.style };
+    }),
   };
 }
 
-export function buildAIInsightsUserPrompt(payload: AIInsightsRequestPayload): string {
-  return `Generate an AI Insights Preview based on the following attachment assessment results.
+export function buildAIInsightsUserPrompt(payload: ReturnType<typeof buildAIInsightsPayload>): string {
+  return `Read all responses and return these six fields in a single JSON object.
 
-Attachment Style:
-${payload.attachment_style}
+- answer_analysis: an object with "question_ids" (exactly three distinct integer IDs from responses) and "summary" (up to 45 words). Choose the most revealing combination across situations. Explain how those specific answers fit together or differ. Do not quote, print IDs, or simply restate the type.
+- inner_conflict: up to 35 words about two needs suggested by those answers and how they coexist. If they are aligned, explain that balance without implying conflict.
+- relationship_cycle: an object with "steps" (exactly four distinct strings of at most 12 words each) and "tip" (one specific action, up to 25 words). Use one concrete situation from the answers. Trace a cue, a feeling or need, a possible response, then how it might reinforce the pattern. A healthy cycle is valid. The tip should address one step.
+- emotional_triggers: an array of 3 or 4 short phrases.
+- relationship_pattern: one or two sentences on how the pattern might affect communication. Add a perspective beyond the four steps.
+- growth_focus: one short, practical exercise different from the cycle tip.
 
-Anxiety Score:
-${payload.anxiety_score}
-
-Avoidance Score:
-${payload.avoidance_score}
-
-Secure Score:
-${payload.secure_score}
-
-Key Response Signals:
-${payload.top_selected_signals.map((signal) => `- ${signal}`).join('\n')}
-
-Return JSON:
-
-{
-  "emotional_triggers": [],
-  "relationship_pattern": "",
-  "growth_focus": ""
-}
-
-Requirements:
-
-- Emotional triggers should contain 3-4 short phrases.
-- Relationship pattern should be 1-2 concise sentences.
-- Growth focus should be 1 concise sentence.
-- Follow attachment theory principles.
-- Avoid clinical diagnosis.
-- Avoid deterministic language.`;
-}
-
-export function normalizeAIInsights(value: unknown): AIInsightsPreview | null {
-  if (!value || typeof value !== 'object') {
-    return null;
-  }
-
-  const candidate = value as Partial<AIInsightsPreview>;
-  const emotionalTriggers = Array.isArray(candidate.emotional_triggers)
-    ? candidate.emotional_triggers
-        .filter((item): item is string => typeof item === 'string')
-        .map((item) => item.trim())
-        .filter(Boolean)
-        .slice(0, 4)
-    : [];
-
-  const relationshipPattern =
-    typeof candidate.relationship_pattern === 'string' ? candidate.relationship_pattern.trim() : '';
-  const growthFocus = typeof candidate.growth_focus === 'string' ? candidate.growth_focus.trim() : '';
-
-  if (!emotionalTriggers.length || !relationshipPattern || !growthFocus) {
-    return null;
-  }
-
-  return {
-    emotional_triggers: emotionalTriggers,
-    relationship_pattern: relationshipPattern,
-    growth_focus: growthFocus
-  };
+Quiz data:
+${JSON.stringify(payload)}`;
 }

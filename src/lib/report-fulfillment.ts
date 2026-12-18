@@ -32,9 +32,10 @@ export async function fulfillOrder(id: string) {
 
   try {
     if (!order.report) {
-      const report = await generatePaidReport(order.answers);
+      const report = await generatePaidReport(order.answers, order.goal, order.preview);
       const saved = await saveReport(id, lease, report);
       if (!saved) return;
+      if (order.mode === 'prod') console.info(JSON.stringify({ event: 'report_generated' }));
     }
     await sendReportLink(id, order.email);
     await completeDelivery(id, lease, new Date().toISOString());

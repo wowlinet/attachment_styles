@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       <p>
         When you purchase a report, we handle the email address you provide, Waffo
         order and transaction identifiers, payment status, purchase amount, and the
-        quiz information needed to create and deliver the report. We do not receive
+        quiz information needed to create and deliver the report, including your verified quiz preview when available and any optional practice focus you select. Daily exercise checkmarks are stored only in this browser. We do not receive
         or store your full card number or complete payment credentials.
       </p>
 
@@ -61,7 +61,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>DeepSeek</strong> processes quiz-derived prompts to generate AI
-          insights and personalized report content. We do not intentionally include
+          insights and personalized report content. For the free quiz preview,
+          the prompt includes all 12 questions, your selected responses and
+          the scores for the four styles. We do not intentionally include
           your payment credentials in these prompts.
         </li>
         <li>

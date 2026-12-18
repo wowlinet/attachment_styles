@@ -1,12 +1,12 @@
 export const RELATIONSHIP_REPORT_PRODUCT = {
   id: 'personalized-relationship-report',
   sku: 'AS-PERSONALIZED-REPORT-001',
-  name: 'Personalized Attachment Relationship Report',
-  shortName: 'Personalized Relationship Report',
+  name: 'Personal Attachment & Relationship Guide',
+  shortName: 'Personal Relationship Guide',
   description:
-    'A personalized digital report generated from your Attachment Styles Quiz responses, including relationship patterns, emotional triggers, compatibility insights, and a practical growth roadmap.',
+    'A personalized digital report generated from your Attachment Styles Quiz responses, including a relationship cycle, three conversation scripts and seven days of practice in an online guide and printable PDF.',
   checkoutDescription:
-    'Personalized digital attachment report with relationship insights and a practical growth plan.',
+    'Personal attachment guide with conversation scripts and seven days of practice.',
   price: '5.99',
   currency: 'USD',
   delivery: 'Digital delivery on screen and by email after successful payment.',

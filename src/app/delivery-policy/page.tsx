@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BUSINESS_DETAILS } from '@/lib/product';
+import { BUSINESS_DETAILS, RELATIONSHIP_REPORT_PRODUCT } from '@/lib/product';
 
 export const metadata: Metadata = {
   title: 'Digital Delivery Policy',
@@ -25,7 +25,7 @@ export default function DeliveryPolicyPage() {
 
         <div className="mt-10 space-y-5 text-base leading-7 text-gray-700 [&_a]:font-semibold [&_a]:text-blue-700 [&_a]:underline [&_h2]:pt-5 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-gray-950 [&_li]:ml-6 [&_li]:list-disc">
           <p>
-            The Personalized Attachment Relationship Report is a digital product.
+            The {RELATIONSHIP_REPORT_PRODUCT.name} is a digital product.
             There is no physical shipment, shipping fee, or recurring subscription.
           </p>
 

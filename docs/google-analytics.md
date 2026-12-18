@@ -218,3 +218,28 @@ If you encounter issues:
 1. Check the [Next.js Discussions](https://github.com/vercel/next.js/discussions)
 2. Review [Google Analytics Help Center](https://support.google.com/analytics)
 3. Verify your implementation matches this guide
+
+## 12-question quiz funnel
+
+With NEXT_PUBLIC_GA_ID set at build time, the quiz emits these browser events.
+
+- quiz_completed fires for a new submission. result_viewed also includes returning visitors.
+- personalized_insight_viewed and relationship_cycle_viewed fire on first visibility per result mount. details_expanded records opening the score details.
+- cycle_feedback, goal_selected, script_copied and sample_viewed count interactions. No answers, goals, styles or text are included as event parameters.
+- purchase_cta_clicked includes placement (preview or footer). Register placement as an event-scoped custom dimension for GA reports.
+- email_modal_opened, email_modal_closed, checkout_failed and checkout_started capture the email step. checkout_started means the app received a checkout URL.
+- Use a session funnel with optional interactions. Count sessions with the event to avoid counting repeated selections.
+
+Payment and private report pages do not load the analytics component. The production Waffo webhook logs purchase_completed on the first confirmed transition, with value and currency. The fulfillment service logs report_generated after the first successful save. These are server logs, separate from GA. Reconcile using D1 for durable counts. Orders are grouped by creation date in UTC.
+
+```sql
+SELECT date(created_at) AS cohort, count(*) AS purchases,
+       sum(amount_cents) / 100.0 AS gross_usd,
+       sum(state = 'ready') AS generated,
+       sum(delivered_at IS NOT NULL) AS email_accepted
+FROM report_orders
+WHERE mode = 'prod' AND currency = 'USD' AND state IN ('paid', 'ready')
+GROUP BY date(created_at);
+```
+
+Compare aggregate purchases and gross revenue with quiz completions over matching periods. This estimate has no individual attribution and can be affected by blocked analytics, delayed checkouts and refunds.
