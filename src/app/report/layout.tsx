@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Personalized Relationship Report",
+  title: "Personal Attachment & Relationship Guide",
   description: "Get your personalized attachment-style relationship report: relationship patterns, emotional triggers, compatibility analysis, growth roadmap, and actionable advice.",
   openGraph: {
-    title: "Personalized Relationship Report | Attachment Style Quiz",
+    title: "Personal Attachment & Relationship Guide | Attachment Style Quiz",
     description: "A personalized attachment analysis based on your assessment responses.",
     type: "website",
     locale: "en_US",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Personalized Relationship Report | Attachment Style Quiz",
+    title: "Personal Attachment & Relationship Guide | Attachment Style Quiz",
     description: "A personalized attachment analysis based on your assessment responses.",
   }
 };

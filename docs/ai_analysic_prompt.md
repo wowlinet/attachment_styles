@@ -1,3 +1,21 @@
+# 免费测验 AI 预览
+
+当前提示词以 [ai-insights.ts](../src/lib/ai-insights.ts) 为准。服务端校验 12 道题的选项和结果，重新计算四类分数，从本地题库提取题号、题干、选项原文及对应类型。一次 DeepSeek 请求生成下列六个字段，无需为每个模块单独请求。
+
+| 字段 | 用途 |
+| --- | --- |
+| `answer_analysis` | `question_ids` 选出三个不同的真实题号，`summary` 解释答案之间的联系。页面直接从题库读取用户所选原文。 |
+| `inner_conflict` | 解释可能同时存在的两种需求。答案一致时描述平衡，避免强行推断冲突。 |
+| `relationship_cycle` | `steps` 包含四个不同的步骤，`tip` 提供一个可以尝试的行动。 |
+| `emotional_triggers` | 三到四个简短触发情境。 |
+| `relationship_pattern` | 补充说明沟通中可能出现的表现。 |
+| `growth_focus` | 一个与循环建议不同的小练习。 |
+
+各字段独立校验，缺失或无效的部分使用固定示例。完整预览按测验时间与答案缓存在本机。加载失败时可手动重试。提示词禁止推断创伤、童年经历或伴侣行为。
+
+<details>
+<summary>历史参考资料（三字段旧版，不用于当前请求）</summary>
+
 下面这类 **AI Insights Preview** 的内容，不建议让大模型直接分析用户答案，而是采用：
 
 > Attachment Style（主类型） + 各维度分数 + 用户关键选项 → AI 生成结构化洞察
@@ -287,3 +305,4 @@ Requirements:
 }
 ```
 
+</details>

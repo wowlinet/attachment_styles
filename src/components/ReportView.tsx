@@ -4,13 +4,16 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Activity, ArrowDown, ArrowRight, Download, Compass, Eye, HeartHandshake, LockKeyhole, ShieldAlert, Sparkles } from 'lucide-react';
 import type { PremiumReport, QuizResult } from '@/types';
-import { chapters, findingText, paragraphsFor, presentReport, type SavedReport } from './reportPresentation';
+import { Findings } from './Findings';
+import { GuideCardView } from './GuideCardView';
+import { RELATIONSHIP_REPORT_PRODUCT } from '@/lib/product';
+import { answersChapter, cycleChapter, paragraphsFor, presentReport, type SavedReport } from './reportPresentation';
 import styles from './ReportView.module.css';
 
 const STORED_PREMIUM_REPORT_KEY = 'attachmentStylePremiumReport';
 const STORED_RESULT_KEY = 'attachmentStyleResult';
 
-function Chapter({ chapter, children }: { chapter: (typeof chapters)[number]; children: ReactNode }) {
+function Chapter({ chapter, children }: { chapter: { id: string; title: string }; children: ReactNode }) {
   return (
     <section className={styles.chapter} id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
       <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
@@ -23,36 +26,10 @@ function Prose({ text }: { text: string }) {
   return <div className={styles.prose}>{paragraphsFor(text).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>;
 }
 
-function Findings({ title, entries, ordered = false, tone = 'plain', icon: Icon }: {
-  title: string;
-  entries?: string[];
-  ordered?: boolean;
-  tone?: 'plain' | 'green' | 'amber' | 'rose';
-  icon?: typeof Compass;
-}) {
-  if (!entries?.length) return null;
-  const List = ordered ? 'ol' : 'ul';
-
-  return (
-    <div className={styles.finding} data-tone={tone}>
-      <h3>{Icon && <Icon size={17} strokeWidth={1.65} aria-hidden="true" />}{title}</h3>
-      <List className={ordered ? styles.steps : styles.findingList} role={ordered ? 'list' : undefined}>
-        {entries.map((entry, index) => {
-          const { label, body } = findingText(entry, index, ordered);
-          return (
-            <li key={`${index}-${entry}`}>
-              {label && <strong>{label}</strong>}{body}
-            </li>
-          );
-        })}
-      </List>
-    </div>
-  );
-}
-
-function ReportDocument({ report, quizResult }: SavedReport) {
+function ReportDocument({ report, quizResult, progressId }: SavedReport) {
   const data = presentReport({ report, quizResult });
-  const { primary, secondary, distribution } = data;
+  const { primary, secondary, distribution, guide, chapters } = data;
+  const [overview, patterns, communication, compatibility, growth] = [chapters[0], ...chapters.slice(-4)];
   const [download, setDownload] = useState<'idle' | 'busy' | 'error'>('idle');
 
   async function downloadPdf() {
@@ -62,7 +39,7 @@ function ReportDocument({ report, quizResult }: SavedReport) {
       const url = URL.createObjectURL(await createReportPdf(data));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'relationship-report.pdf';
+      link.download = guide ? 'attachment-relationship-guide.pdf' : 'relationship-report.pdf';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
       setDownload('idle');
@@ -80,11 +57,12 @@ function ReportDocument({ report, quizResult }: SavedReport) {
         <div className={styles.coverInner}>
           <div className={styles.coverLabel}>
             <span className={styles.coverIcon}><Compass size={19} strokeWidth={1.5} aria-hidden="true" /></span>
-            Personalized Relationship Report
+            {guide ? RELATIONSHIP_REPORT_PRODUCT.name : 'Personalized Relationship Report'}
           </div>
           <div className={styles.coverContent}>
             <div>
               <h1>{data.title}</h1>
+              {guide && <p className="mt-5 max-w-xl text-lg text-[#f3dfbf]">Your focus · {guide.focus}</p>}
               <div className={styles.actions}>
                 <button type="button" className={styles.download} onClick={downloadPdf} disabled={download === 'busy'}>
                   <Download size={16} aria-hidden="true" />
@@ -107,14 +85,16 @@ function ReportDocument({ report, quizResult }: SavedReport) {
 
       <div className={styles.body}>
         <nav className={styles.contents} aria-label="Report contents">
-          <p>In this report</p>
+          <p>In this {guide ? 'guide' : 'report'}</p>
           <ul>
             {chapters.map(chapter => <li key={chapter.id}><a href={`#${chapter.id}`}>{chapter.title}</a></li>)}
           </ul>
         </nav>
 
         <div className={styles.document}>
-          <Chapter chapter={chapters[0]}>
+          <Chapter chapter={overview}>
+            {guide && <div className={styles.firstStep}><strong>One thing to try today</strong><p>{guide.tip}</p></div>}
+            {data.tied.length > 1 && <p className="mb-4">Your top scores are tied across {data.tied.join(', ')}. The profile highlights one of these patterns.</p>}
             <div className={styles.overview}>
               <div className={styles.summary}>
                 <h3>Executive summary</h3>
@@ -152,7 +132,26 @@ function ReportDocument({ report, quizResult }: SavedReport) {
             </div>
           </Chapter>
 
-          <Chapter chapter={chapters[1]}>
+          {guide && <>
+            <Chapter chapter={answersChapter}>
+              <div className={styles.interpretation}>{guide.summary}</div>
+              <div className={styles.workbook}>
+                {guide.evidence.map(card => <GuideCardView key={card.label} card={card} />)}
+                <GuideCardView card={guide.balance} />
+              </div>
+            </Chapter>
+            <Chapter chapter={cycleChapter}>
+              <ol className={styles.cycle}>
+                {guide.steps.map((step, i) => <li key={i}><b>0{i + 1}</b>{step}</li>)}
+              </ol>
+              <div className={styles.workbook}>
+                {guide.interventions.map(card => <GuideCardView key={card.label} card={card} />)}
+              </div>
+            </Chapter>
+          </>}
+
+          <Chapter chapter={patterns}>
+            {guide && <div className={styles.workbook}>{guide.scenarios.map(card => <GuideCardView key={card.label} card={card} />)}</div>}
             <div className={styles.findingsGrid}>
               {data.patterns.map((group, index) => (
                 <Findings key={group.title} {...group} icon={[Compass, Sparkles, Activity, Eye, Activity, ShieldAlert][index]} />
@@ -160,17 +159,19 @@ function ReportDocument({ report, quizResult }: SavedReport) {
             </div>
           </Chapter>
 
-          <Chapter chapter={chapters[2]}>
+          <Chapter chapter={communication}>
             {data.communication && <div className={styles.interpretation}><Prose text={data.communication} /></div>}
+            {guide && <div className={styles.workbook}>{guide.scripts.map(card => <GuideCardView key={card.label} card={card} />)}</div>}
             <div className={styles.findingsGrid}>
               {data.needs.map((group, index) => (
-                <Findings key={group.title} {...group} icon={[HeartHandshake, Compass][index]} />
+                <Findings key={group.title} {...group} icon={[HeartHandshake, Compass, Compass][index]} />
               ))}
             </div>
           </Chapter>
 
-          <Chapter chapter={chapters[3]}>
+          <Chapter chapter={compatibility}>
             {data.compatibility && <div className={styles.interpretation}><Prose text={data.compatibility} /></div>}
+            {guide && <div className="mb-5"><GuideCardView card={guide.reflection} /></div>}
             <div className={styles.compatibility}>
               {data.matches.map((group) => (
                 <Findings key={group.title} {...group} />
@@ -178,7 +179,11 @@ function ReportDocument({ report, quizResult }: SavedReport) {
             </div>
           </Chapter>
 
-          <Chapter chapter={chapters[4]}>
+          <Chapter chapter={growth}>
+            {guide && <>
+              <p className="mb-5 text-sm">Your focus · {guide.focus}. Progress stays in this browser.</p>
+              <div className={styles.workbook}>{guide.days.map(card => <GuideCardView key={card.day} card={card} progressId={progressId} />)}</div>
+            </>}
             <div className={styles.actionPlan}>
               {data.plan.map((group) => (
                 <Findings key={group.title} {...group} />
@@ -190,6 +195,7 @@ function ReportDocument({ report, quizResult }: SavedReport) {
                 <Prose text={data.reflection} />
               </aside>
             )}
+            <p className="mt-6 text-sm">For education and self-reflection. This guide does not provide a clinical diagnosis.</p>
           </Chapter>
         </div>
       </div>

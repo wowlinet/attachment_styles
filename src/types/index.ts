@@ -13,12 +13,32 @@ export interface Question {
 export type AttachmentStyle = 'secure' | 'anxious' | 'avoidant' | 'fearful';
 
 export interface AIInsightsPreview {
-  emotional_triggers: string[];
-  relationship_pattern: string;
-  growth_focus: string;
+  answer_analysis?: { question_ids: number[]; summary: string };
+  inner_conflict?: string;
+  relationship_cycle?: { steps: string[]; tip: string };
+  emotional_triggers?: string[];
+  relationship_pattern?: string;
+  growth_focus?: string;
+}
+
+export interface GuideDetails {
+  focus: string;
+  summary: string;
+  balance: string;
+  tension: string;
+  evidence: { question: string; answer: string; insight: string; action: string }[];
+  steps: string[];
+  tip: string;
+  interventions: { sign: string; need: string; action: string; say: string }[];
+  scenarios: { situation: string; interpretation: string; reaction: string; alternative: string; action: string }[];
+  scripts: { situation: string; reaction: string; need: string; avoid: string; say: string; follow: string }[];
+  reflections: string[];
+  days: { title: string; exercise: string; reflection: string; minutes: string }[];
 }
 
 export interface PremiumReport {
+  guide?: GuideDetails;
+  practice?: { focus: string; scripts: string[]; days: string[] };
   relationship_blueprint: {
     title: string;
     summary: string;

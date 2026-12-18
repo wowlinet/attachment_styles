@@ -50,6 +50,10 @@ export async function POST(request: Request) {
     const paid = order.state === 'pending'
       ? await recordPayment(id, data.orderId)
       : order;
+    // Only the atomic pending -> paid transition returns a row on concurrent webhooks.
+    if (order.state === 'pending' && paid?.mode === 'prod') {
+      console.info(JSON.stringify({ event: 'purchase_completed', value: paid.amount, currency: paid.currency }));
+    }
     const confirmed = paid ?? await findOrder(id);
     if (confirmed?.provider_order_id !== data.orderId) {
       return new Response('Order mismatch', { status: 409 });

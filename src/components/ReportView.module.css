@@ -511,3 +511,42 @@
   .coverProfile strong { font-size: 1.5rem; }
   .compatibility .finding { gap: .65rem; }
 }
+
+.firstStep {
+  margin-bottom: 1.3rem;
+  padding: 1.25rem 1.5rem;
+  border-left: 3px solid #b58a56;
+  background: #faf1e5;
+  border-radius: 0 1rem 1rem 0;
+}
+
+.firstStep p { margin-top: .35rem; }
+.workbook, .cycle {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 1.25rem;
+}
+.workbook > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cycle { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cycle li {
+  background: #193e34;
+  border-radius: 1rem;
+  color: #fffefa;
+  padding: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.cycle b {
+  display: block;
+  color: #f3dfbf;
+  font: 1.8rem var(--report-serif);
+  margin-bottom: .6rem;
+}
+.cycle b::after { content: ' →'; }
+.cycle li:last-child b::after { content: ' ↺'; }
+@media (max-width: 760px) {
+  .workbook, .cycle { grid-template-columns: minmax(0, 1fr); }
+  .cycle li { display: flex; gap: 1rem; align-items: center; }
+  .cycle b { margin: 0; white-space: nowrap; font-size: 1.4rem; }
+  .cycle b::after { content: ' ↓'; }
+}

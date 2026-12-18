@@ -1,10 +1,13 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { PremiumReport } from '@/types';
+import { isGoal, type Goal } from '@/lib/relationship-guide';
+import type { AIInsightsPreview, PremiumReport } from '@/types';
 
 export interface ReportOrder {
   id: string;
   email: string;
   answers: Record<number, number>;
+  goal?: Goal;
+  preview?: AIInsightsPreview;
   amount: number;
   currency: string;
   store_id: string;
@@ -73,16 +76,20 @@ async function readOrder(operation: string, ...params: string[]) {
   if (!row) return undefined;
 
   const { answers, amount_cents, report, ...order } = row;
+  // Keep the optional focus in the existing JSON column, outside the scored answers.
+  const { goal, preview, ...responses } = JSON.parse(answers);
   return {
     ...order,
     amount: amount_cents / 100,
-    answers: JSON.parse(answers) as ReportOrder['answers'],
+    answers: responses as ReportOrder['answers'],
+    preview,
+    goal: isGoal(goal) ? goal : undefined,
     report: report === null ? null : JSON.parse(report) as PremiumReport,
   };
 }
 
-export async function insertOrder(order: Pick<ReportOrder, 'id' | 'email' | 'answers' | 'amount' | 'currency' | 'store_id' | 'mode'>) {
-  await ordersRequest('insertOrder', order.id, order.email, JSON.stringify(order.answers),
+export async function insertOrder(order: Pick<ReportOrder, 'id' | 'email' | 'answers' | 'goal' | 'preview' | 'amount' | 'currency' | 'store_id' | 'mode'>) {
+  await ordersRequest('insertOrder', order.id, order.email, JSON.stringify({ ...order.answers, goal: order.goal, preview: order.preview }),
     Math.round(order.amount * 100), order.currency, order.store_id, order.mode);
 }
 

@@ -115,7 +115,7 @@ export function getStyleDescription(style: AttachmentStyle): {
   const descriptions = {
     secure: {
       title: 'Secure Attachment',
-      description: 'You have a secure attachment style. This means you are comfortable with intimacy and independence, balanced in your relationships, and able to trust others while maintaining a strong sense of self.',
+      description: 'Your answers suggest you may be comfortable with intimacy and independence, balanced in your relationships, and able to trust others while maintaining a strong sense of self.',
       characteristics: [
         'Comfortable with emotional intimacy',
         'Trusting and reliable in relationships',
@@ -132,7 +132,7 @@ export function getStyleDescription(style: AttachmentStyle): {
     },
     anxious: {
       title: 'Anxious-Preoccupied Attachment',
-      description: 'You have an anxious attachment style. You may crave closeness and worry about your relationships, sometimes seeking excessive reassurance. You are often very caring but may struggle with feelings of insecurity.',
+      description: 'Your answers suggest you may crave closeness and worry about your relationships, sometimes seeking excessive reassurance. You are often very caring but may struggle with feelings of insecurity.',
       characteristics: [
         'Strong desire for closeness and intimacy',
         'Tendency to worry about relationships',
@@ -150,7 +150,7 @@ export function getStyleDescription(style: AttachmentStyle): {
     },
     avoidant: {
       title: 'Dismissive-Avoidant Attachment',
-      description: 'You have an avoidant attachment style. You value independence and self-sufficiency, sometimes to the point of avoiding emotional intimacy. You may feel uncomfortable with too much closeness.',
+      description: 'Your answers suggest you value independence and self-sufficiency, sometimes to the point of avoiding emotional intimacy. You may feel uncomfortable with too much closeness.',
       characteristics: [
         'Highly values independence and self-reliance',
         'Uncomfortable with emotional intimacy',
@@ -168,17 +168,16 @@ export function getStyleDescription(style: AttachmentStyle): {
     },
     fearful: {
       title: 'Fearful-Avoidant Attachment',
-      description: 'You have a fearful-avoidant attachment style (also called disorganized). You desire closeness but simultaneously fear it, leading to conflicted feelings in relationships. This often stems from past relationship trauma.',
+      description: 'Your answers suggest you may want closeness and also feel unsure about letting someone in. These feelings can change with the situation.',
       characteristics: [
         'Mixed feelings about intimacy',
         'Desire closeness but fear getting hurt',
         'May have unpredictable relationship patterns',
-        'Can be both clingy and distant',
-        'Often stems from past trauma or inconsistent caregiving'
+        'May alternate between seeking reassurance and needing space'
       ],
       recommendations: [
-        'Seek therapy to address underlying trauma',
-        'Work on developing a coherent sense of self',
+        'Notice when you first feel the urge to pull away',
+        'Try naming one need before taking a break',
         'Practice mindfulness to manage conflicting emotions',
         'Build trust gradually in relationships',
         'Learn to recognize and interrupt harmful patterns'

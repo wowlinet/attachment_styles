@@ -2,6 +2,8 @@ import { TaxCategory, WaffoPancakeError } from '@waffo/pancake-ts';
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { RELATIONSHIP_REPORT_PRODUCT } from '@/lib/product';
+import { verifyPreview } from '@/lib/preview-signature';
+import { isGoal } from '@/lib/relationship-guide';
 import { isCompleteQuizAnswers } from '@/lib/quiz';
 import { insertOrder, orderCookie, orderToken, requiredEnv, siteUrl } from '@/lib/report-orders';
 import { waffoClient, waffoMode } from '@/lib/waffo';
@@ -22,10 +24,14 @@ const checkoutEnv = [
 ] as const;
 
 export async function POST(request: Request) {
-  const body: { email?: unknown; answers?: unknown } | null = await request.json().catch(() => null);
+  const body: { email?: unknown; answers?: unknown; goal?: unknown; preview?: unknown; signature?: unknown } | null = await request.json().catch(() => null);
   const email = typeof body?.email === 'string' ? body.email.trim() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !isCompleteQuizAnswers(body?.answers)) {
     return NextResponse.json({ error: 'A completed quiz and a valid email are required.' }, { status: 400 });
+  }
+
+  if (body.goal !== undefined && !isGoal(body.goal)) {
+    return NextResponse.json({ error: 'Invalid practice focus.' }, { status: 400 });
   }
 
   const missingEnv = checkoutEnv.filter(name => !process.env[name]?.trim());
@@ -47,7 +53,8 @@ export async function POST(request: Request) {
 
     stage = 'order-storage';
     await insertOrder({
-      id, email, answers: body.answers,
+      id, email, answers: body.answers, goal: body.goal,
+      preview: verifyPreview(body.answers, body.preview, body.signature),
       amount: Number(price), currency, store_id: storeId, mode,
     });
 
